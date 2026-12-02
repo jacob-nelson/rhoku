@@ -57,7 +57,7 @@ export function PeriodFilter({
         <Button
           type="button"
           variant="outline"
-          className="h-8 justify-start gap-1.5 border-input bg-transparent px-2.5 font-normal hover:bg-transparent aria-expanded:bg-transparent"
+          className="h-8 w-fit justify-start gap-1.5 border-input bg-transparent px-2.5 font-normal hover:bg-transparent aria-expanded:bg-transparent"
         >
           <CalendarIcon />
           {label}
