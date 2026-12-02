@@ -10,7 +10,7 @@ import { Field } from "@/components/field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
-import { TestForm } from "@/components/screens/batch-tests";
+import { TestForm, testFormId } from "@/components/screens/batch-tests";
 import { AccessDenied, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -275,6 +276,13 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
               embedded
               onCreated={() => setCreating(false)}
             />
+            {selectedBatchId && teachers.length > 0 ? (
+              <DialogFooter>
+                <Button type="submit" form={testFormId} className="w-fit">
+                  Add test
+                </Button>
+              </DialogFooter>
+            ) : null}
           </DialogContent>
         </Dialog>
       ) : null}

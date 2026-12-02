@@ -220,6 +220,8 @@ function TestMarks({
   );
 }
 
+export const testFormId = "batch-test-form";
+
 export function TestForm({
   batchId,
   teachers,
@@ -249,6 +251,7 @@ export function TestForm({
 
   return (
     <form
+      id={embedded ? testFormId : undefined}
       className={embedded ? "grid gap-4" : "grid gap-3 border-b pb-4"}
       noValidate
       onSubmit={form.handleSubmit((values) => {
@@ -312,11 +315,13 @@ export function TestForm({
           />
         </Field>
       </div>
-      <div className="flex justify-end">
-        <Button type="submit" className="w-fit">
-          Add test
-        </Button>
-      </div>
+      {embedded ? null : (
+        <div className="flex justify-end">
+          <Button type="submit" className="w-fit">
+            Add test
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

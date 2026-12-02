@@ -353,4 +353,7 @@
   html {
     @apply font-sans;
   }
+  [data-slot="card"]:has(form) {
+    background-color: transparent !important;
+  }
 }

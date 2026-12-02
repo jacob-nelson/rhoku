@@ -36,13 +36,16 @@ export function DateField({
           variant="outline"
           aria-label={label}
           aria-invalid={invalid}
-          className={cn("w-full justify-start bg-transparent font-normal", className)}
+          className={cn(
+            "w-full justify-start bg-transparent font-normal hover:bg-transparent aria-expanded:bg-transparent",
+            className,
+          )}
         >
           <CalendarIcon />
           {value ? formatDate(value) : label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto bg-white p-0" align="start">
         <Calendar
           mode="single"
           selected={selected}
