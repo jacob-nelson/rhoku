@@ -21,7 +21,7 @@ export function HeaderSearch({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full bg-card"
+        className="w-full"
       />
     </div>
   );

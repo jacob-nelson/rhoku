@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .join("");
 
   return (
-    <div className="flex min-h-full bg-background">
+    <div className="flex min-h-full">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <Brand />
         <div className="flex-1 overflow-y-auto">
@@ -175,8 +175,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Clickable prototype. Records stay in this tab and clear when you refresh.
         </p>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
+      <div className="flex min-w-0 flex-1 flex-col bg-white">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-white/90 px-4 backdrop-blur md:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="md:hidden" aria-label="Open menu">

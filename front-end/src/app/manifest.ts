@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 
+import { COLOR_THEME_META, resolveColorTheme } from "@/lib/color-theme";
+
 export default function manifest(): MetadataRoute.Manifest {
+  const theme = COLOR_THEME_META[resolveColorTheme()];
+
   return {
     name: "Tech Masters Academy",
     short_name: "Tech Masters",
@@ -9,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: "#f4f1ea",
-    theme_color: "#1b3350",
+    background_color: theme.backgroundColor,
+    theme_color: theme.themeColor,
     icons: [
       {
         src: "/icon-192.png",

@@ -4,6 +4,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { RegisterPWA } from "@/components/register-pwa";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { COLOR_THEME_META, resolveColorTheme } from "@/lib/color-theme";
 import { AcademyProvider } from "@/lib/store";
 
 import "./globals.css";
@@ -42,8 +43,10 @@ export const metadata: Metadata = {
   },
 };
 
+const colorTheme = resolveColorTheme();
+
 export const viewport: Viewport = {
-  themeColor: "#1b3350",
+  themeColor: COLOR_THEME_META[colorTheme].themeColor,
   width: "device-width",
   initialScale: 1,
 };
@@ -52,9 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme={colorTheme}
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full text-foreground">
         <TooltipProvider>
           <AcademyProvider>
             <RegisterPWA />

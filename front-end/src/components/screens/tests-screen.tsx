@@ -189,7 +189,7 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search tests or batches"
               aria-label="Search tests or batches"
-              className="w-full bg-card sm:w-64"
+              className="w-full sm:w-64"
             />
           ) : null}
           {courseId ? null : (

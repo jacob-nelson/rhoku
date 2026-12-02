@@ -36,7 +36,7 @@ export function DateField({
           variant="outline"
           aria-label={label}
           aria-invalid={invalid}
-          className={cn("w-full justify-start bg-card font-normal", className)}
+          className={cn("w-full justify-start bg-transparent font-normal", className)}
         >
           <CalendarIcon />
           {value ? formatDate(value) : label}

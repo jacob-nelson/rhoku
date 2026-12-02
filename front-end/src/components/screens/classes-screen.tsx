@@ -166,7 +166,7 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search chapters or batches"
               aria-label="Search chapters or batches"
-              className="w-full bg-card sm:w-64"
+              className="w-full sm:w-64"
             />
           ) : null}
           {courseId ? null : (

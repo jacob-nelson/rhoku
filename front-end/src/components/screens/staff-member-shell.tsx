@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/page-header";
+import { Portrait } from "@/components/portrait";
 import { AccessDenied, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function StaffMemberShell({ id, children }: { id: string; children: React
         title={person.name}
         description={`${person.kind} · ${person.role}`}
         leading={
-          person.photo ? <img src={person.photo} alt="" className="size-16 rounded-lg object-cover" /> : null
+          <Portrait src={person.photo} name={person.name} className="size-16" />
         }
         actions={
           <>

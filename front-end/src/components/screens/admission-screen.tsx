@@ -11,6 +11,7 @@ import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { PhotoField } from "@/components/forms/photo-field";
+import { Portrait } from "@/components/portrait";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -63,13 +64,7 @@ export function AdmissionStudent({ id }: { id: string }) {
           ) : (
             <>
               <div className="flex items-start gap-4">
-                {student.photo ? (
-                  <img src={student.photo} alt="" className="size-20 rounded-lg object-cover" />
-                ) : (
-                  <span className="grid size-20 shrink-0 place-items-center rounded-lg bg-muted text-xs text-muted-foreground">
-                    No photo
-                  </span>
-                )}
+                <Portrait src={student.photo} name={student.name} className="size-20" />
                 <p className="text-sm">{student.address || "No address yet."}</p>
               </div>
               <Facts

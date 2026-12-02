@@ -31,7 +31,7 @@ export function OptionSelect({
 }) {
   return (
     <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger id={id} className={cn("w-full bg-card", className)} aria-invalid={invalid}>
+      <SelectTrigger id={id} className={cn("w-full", className)} aria-invalid={invalid}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent position="popper" className="z-[80]">

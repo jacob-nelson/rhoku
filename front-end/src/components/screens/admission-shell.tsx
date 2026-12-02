@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { AdmissionStatusActions } from "@/components/admission-status";
 import { PageHeader } from "@/components/page-header";
+import { Portrait } from "@/components/portrait";
 import { AccessDenied, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -44,9 +45,7 @@ export function AdmissionShell({ id, children }: { id: string; children: ReactNo
         title={student.name}
         description={`${student.course || "No course"} · ${admission.batch || "No batch"}`}
         leading={
-          student.photo ? (
-            <img src={student.photo} alt="" className="size-14 rounded-lg object-cover" />
-          ) : null
+          <Portrait src={student.photo} name={student.name} className="size-14" />
         }
         actions={
           <>

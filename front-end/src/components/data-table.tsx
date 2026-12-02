@@ -116,18 +116,18 @@ export function DataTable<T extends RowData & { id: string }>({
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           className={cn(
-            "min-w-48 bg-card",
+            "min-w-48",
             searchAlign === "end" ? "w-full sm:ml-auto sm:w-64" : "w-full flex-1 sm:max-w-sm",
           )}
         />
         )}
       </div>
       )}
-      <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+      <div className="overflow-hidden rounded-xl border border-border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="hover:bg-transparent">
+              <TableRow key={headerGroup.id} className="bg-card hover:bg-card">
                 {headerGroup.headers.map((header) => {
                   const sorted = header.column.getCanSort()
                     ? header.column.getIsSorted()
