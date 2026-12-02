@@ -673,7 +673,19 @@ function ScheduleForm({ batchId }: { batchId: string }) {
   );
 }
 
-export function BatchForm({ courseId, durationWeeks }: { courseId: string; durationWeeks: number }) {
+export const batchFormId = "course-batch-form";
+
+export function BatchForm({
+  courseId,
+  durationWeeks,
+  embedded = false,
+  onCreated,
+}: {
+  courseId: string;
+  durationWeeks: number;
+  embedded?: boolean;
+  onCreated?: () => void;
+}) {
   const data = useAcademy();
   const start = isoDate(new Date());
   const form = useForm<BatchInput>({
@@ -684,7 +696,8 @@ export function BatchForm({ courseId, durationWeeks }: { courseId: string; durat
 
   return (
     <form
-      className="grid gap-3 border-b pb-4"
+      id={embedded ? batchFormId : undefined}
+      className={embedded ? "grid gap-4" : "grid gap-3 border-b pb-4"}
       noValidate
       onSubmit={form.handleSubmit((values) => {
         const result = data.addBatch(courseId, values, data.user!.name);
@@ -694,10 +707,11 @@ export function BatchForm({ courseId, durationWeeks }: { courseId: string; durat
         }
         form.reset({ name: "", startsOn: values.startsOn, endsOn: values.endsOn });
         toast.success("Batch attached to this course");
+        onCreated?.();
       })}
     >
-      <p className="text-sm font-medium">Attach a batch</p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      {embedded ? null : <p className="text-sm font-medium">Attach a batch</p>}
+      <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-3"}>
         <Field label="Batch name" htmlFor="batchName" error={errors.name?.message}>
           <Input id="batchName" placeholder="ST-Jan-2027" {...form.register("name")} />
         </Field>
@@ -727,11 +741,13 @@ export function BatchForm({ courseId, durationWeeks }: { courseId: string; durat
           />
         </Field>
       </div>
-      <div className="flex justify-end">
-        <Button type="submit" className="w-fit">
-          Add batch
-        </Button>
-      </div>
+      {embedded ? null : (
+        <div className="flex justify-end">
+          <Button type="submit" className="w-fit">
+            Add batch
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

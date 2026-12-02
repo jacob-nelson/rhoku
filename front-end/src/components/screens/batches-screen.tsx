@@ -7,8 +7,17 @@ import { DataTable, type AppColumn } from "@/components/data-table";
 import { Field } from "@/components/field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { BatchForm } from "@/components/screens/course-screen";
+import { BatchForm, batchFormId } from "@/components/screens/course-screen";
 import { AccessDenied } from "@/components/states";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatDate } from "@/lib/format";
 import { accessLevel, canManageCourses } from "@/lib/permissions";
 import { onBatch } from "@/lib/records";
@@ -32,6 +41,7 @@ export function BatchesScreen() {
   const level = data.user ? accessLevel(data.user.role, "courses", data.permissions) : "none";
   const manage = data.user ? canManageCourses(data.user.role, data.permissions) : false;
   const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState(false);
   const [courseFilter, setCourseFilter] = useState("all");
   const [draftCourseId, setDraftCourseId] = useState(data.courses[0]?.id ?? "");
 
@@ -96,27 +106,18 @@ export function BatchesScreen() {
       <PageHeader
         eyebrow="Catalogue"
         title="Batches"
-        description="Every batch. Choose a course to attach a new one, and filter the list by course."
-        actions={<HeaderSearch value={query} onChange={setQuery} placeholder="Search batches or courses" />}
+        description="Add a batch for a course. Filter the list by course."
+        actions={
+          <div className="grid w-full justify-items-end gap-2 sm:w-80">
+            <HeaderSearch value={query} onChange={setQuery} placeholder="Search batches or courses" />
+            {manage ? (
+              <Button type="button" onClick={() => setCreating(true)}>
+                New batch
+              </Button>
+            ) : null}
+          </div>
+        }
       />
-      {manage ? (
-        <div className="grid gap-3">
-          <Field label="Course for the new batch">
-            <OptionSelect
-              value={draftCourseId}
-              onChange={setDraftCourseId}
-              options={data.courses.map((course) => ({ value: course.id, label: course.name }))}
-              placeholder="Choose a course"
-              className="sm:w-80"
-            />
-          </Field>
-          {draftCourse ? (
-            <BatchForm key={draftCourse.id} courseId={draftCourse.id} durationWeeks={draftCourse.durationWeeks} />
-          ) : (
-            <p className="text-sm text-muted-foreground">Add a course before attaching a batch.</p>
-          )}
-        </div>
-      ) : null}
       <div className="ml-auto">
         <OptionSelect
           value={courseFilter}
@@ -134,6 +135,48 @@ export function BatchesScreen() {
         initialSorting={[{ id: "startsOn", desc: true }]}
         onRowClick={(row) => router.push(`/courses/${row.courseId}/batches/${row.id}`)}
       />
+      {manage ? (
+        <Dialog open={creating} onOpenChange={setCreating}>
+          <DialogContent className="sm:max-w-lg!">
+            <DialogHeader>
+              <DialogTitle>New batch</DialogTitle>
+              <DialogDescription>
+                Choose the course, then set the name and dates.
+              </DialogDescription>
+            </DialogHeader>
+            {data.courses.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Add a course before attaching a batch.</p>
+            ) : (
+              <div className="grid gap-4">
+                <Field label="Course">
+                  <OptionSelect
+                    value={draftCourse?.id ?? ""}
+                    onChange={setDraftCourseId}
+                    options={data.courses.map((course) => ({ value: course.id, label: course.name }))}
+                    placeholder="Choose a course"
+                  />
+                </Field>
+                {draftCourse ? (
+                  <BatchForm
+                    key={draftCourse.id}
+                    courseId={draftCourse.id}
+                    durationWeeks={draftCourse.durationWeeks}
+                    embedded
+                    onCreated={() => setCreating(false)}
+                  />
+                ) : null}
+              </div>
+            )}
+            {draftCourse ? (
+              <DialogFooter>
+                <Button type="submit" form={batchFormId} className="w-fit">
+                  Add batch
+                </Button>
+              </DialogFooter>
+            ) : null}
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

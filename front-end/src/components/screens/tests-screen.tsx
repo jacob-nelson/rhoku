@@ -182,8 +182,9 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
           onBatch={setCreateBatchId}
         />
       ) : null}
-      <div className="ml-auto flex flex-col items-end gap-3">
-        <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {courseId ? (
             <Input
               value={query}
@@ -225,7 +226,6 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
             className="w-40"
           />
         </div>
-        <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
       </div>
       <DataTable
         data={rows}

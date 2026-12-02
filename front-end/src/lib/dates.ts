@@ -39,6 +39,12 @@ function startOfWeek(date: Date) {
   return copy;
 }
 
+function endOfWeek(date: Date) {
+  const end = startOfWeek(date);
+  end.setDate(end.getDate() + 6);
+  return end;
+}
+
 export function periodBounds(
   period: Period,
   customFrom: string,
@@ -56,7 +62,7 @@ export function periodBounds(
     return { from: today, to: today };
   }
   if (period === "week") {
-    return { from: isoDate(startOfWeek(now)), to: isoDate(now) };
+    return { from: isoDate(startOfWeek(now)), to: isoDate(endOfWeek(now)) };
   }
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
   return { from: isoDate(start), to: isoDate(now) };

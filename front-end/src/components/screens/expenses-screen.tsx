@@ -95,11 +95,7 @@ export function ExpensesScreen() {
         columns={columns}
         hideSearch
         filter={query}
-        toolbar={
-          <div className="ml-auto">
-            <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
-          </div>
-        }
+        toolbar={<PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />}
         initialSorting={[{ id: "date", desc: true }]}
       />
     </div>

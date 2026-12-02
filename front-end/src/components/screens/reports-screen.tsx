@@ -176,7 +176,7 @@ export function ReportsScreen() {
         }
       />
       <Tabs value={tab} onValueChange={setTab} className="gap-3">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
           <TabsList>
             <TabsTrigger value="collections">Collections</TabsTrigger>
