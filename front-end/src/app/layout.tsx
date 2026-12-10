@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 
-import { RegisterPWA } from "@/components/register-pwa";
+import { SerwistProvider } from "@serwist/turbopack/react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { COLOR_THEME_META, resolveColorTheme } from "@/lib/color-theme";
@@ -59,13 +59,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full text-foreground">
-        <TooltipProvider>
-          <AcademyProvider>
-            <RegisterPWA />
-            {children}
-            <Toaster position="top-right" />
-          </AcademyProvider>
-        </TooltipProvider>
+        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation reloadOnOnline>
+          <TooltipProvider>
+            <AcademyProvider>
+              {children}
+              <Toaster position="top-right" />
+            </AcademyProvider>
+          </TooltipProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

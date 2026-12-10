@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-The app is a progressive web app. `next-pwa` generates the production service worker on `npm run build`. A small worker in `public/sw.js` keeps the install prompt available while developing.
+The app is a progressive web app. Serwist compiles the service worker and serves it at `/serwist/sw.js` in development and production.
 
 ## Colour theme
 

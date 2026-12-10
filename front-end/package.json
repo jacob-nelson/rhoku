@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@ducanh2912/next-pwa": "^10.2.9",
     "@hookform/resolvers": "^7.0.6",
     "@tanstack/react-table": "^9.3.1",
     "class-variance-authority": "^0.7.1",
@@ -29,12 +28,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@serwist/turbopack": "^9.6.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "serwist": "^9.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
