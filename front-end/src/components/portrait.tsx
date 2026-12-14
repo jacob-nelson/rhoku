@@ -28,7 +28,7 @@ export function Portrait({
     return (
       <span
         className={cn(
-          "grid shrink-0 place-items-center rounded-lg bg-primary font-heading text-lg text-primary-foreground",
+          "grid shrink-0 place-items-center rounded-lg bg-primary font-heading text-lg font-bold text-primary-foreground",
           className,
         )}
       >

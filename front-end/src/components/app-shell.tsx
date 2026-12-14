@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { AcademyBrand, PoweredByRhoku } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -128,17 +129,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function Brand() {
-  return (
-    <Link href="/dashboard" className="flex items-center gap-3 px-4 py-5">
-      <span className="grid size-9 place-items-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-        TM
-      </span>
-      <span>
-        <span className="block font-heading text-lg leading-none">Tech Masters</span>
-        <span className="text-xs text-sidebar-foreground/65">Academy desk</span>
-      </span>
-    </Link>
-  );
+  return <AcademyBrand href="/dashboard" className="px-4 py-5" />;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -171,9 +162,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 overflow-y-auto">
           <NavLinks />
         </div>
-        <p className="px-4 py-4 text-xs leading-5 text-sidebar-foreground/55">
-          Clickable prototype. Records stay in this tab and clear when you refresh.
-        </p>
+        <div className="grid gap-3 px-4 py-4">
+          <PoweredByRhoku surface="dark" />
+          <p className="text-xs leading-[18px] text-sidebar-foreground/55">
+            Clickable prototype. Records stay in this tab and clear when you refresh.
+          </p>
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-white">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-white/90 px-4 backdrop-blur md:px-6">
@@ -183,12 +177,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-sidebar p-0 text-sidebar-foreground">
+            <SheetContent
+              side="left"
+              className="flex w-72 flex-col bg-sidebar p-0 text-sidebar-foreground"
+            >
               <SheetHeader className="sr-only">
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <Brand />
-              <NavLinks onNavigate={() => setOpen(false)} />
+              <div className="flex-1 overflow-y-auto">
+                <NavLinks onNavigate={() => setOpen(false)} />
+              </div>
+              <div className="px-4 py-4">
+                <PoweredByRhoku surface="dark" />
+              </div>
             </SheetContent>
           </Sheet>
           <p className="text-sm text-muted-foreground">{formatDate(isoDate(new Date()))}</p>

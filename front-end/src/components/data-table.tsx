@@ -34,6 +34,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+const FIGURE_HEADERS = new Set(["amount", "salary", "agreed", "paid", "balance", "fee"]);
+
+function isFigureColumn(def: {
+  sortFn?: string;
+  header?: unknown;
+  meta?: { figure?: boolean };
+} | object) {
+  const column = def as {
+    sortFn?: string;
+    header?: unknown;
+    meta?: { figure?: boolean };
+  };
+  if (column.meta?.figure) return true;
+  if (column.sortFn === "basic") return true;
+  return typeof column.header === "string" && FIGURE_HEADERS.has(column.header.trim().toLowerCase());
+}
+
 const features = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
@@ -127,17 +144,21 @@ export function DataTable<T extends RowData & { id: string }>({
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="bg-card hover:bg-card">
+              <TableRow key={headerGroup.id} className="bg-muted/40 hover:bg-muted/40">
                 {headerGroup.headers.map((header) => {
                   const sorted = header.column.getCanSort()
                     ? header.column.getIsSorted()
                     : false;
+                  const figure = isFigureColumn(header.column.columnDef);
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className={figure ? "text-right" : undefined}>
                       {header.isPlaceholder ? null : header.column.getCanSort() ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 text-left"
+                          className={cn(
+                            "inline-flex items-center gap-1 text-left",
+                            figure && "ml-auto",
+                          )}
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -200,7 +221,14 @@ export function DataTable<T extends RowData & { id: string }>({
                   }}
                 >
                   {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell
+                      key={cell.id}
+                      className={
+                        isFigureColumn(cell.column.columnDef)
+                          ? "text-right font-medium tabular-nums"
+                          : undefined
+                      }
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

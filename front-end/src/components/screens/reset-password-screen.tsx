@@ -23,7 +23,7 @@ export function ResetPasswordScreen({ email }: { email: string }) {
   if (!email) {
     return (
       <div className="grid gap-4">
-        <h1 className="font-heading text-3xl">Reset password</h1>
+        <h1 className="font-heading text-3xl leading-10 font-bold">Reset password</h1>
         <p className="text-sm text-muted-foreground">Start from the forgot-password screen so we know which login to update.</p>
         <div className="flex justify-end">
           <Button asChild className="w-fit">
@@ -37,7 +37,7 @@ export function ResetPasswordScreen({ email }: { email: string }) {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="font-heading text-3xl">Choose a new password</h1>
+        <h1 className="font-heading text-3xl leading-10 font-bold">Choose a new password</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This updates {email} for the current browser tab.
         </p>

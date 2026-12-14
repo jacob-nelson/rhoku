@@ -20,7 +20,7 @@ export function ForgotPasswordScreen() {
   if (sentTo) {
     return (
       <div className="grid gap-4">
-        <h1 className="font-heading text-3xl">Check the reset link</h1>
+        <h1 className="font-heading text-3xl leading-10 font-bold">Check the reset link</h1>
         <p className="text-sm text-muted-foreground">
           If {sentTo} is a staff login, a reset link would be sent. This prototype opens that
           screen directly.
@@ -46,7 +46,7 @@ export function ForgotPasswordScreen() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="font-heading text-3xl">Forgot password</h1>
+        <h1 className="font-heading text-3xl leading-10 font-bold">Forgot password</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Enter the email on the staff login. You will set a new password on the next screen.
         </p>

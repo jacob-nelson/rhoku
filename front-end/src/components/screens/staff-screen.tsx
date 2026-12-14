@@ -190,10 +190,10 @@ export function StaffRoles() {
       <CardContent className="overflow-x-auto">
         <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-left">
           <thead>
-            <tr className="text-xs tracking-wide text-muted-foreground uppercase">
-              <th className="border-b px-3 py-2 font-medium">Permission</th>
+            <tr className="text-sm leading-5 text-muted-foreground">
+              <th className="border-b px-3 py-2 text-left font-semibold">Permission</th>
               {ROLES.map((role) => (
-                <th key={role} className="border-b px-2 py-2 text-center font-medium">
+                <th key={role} className="border-b px-2 py-2 text-center font-semibold">
                   {role}
                 </th>
               ))}

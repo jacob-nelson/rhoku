@@ -28,7 +28,7 @@ export function SignInScreen() {
   return (
     <div className="grid gap-8">
       <div>
-        <h1 className="font-heading text-3xl">Sign in</h1>
+        <h1 className="font-heading text-3xl leading-10 font-bold">Sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Each staff member has their own login. Pick a demo role or use the form.
         </p>

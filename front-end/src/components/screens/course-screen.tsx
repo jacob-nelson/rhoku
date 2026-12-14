@@ -324,7 +324,7 @@ export function CourseBatch({ id, batchId }: { id: string; batchId: string }) {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl">{batch.name}</h2>
+          <h2 className="font-heading text-xl font-bold">{batch.name}</h2>
           <p className="text-sm text-muted-foreground">
             {formatDate(batch.startsOn)} – {formatDate(batch.endsOn)}
           </p>

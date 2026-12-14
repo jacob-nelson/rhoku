@@ -340,7 +340,7 @@ export function AdmissionFormScreen() {
 function Section({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="grid gap-1 border-t pt-2 sm:col-span-2 first:border-0 first:pt-0">
-      <h2 className="font-heading text-lg">{title}</h2>
+      <h2 className="font-heading text-lg font-bold">{title}</h2>
       {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
     </div>
   );
