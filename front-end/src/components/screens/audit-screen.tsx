@@ -11,16 +11,26 @@ import { accessLevel } from "@/lib/permissions";
 import { useAcademy } from "@/lib/store";
 import type { AuditEvent } from "@/lib/types";
 
-export function AuditScreen() {
-  const { audit, user, permissions } = useAcademy();
-  const level = user ? accessLevel(user.role, "audit", permissions) : "none";
+export function AuditTrail({
+  events,
+  eyebrow = "Audit",
+  title = "Audit trail",
+  description = "Who changed what, including fee corrections. New entries from this session appear at the top.",
+  bare = false,
+}: {
+  events: AuditEvent[];
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  bare?: boolean;
+}) {
   const [module, setModule] = useState("all");
   const [query, setQuery] = useState("");
   const modules = useMemo(
-    () => ["all", ...Array.from(new Set(audit.map((event) => event.module)))],
-    [audit],
+    () => ["all", ...Array.from(new Set(events.map((event) => event.module)))],
+    [events],
   );
-  const rows = audit.filter((event) => module === "all" || event.module === module);
+  const rows = events.filter((event) => module === "all" || event.module === module);
 
   const columns = useMemo<AppColumn<AuditEvent>[]>(
     () => [
@@ -38,23 +48,22 @@ export function AuditScreen() {
     [],
   );
 
-  if (level === "none") return <AccessDenied />;
-
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6">
-      <PageHeader
-        eyebrow="Audit"
-        title="Audit trail"
-        description="Who changed what, including fee corrections. New entries from this session appear at the top."
-        actions={
-          <HeaderSearch value={query} onChange={setQuery} placeholder="Search the trail" />
-        }
-      />
+    <div className={bare ? "grid gap-4" : "mx-auto grid w-full max-w-6xl gap-6"}>
+      {bare ? null : (
+        <PageHeader
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+          actions={<HeaderSearch value={query} onChange={setQuery} placeholder="Search the trail" />}
+        />
+      )}
       <DataTable
         data={rows}
         columns={columns}
-        hideSearch
-        filter={query}
+        hideSearch={!bare}
+        filter={bare ? undefined : query}
+        searchPlaceholder="Search the trail"
         initialSorting={[{ id: "at", desc: true }]}
         toolbar={
           <div className="ml-auto">
@@ -72,4 +81,11 @@ export function AuditScreen() {
       />
     </div>
   );
+}
+
+export function AuditScreen() {
+  const { audit, user, permissions } = useAcademy();
+  const level = user ? accessLevel(user.role, "audit", permissions) : "none";
+  if (level === "none") return <AccessDenied />;
+  return <AuditTrail events={audit} />;
 }

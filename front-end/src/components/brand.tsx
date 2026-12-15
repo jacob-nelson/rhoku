@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 
-import { academyBrand } from "@/lib/academy-brand";
+import { organizationInitials } from "@/lib/academy-brand";
+import { useAcademy } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export function AcademyBrand({
@@ -13,17 +16,24 @@ export function AcademyBrand({
   className?: string;
   surface?: "dark" | "light";
 }) {
-  const mark = academyBrand.logoSrc ? (
-    <Image
-      src={academyBrand.logoSrc}
-      alt=""
-      width={36}
-      height={36}
-      className="size-9 rounded-full"
-    />
+  const { organization } = useAcademy();
+  const mark = organization.logo ? (
+    organization.logo.startsWith("data:") ? (
+      // Data URLs from the logo upload cannot go through next/image.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={organization.logo} alt="" className="size-9 rounded-full object-cover" />
+    ) : (
+      <Image
+        src={organization.logo}
+        alt=""
+        width={36}
+        height={36}
+        className="size-9 rounded-full object-cover"
+      />
+    )
   ) : (
     <span className="grid size-9 place-items-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-      {academyBrand.initials}
+      {organizationInitials(organization.name)}
     </span>
   );
 
@@ -32,7 +42,7 @@ export function AcademyBrand({
       {mark}
       <span>
         <span className="block font-heading text-lg leading-none font-bold">
-          {academyBrand.name}
+          {organization.name}
         </span>
         <span
           className={cn(
@@ -40,7 +50,7 @@ export function AcademyBrand({
             surface === "dark" ? "text-sidebar-foreground/65" : "text-muted-foreground",
           )}
         >
-          {academyBrand.tagline}
+          {organization.tagline}
         </span>
       </span>
     </>
@@ -57,6 +67,12 @@ export function AcademyBrand({
 }
 
 /** Reversed lockup on dark surfaces, outlined lockup on light ones. The wordmark stays in the file. */
+export function OrganizationAddress({ className }: { className?: string }) {
+  const { organization } = useAcademy();
+  if (!organization.address) return null;
+  return <p className={className}>{organization.address}</p>;
+}
+
 export function PoweredByRhoku({
   surface,
   priority = false,

@@ -126,6 +126,29 @@ export const signInSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
+export const platformSignInSchema = z.object({
+  email: z.email("Enter the platform email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+export const academyCreateSchema = z.object({
+  name: z.string().trim().min(2, "Enter the academy name").max(80, "Keep the name within 80 characters"),
+  slug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens"),
+  adminName: z.string().trim().min(2, "Enter the administrator's name").max(80, "Keep the name within 80 characters"),
+  adminEmail: z.email("Enter a valid email"),
+  planId: z.string().min(1, "Choose a plan"),
+  start: z.enum(["trial", "active"]),
+  date: z.string().min(1, "Enter the date"),
+});
+
+export const operatorSchema = z.object({
+  name: z.string().trim().min(2, "Enter the name").max(80, "Keep the name within 80 characters"),
+  email: z.email("Enter a valid email"),
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.email("Enter the staff email"),
 });
@@ -405,12 +428,39 @@ export const directAdmissionSchema = z
     message: "Name the referrer when a bonus is recorded",
   });
 
+export const organizationSchema = z.object({
+  name: z.string().trim().min(2, "Enter the organization name").max(80, "Keep the name within 80 characters"),
+  tagline: z.string().trim().min(2, "Enter a short tagline").max(40, "Keep the tagline within 40 characters"),
+  address: z.string().trim().min(5, "Enter the address").max(200, "Keep the address within 200 characters"),
+  phone: mobile,
+  email: z.email("Enter a valid email"),
+  website: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || /^https?:\/\/\S+\.\S+/.test(value),
+      "Enter a website starting with https://",
+    ),
+  logo: z
+    .string()
+    .refine(
+      (value) =>
+        value === "" ||
+        value.startsWith("/") ||
+        (value.startsWith("data:image/") && value.length < 2_000_000),
+      "Use a logo under 1.5 MB",
+    ),
+});
+
 export const discontinueSchema = z.object({
   discontinuedOn: z.string().min(1, "Enter the date"),
   discontinueReason: z.string().trim().min(3, "Enter why the student is leaving"),
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;
+export type PlatformSignInInput = z.infer<typeof platformSignInSchema>;
+export type AcademyCreateInput = z.infer<typeof academyCreateSchema>;
+export type OperatorInput = z.infer<typeof operatorSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type EnquiryInput = z.infer<typeof enquirySchema>;
@@ -438,3 +488,4 @@ export type TestMarksInput = z.infer<typeof testMarksSchema>;
 export type TestScheduleInput = z.infer<typeof testScheduleSchema>;
 export type TestRemarksInput = z.infer<typeof testRemarksSchema>;
 export type DiscontinueInput = z.infer<typeof discontinueSchema>;
+export type OrganizationInput = z.infer<typeof organizationSchema>;

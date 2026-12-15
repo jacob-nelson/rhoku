@@ -9,8 +9,11 @@ import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { inPeriod, isoDate, periodBounds, type Period } from "@/lib/dates";
 import { formatDate, formatInr } from "@/lib/format";
+import { accessLevel } from "@/lib/permissions";
 import { balanceAmount, isOpenEnquiry, paymentRows } from "@/lib/records";
+import { averageRating, formatRating, replyStatus, visibleReviews } from "@/lib/reviews";
 import { useAcademy } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export function DashboardScreen() {
   const data = useAcademy();
@@ -36,6 +39,11 @@ export function DashboardScreen() {
   const due = data.enquiries
     .filter((item) => isOpenEnquiry(item.status) && item.followUpDate && item.followUpDate <= today)
     .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+  const reviewsLevel = data.user ? accessLevel(data.user.role, "reviews", data.permissions) : "none";
+  const linkedReviews =
+    reviewsLevel === "none" ? [] : visibleReviews(data.googleReviews, data.googleLocations);
+  const reviewAverage = averageRating(linkedReviews);
+  const reviewsWaiting = linkedReviews.filter((item) => replyStatus(item) === "Unreplied").length;
 
   const cards = [
     {
@@ -92,7 +100,7 @@ export function DashboardScreen() {
           </Link>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={cn("grid gap-3", reviewsLevel === "none" ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
         <Card>
           <CardHeader>
             <CardDescription>Open enquiries</CardDescription>
@@ -114,6 +122,21 @@ export function DashboardScreen() {
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">Recorded in this period</CardContent>
         </Card>
+        {reviewsLevel !== "none" ? (
+          <Link href="/reviews" className="block">
+            <Card className="h-full transition hover:ring-foreground/20">
+              <CardHeader>
+                <CardDescription>Google reviews</CardDescription>
+                <CardTitle className="font-heading text-2xl tabular-nums">{formatRating(reviewAverage)}</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">
+                {data.googleConnection.status === "connected"
+                  ? `${linkedReviews.length} reviews · ${reviewsWaiting} waiting for a reply`
+                  : "Connection needs an administrator"}
+              </CardContent>
+            </Card>
+          </Link>
+        ) : null}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

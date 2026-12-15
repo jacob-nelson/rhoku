@@ -7,9 +7,35 @@ import {
   useMemo,
   useReducer,
   useState,
+  type Dispatch,
 } from "react";
 
+import { organizationChangeDetail } from "@/lib/academy-brand";
+import { isoDate } from "@/lib/dates";
+import {
+  seedPlatform,
+  statusLabel,
+  subscriptionChangeDetail,
+  writesBlocked,
+  PLAN_MODULES,
+  type CatalogPlan,
+  type PlanModule,
+  type PlatformOperator,
+  type SubscriptionStatus,
+  type SupportSession,
+  type TenantAccount,
+  type TenantLogin,
+} from "@/lib/platform";
 import { blankProfile, nextId, onBatch, paymentIds } from "@/lib/records";
+import {
+  DEMO_GOOGLE_ACCOUNT,
+  approveReply,
+  declineReply,
+  isReviewBranch,
+  requestRemoval,
+  requestReply,
+  withdrawReply,
+} from "@/lib/reviews";
 import type {
   AttendanceInput,
   BatchInput,
@@ -36,8 +62,11 @@ import type {
   TestMarksInput,
   TestRemarksInput,
   TestScheduleInput,
+  OrganizationInput,
+  AcademyCreateInput,
+  OperatorInput,
 } from "@/lib/schemas";
-import { createSeed } from "@/lib/seed";
+import { createSeed, DEMO_PASSWORD } from "@/lib/seed";
 import type {
   AcademyData,
   Admission,
@@ -55,6 +84,10 @@ import type {
   FeePlan,
   InternalPlacement,
   AccessLevel,
+  GoogleConnection,
+  GoogleLocation,
+  GoogleReview,
+  Organization,
   LedgerEntry,
   ModuleKey,
   Role,
@@ -66,6 +99,8 @@ import type {
 } from "@/lib/types";
 
 const SESSION_KEY = "tm.session";
+const PLATFORM_KEY = "tm.platform";
+const SUPPORT_KEY = "tm.support";
 
 function feeAgreement(
   course: CourseOffering,
@@ -83,6 +118,12 @@ function feeAgreement(
 
 interface AcademyState extends AcademyData {
   sessionUserId: string | null;
+  platformUserId: string | null;
+  operators: PlatformOperator[];
+  plans: CatalogPlan[];
+  tenants: TenantAccount[];
+  platformAudit: AuditEvent[];
+  support: SupportSession | null;
 }
 
 type Action =
@@ -148,7 +189,59 @@ type Action =
   | { type: "update-admission"; admission: Admission; audit: AuditEvent }
   | { type: "add-test"; test: BatchTest; audit: AuditEvent }
   | { type: "update-test"; test: BatchTest; audit: AuditEvent }
-  | { type: "remove-test"; testId: string; audit: AuditEvent };
+  | { type: "remove-test"; testId: string; audit: AuditEvent }
+  | {
+      type: "patch-google";
+      connection?: GoogleConnection;
+      locations?: GoogleLocation[];
+      reviews?: GoogleReview[];
+      audit: AuditEvent;
+    }
+  | { type: "update-organization"; organization: Organization; audit: AuditEvent }
+  | {
+      type: "restore-session";
+      sessionUserId: string | null;
+      platformUserId: string | null;
+      support: SupportSession | null;
+    }
+  | { type: "platform-sign-in"; userId: string }
+  | {
+      type: "platform-sign-out";
+      end: { live: boolean; platformAudit: AuditEvent; tenantAudit: AuditEvent } | null;
+    }
+  | {
+      type: "begin-support";
+      support: SupportSession;
+      signInUserId: string | null;
+      live: boolean;
+      platformAudit: AuditEvent;
+      tenantAudit: AuditEvent;
+    }
+  | { type: "end-support"; live: boolean; platformAudit: AuditEvent; tenantAudit: AuditEvent }
+  | { type: "create-tenant"; tenant: TenantAccount; platformAudit: AuditEvent }
+  | {
+      type: "update-tenant";
+      tenant: TenantAccount;
+      platformAudit: AuditEvent;
+      tenantAudit: AuditEvent | null;
+    }
+  | { type: "add-operator"; operator: PlatformOperator; platformAudit: AuditEvent }
+  | {
+      type: "set-operator";
+      operatorId: string;
+      patch: Partial<Pick<PlatformOperator, "active" | "password">>;
+      platformAudit: AuditEvent;
+    }
+  | { type: "update-plan"; plan: CatalogPlan; platformAudit: AuditEvent }
+  | {
+      type: "reset-admin-password";
+      userId: string | null;
+      tenantId: string;
+      live: boolean;
+      password: string;
+      platformAudit: AuditEvent;
+      tenantAudit: AuditEvent;
+    };
 
 function reducer(state: AcademyState, action: Action): AcademyState {
   switch (action.type) {
@@ -441,9 +534,124 @@ function reducer(state: AcademyState, action: Action): AcademyState {
         tests: state.tests.filter((test) => test.id !== action.testId),
         audit: [action.audit, ...state.audit],
       };
+    case "patch-google":
+      return {
+        ...state,
+        googleConnection: action.connection ?? state.googleConnection,
+        googleLocations: action.locations ?? state.googleLocations,
+        googleReviews: action.reviews ?? state.googleReviews,
+        audit: [action.audit, ...state.audit],
+      };
+    case "update-organization":
+      return {
+        ...state,
+        organization: action.organization,
+        audit: [action.audit, ...state.audit],
+      };
+    case "restore-session":
+      return {
+        ...state,
+        sessionUserId: action.sessionUserId,
+        platformUserId: action.platformUserId,
+        support: action.support,
+      };
+    case "platform-sign-in":
+      return { ...state, platformUserId: action.userId };
+    case "platform-sign-out": {
+      if (!action.end || !state.support) return { ...state, platformUserId: null, support: null };
+      const audited = applyTenantAudit(state, state.support.tenantId, action.end.live, action.end.tenantAudit);
+      return {
+        ...state,
+        ...audited,
+        platformUserId: null,
+        support: null,
+        sessionUserId: action.end.live ? null : state.sessionUserId,
+        platformAudit: [action.end.platformAudit, ...state.platformAudit],
+      };
+    }
+    case "begin-support": {
+      const audited = applyTenantAudit(state, action.support.tenantId, action.live, action.tenantAudit);
+      return {
+        ...state,
+        ...audited,
+        support: action.support,
+        sessionUserId: action.signInUserId,
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    }
+    case "end-support": {
+      if (!state.support) return state;
+      const audited = applyTenantAudit(state, state.support.tenantId, action.live, action.tenantAudit);
+      return {
+        ...state,
+        ...audited,
+        support: null,
+        sessionUserId: action.live ? null : state.sessionUserId,
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    }
+    case "create-tenant":
+      return {
+        ...state,
+        tenants: [action.tenant, ...state.tenants],
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    case "update-tenant": {
+      const next = {
+        ...state,
+        tenants: state.tenants.map((tenant) => (tenant.id === action.tenant.id ? action.tenant : tenant)),
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+      if (!action.tenantAudit) return next;
+      const audited = applyTenantAudit(next, action.tenant.id, action.tenant.kind === "live", action.tenantAudit);
+      return { ...next, ...audited };
+    }
+    case "add-operator":
+      return {
+        ...state,
+        operators: [action.operator, ...state.operators],
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    case "set-operator":
+      return {
+        ...state,
+        operators: state.operators.map((operator) =>
+          operator.id === action.operatorId ? { ...operator, ...action.patch } : operator,
+        ),
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    case "update-plan":
+      return {
+        ...state,
+        plans: state.plans.map((plan) => (plan.id === action.plan.id ? action.plan : plan)),
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    case "reset-admin-password": {
+      const audited = applyTenantAudit(state, action.tenantId, action.live, action.tenantAudit);
+      return {
+        ...state,
+        ...audited,
+        staff: action.userId
+          ? state.staff.map((person) =>
+              person.id === action.userId ? { ...person, password: action.password } : person,
+            )
+          : state.staff,
+        platformAudit: [action.platformAudit, ...state.platformAudit],
+      };
+    }
     default:
       return state;
   }
+}
+
+function applyTenantAudit(state: AcademyState, tenantId: string, live: boolean, event: AuditEvent) {
+  if (live) return { audit: [event, ...state.audit], tenants: state.tenants };
+  return {
+    audit: state.audit,
+    tenants: state.tenants.map((tenant) =>
+      tenant.id === tenantId ? { ...tenant, audit: [event, ...tenant.audit] } : tenant,
+    ),
+  };
 }
 
 function withBatches(admission: Admission, batchIds: string[], batches: Batch[]): Admission {
@@ -482,6 +690,124 @@ function createAudit(
 type Failure = { ok: false; message: string };
 type Success<T extends object = object> = { ok: true } & T;
 
+function liveTenant(state: AcademyState) {
+  return state.tenants.find((tenant) => tenant.kind === "live") ?? null;
+}
+
+function blockedRecordChange(state: AcademyState): Failure | null {
+  const tenant = liveTenant(state);
+  if (!tenant || !writesBlocked(tenant.status)) return null;
+  const label = statusLabel(tenant.status).toLowerCase();
+  return {
+    ok: false,
+    message: `This academy is ${label}. New enquiries and payments stay blocked. The administrator can review the subscription.`,
+  };
+}
+
+function seatLimitReached(state: AcademyState): Failure | null {
+  const tenant = liveTenant(state);
+  if (!tenant) return null;
+  const plan = state.plans.find((item) => item.id === tenant.planId);
+  if (!plan) return null;
+  const used = state.staff.filter((person) => person.active).length;
+  if (used < plan.staffSeats) return null;
+  return {
+    ok: false,
+    message: `This plan includes ${plan.staffSeats} active staff logins. ${used} are in use.`,
+  };
+}
+
+function platformEvent(
+  state: AcademyState,
+  actor: string,
+  module: string,
+  action: string,
+  detail: string,
+): AuditEvent {
+  return {
+    id: nextId(
+      "PAU",
+      state.platformAudit.map((event) => event.id),
+    ),
+    at: new Date().toISOString(),
+    actor,
+    module,
+    action,
+    detail,
+  };
+}
+
+function tenantEvent(state: AcademyState, tenant: TenantAccount, actor: string, module: string, action: string, detail: string) {
+  const ids = tenant.kind === "live" ? state.audit.map((event) => event.id) : tenant.audit.map((event) => event.id);
+  return {
+    id: nextId(tenant.kind === "live" ? "AUD" : "TAU", ids),
+    at: new Date().toISOString(),
+    actor,
+    module,
+    action,
+    detail,
+  };
+}
+
+function activeOperator(state: AcademyState) {
+  return state.operators.find((operator) => operator.id === state.platformUserId && operator.active) ?? null;
+}
+
+function readStoredId(key: string) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { userId?: string };
+    return parsed.userId ?? null;
+  } catch {
+    localStorage.removeItem(key);
+    return null;
+  }
+}
+
+function readStoredSupport(): SupportSession | null {
+  const raw = localStorage.getItem(SUPPORT_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as SupportSession;
+    if (!parsed?.operatorId || !parsed.tenantId || !parsed.operatorName || !parsed.operatorEmail || !parsed.startedAt) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    localStorage.removeItem(SUPPORT_KEY);
+    return null;
+  }
+}
+
+function reviewChangeGuard(user: StaffUser | null, state: AcademyState) {
+  if (!user || state.permissions[user.role].reviews !== "write") {
+    return "Reply access is required to change a Google review.";
+  }
+  if (state.googleConnection.status === "connected") return null;
+  if (state.googleConnection.status === "needs-reconnection") {
+    return "Google access was revoked. An administrator connects the account again before a reply can be posted.";
+  }
+  return "Connect Google before posting a reply.";
+}
+
+function commitReview(
+  dispatch: Dispatch<Action>,
+  state: AcademyState,
+  actor: string,
+  result:
+    | { ok: true; review: GoogleReview; action: string; detail: string }
+    | { ok: false; message: string },
+): Success | Failure {
+  if (!result.ok) return result;
+  dispatch({
+    type: "patch-google",
+    reviews: state.googleReviews.map((item) => (item.id === result.review.id ? result.review : item)),
+    audit: createAudit(state, actor, "Reviews", result.action, result.detail),
+  });
+  return { ok: true };
+}
+
 interface AcademyContextValue extends AcademyState {
   ready: boolean;
   user: StaffUser | null;
@@ -491,7 +817,7 @@ interface AcademyContextValue extends AcademyState {
     email: string,
     password: string,
   ) => Success<{ active: boolean }> | Failure;
-  addEnquiry: (input: EnquiryInput, actor: string) => string;
+  addEnquiry: (input: EnquiryInput, actor: string) => Success<{ id: string }> | Failure;
   updateEnquiry: (enquiry: Enquiry, actor: string) => void;
   saveFollowUp: (enquiry: Enquiry, input: FollowUpInput, actor: string) => void;
   markJoined: (
@@ -574,6 +900,40 @@ interface AcademyContextValue extends AcademyState {
   setTestCancelled: (testId: string, cancelled: boolean, actor: string) => Success | Failure;
   updateTestRemarks: (testId: string, input: TestRemarksInput, actor: string) => Success | Failure;
   removeTest: (testId: string, actor: string) => Success | Failure;
+  connectGoogle: (actor: string) => Success | Failure;
+  disconnectGoogle: (deleteCache: boolean, actor: string) => Success | Failure;
+  syncGoogleReviews: (actor: string) => Success | Failure;
+  setReplyApproval: (required: boolean, actor: string) => Success | Failure;
+  mapGoogleLocation: (
+    locationId: string,
+    branch: string,
+    linked: boolean,
+    actor: string,
+  ) => Success | Failure;
+  submitReviewReply: (reviewId: string, text: string, actor: string) => Success | Failure;
+  requestReviewReplyRemoval: (reviewId: string, actor: string) => Success | Failure;
+  approveReviewReply: (reviewId: string, actor: string) => Success | Failure;
+  declineReviewReply: (reviewId: string, reason: string, actor: string) => Success | Failure;
+  withdrawReviewReply: (reviewId: string, actor: string) => Success | Failure;
+  updateOrganization: (input: OrganizationInput, actor: string) => Success | Failure;
+  platformUser: PlatformOperator | null;
+  platformSignIn: (email: string, password: string) => Success | Failure;
+  platformSignOut: () => void;
+  createAcademy: (input: AcademyCreateInput) => Success<{ id: string }> | Failure;
+  updateAcademySubscription: (
+    tenantId: string,
+    input: { planId: string; status: SubscriptionStatus; trialEnds: string; graceUntil: string },
+  ) => Success | Failure;
+  setAcademyStatus: (tenantId: string, status: SubscriptionStatus) => Success | Failure;
+  resetTenantAdmin: (tenantId: string) => Success | Failure;
+  beginSupport: (tenantId: string) => Success<{ href: string }> | Failure;
+  endSupport: () => void;
+  addOperator: (input: OperatorInput) => Success | Failure;
+  setOperatorActive: (operatorId: string, active: boolean) => Success | Failure;
+  resetOperatorPassword: (operatorId: string) => Success | Failure;
+  updatePlan: (plan: CatalogPlan) => Success | Failure;
+  setTenantLoginActive: (tenantId: string, loginId: string, active: boolean) => Success | Failure;
+  resetStaffAccess: (userId: string, actor: string) => Success | Failure;
 }
 
 const AcademyContext = createContext<AcademyContextValue | null>(null);
@@ -581,23 +941,42 @@ const AcademyContext = createContext<AcademyContextValue | null>(null);
 export function AcademyProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
     ...createSeed(),
+    ...seedPlatform(),
     sessionUserId: null,
+    platformUserId: null,
+    support: null,
   }));
   const [ready, setReady] = useState(false);
 
   useLayoutEffect(() => {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as { userId?: string };
-        const match = state.staff.find(
-          (user) => user.id === parsed.userId && user.active,
-        );
-        if (match) dispatch({ type: "sign-in", userId: match.id });
-      } catch {
-        localStorage.removeItem(SESSION_KEY);
+    const staffId = readStoredId(SESSION_KEY);
+    const platformId = readStoredId(PLATFORM_KEY);
+    const storedSupport = readStoredSupport();
+    const staffOk = staffId && state.staff.some((user) => user.id === staffId && user.active) ? staffId : null;
+    const platformOk =
+      platformId && state.operators.some((operator) => operator.id === platformId && operator.active)
+        ? platformId
+        : null;
+    const support =
+      storedSupport && platformOk && storedSupport.operatorId === platformOk && state.tenants.some((tenant) => tenant.id === storedSupport.tenantId)
+        ? storedSupport
+        : null;
+    let session = staffOk;
+    if (support) {
+      const tenant = state.tenants.find((item) => item.id === support.tenantId);
+      if (tenant?.kind === "live") {
+        session = state.staff.find((user) => user.role === "Administrator" && user.active)?.id ?? null;
+      } else {
+        session = null;
       }
     }
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: session }));
+    else localStorage.removeItem(SESSION_KEY);
+    if (platformOk) localStorage.setItem(PLATFORM_KEY, JSON.stringify({ userId: platformOk }));
+    else localStorage.removeItem(PLATFORM_KEY);
+    if (support) localStorage.setItem(SUPPORT_KEY, JSON.stringify(support));
+    else localStorage.removeItem(SUPPORT_KEY);
+    dispatch({ type: "restore-session", sessionUserId: session, platformUserId: platformOk, support });
     // localStorage is read after mount so the server render and the first client render match.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
@@ -605,12 +984,25 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<AcademyContextValue>(() => {
-    const user = state.staff.find((item) => item.id === state.sessionUserId && item.active) ?? null;
+    const staffUser = state.staff.find((item) => item.id === state.sessionUserId && item.active) ?? null;
+    const supportTenant = state.support
+      ? state.tenants.find((tenant) => tenant.id === state.support?.tenantId)
+      : null;
+    const user =
+      staffUser && state.support && supportTenant?.kind === "live"
+        ? {
+            ...staffUser,
+            name: `${state.support.operatorName} (support)`,
+            email: state.support.operatorEmail,
+          }
+        : staffUser;
+    const platformUser = state.operators.find((item) => item.id === state.platformUserId && item.active) ?? null;
 
     return {
       ...state,
       ready,
       user,
+      platformUser,
       signIn: (email, password) => {
         const match = state.staff.find(
           (item) => item.email.toLowerCase() === email.trim().toLowerCase(),
@@ -622,6 +1014,16 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
           return {
             ok: false,
             message: "This staff login has been deactivated. An administrator can restore it.",
+          };
+        }
+        const academy = liveTenant(state);
+        if (academy?.status === "cancelled") {
+          return { ok: false, message: "This academy is cancelled. Sign-in is closed." };
+        }
+        if (academy?.status === "suspended" && match.role !== "Administrator") {
+          return {
+            ok: false,
+            message: "This academy is suspended. The administrator can sign in to review the subscription.",
           };
         }
         localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: match.id }));
@@ -654,6 +1056,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return { ok: true, active: match.active };
       },
       addEnquiry: (input, actor) => {
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
         const enquiry: Enquiry = {
           ...blankProfile(),
           ...input,
@@ -673,7 +1077,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             `${enquiry.studentName} enquired for ${enquiry.course}.`,
           ),
         });
-        return enquiry.id;
+        return { ok: true, id: enquiry.id };
       },
       updateEnquiry: (enquiry, actor) => {
         dispatch({
@@ -775,6 +1179,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return { ok: true, admissionId: admission.id };
       },
       recordAdmissionPayment: (admissionId, input, actor) => {
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
         const admission = state.admissions.find((item) => item.id === admissionId);
         if (!admission) return { ok: false, message: "That admission is not in this prototype." };
         const entry: LedgerEntry = {
@@ -892,6 +1298,12 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return { ok: true };
       },
       addStaff: (input, actor) => {
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
+        if (input.active) {
+          const seats = seatLimitReached(state);
+          if (seats) return seats;
+        }
         const exists = state.staff.some(
           (item) => item.email.toLowerCase() === input.email.toLowerCase(),
         );
@@ -1098,6 +1510,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return { ok: true };
       },
       setStaffActive: (userId, active, actor) => {
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
         const target = state.staff.find((item) => item.id === userId);
         if (!target) return { ok: false, message: "That staff login was not found." };
         if (user && target.id === user.id && !active) {
@@ -1108,6 +1522,10 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         );
         if (!active && target.role === "Administrator" && remainingAdmins.length === 0) {
           return { ok: false, message: "Keep at least one active administrator." };
+        }
+        if (active && !target.active) {
+          const seats = seatLimitReached(state);
+          if (seats) return seats;
         }
         dispatch({
           type: "set-staff-active",
@@ -1161,6 +1579,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return { ok: true };
       },
       saveRolePermissions: (permissions, exportRoles, actor) => {
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
         const nextPermissions = Object.fromEntries(
           (Object.keys(permissions) as Role[]).map((role) => [role, { ...permissions[role] }]),
         ) as Record<Role, Record<ModuleKey, AccessLevel>>;
@@ -1793,6 +2213,632 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             "Test removed",
             `${test.title} on ${batch?.name ?? "a batch"} was removed.`,
           ),
+        });
+        return { ok: true };
+      },
+      connectGoogle: (actor) => {
+        if (!user || user.role !== "Administrator") {
+          return { ok: false, message: "An administrator connects Google." };
+        }
+        if (state.googleConnection.status === "connected") {
+          return { ok: false, message: "Google is already connected." };
+        }
+        const now = new Date();
+        dispatch({
+          type: "patch-google",
+          connection: {
+            ...state.googleConnection,
+            status: "connected",
+            accountEmail: DEMO_GOOGLE_ACCOUNT,
+            connectedOn: isoDate(now),
+            connectedBy: actor,
+            lastSyncedAt: now.toISOString(),
+          },
+          audit: createAudit(state, actor, "Reviews", "Google connected", `Connected ${DEMO_GOOGLE_ACCOUNT}.`),
+        });
+        return { ok: true };
+      },
+      disconnectGoogle: (deleteCache, actor) => {
+        if (!user || user.role !== "Administrator") {
+          return { ok: false, message: "An administrator disconnects Google." };
+        }
+        if (state.googleConnection.status === "disconnected") {
+          return { ok: false, message: "Google is already disconnected." };
+        }
+        dispatch({
+          type: "patch-google",
+          connection: { ...state.googleConnection, status: "disconnected", accountEmail: "" },
+          reviews: deleteCache ? [] : undefined,
+          audit: createAudit(
+            state,
+            actor,
+            "Reviews",
+            "Google disconnected",
+            deleteCache
+              ? "Disconnected Google and deleted the reviews kept in rhoku."
+              : "Disconnected Google. Reviews kept in rhoku were left in place.",
+          ),
+        });
+        return { ok: true };
+      },
+      syncGoogleReviews: (actor) => {
+        if (!user || state.permissions[user.role].reviews === "none") {
+          return { ok: false, message: "This role does not open Google reviews." };
+        }
+        if (state.googleConnection.status !== "connected") {
+          return {
+            ok: false,
+            message:
+              state.googleConnection.status === "needs-reconnection"
+                ? "Google access was revoked. An administrator connects the account again before reviews can be checked."
+                : "Connect Google before checking for reviews.",
+          };
+        }
+        dispatch({
+          type: "patch-google",
+          connection: { ...state.googleConnection, lastSyncedAt: new Date().toISOString() },
+          audit: createAudit(
+            state,
+            actor,
+            "Reviews",
+            "Reviews checked",
+            "Checked Google. The review list was already up to date.",
+          ),
+        });
+        return { ok: true };
+      },
+      setReplyApproval: (required, actor) => {
+        if (!user || user.role !== "Administrator") {
+          return { ok: false, message: "An administrator changes reply approval." };
+        }
+        if (state.googleConnection.requireReplyApproval === required) return { ok: true };
+        dispatch({
+          type: "patch-google",
+          connection: { ...state.googleConnection, requireReplyApproval: required },
+          audit: createAudit(
+            state,
+            actor,
+            "Reviews",
+            "Reply approval updated",
+            required
+              ? "Replies now wait for a second approver."
+              : "Replies are posted without a second approver.",
+          ),
+        });
+        return { ok: true };
+      },
+      mapGoogleLocation: (locationId, branch, linked, actor) => {
+        if (!user || user.role !== "Administrator") {
+          return { ok: false, message: "An administrator maps Google locations." };
+        }
+        const location = state.googleLocations.find((item) => item.id === locationId);
+        if (!location) return { ok: false, message: "That Google location is not on this account." };
+        if (!isReviewBranch(branch)) return { ok: false, message: "Choose a branch." };
+        if (linked && !location.verified) {
+          return { ok: false, message: "Reviews sync after Google verifies this location." };
+        }
+        if (linked && !location.linked && state.googleConnection.status !== "connected") {
+          return { ok: false, message: "Connect Google before including a branch." };
+        }
+        if (location.branch === branch && location.linked === linked) return { ok: true };
+        const next = { ...location, branch, linked: location.verified ? linked : false };
+        dispatch({
+          type: "patch-google",
+          locations: state.googleLocations.map((item) => (item.id === location.id ? next : item)),
+          audit: createAudit(
+            state,
+            actor,
+            "Reviews",
+            "Location mapped",
+            `${location.title} moved from ${location.branch} (${location.linked ? "linked" : "unlinked"}) to ${next.branch} (${next.linked ? "linked" : "unlinked"}).`,
+          ),
+        });
+        return { ok: true };
+      },
+      submitReviewReply: (reviewId, text, actor) => {
+        const guard = reviewChangeGuard(user, state);
+        if (guard) return { ok: false, message: guard };
+        const review = state.googleReviews.find((item) => item.id === reviewId);
+        if (!review) return { ok: false, message: "That review is not in rhoku." };
+        const location = state.googleLocations.find((item) => item.id === review.locationId);
+        if (!location?.verified || !location.linked) {
+          return { ok: false, message: "Link this verified branch before posting a reply." };
+        }
+        const result = requestReply(
+          review,
+          text,
+          actor,
+          state.googleConnection.requireReplyApproval,
+          location,
+          new Date(),
+        );
+        return commitReview(dispatch, state, actor, result);
+      },
+      requestReviewReplyRemoval: (reviewId, actor) => {
+        const guard = reviewChangeGuard(user, state);
+        if (guard) return { ok: false, message: guard };
+        const review = state.googleReviews.find((item) => item.id === reviewId);
+        if (!review) return { ok: false, message: "That review is not in rhoku." };
+        const location = state.googleLocations.find((item) => item.id === review.locationId);
+        if (!location?.verified || !location.linked) {
+          return { ok: false, message: "Link this verified branch before changing a reply." };
+        }
+        const result = requestRemoval(
+          review,
+          actor,
+          state.googleConnection.requireReplyApproval,
+          location,
+          new Date(),
+        );
+        return commitReview(dispatch, state, actor, result);
+      },
+      approveReviewReply: (reviewId, actor) => {
+        const guard = reviewChangeGuard(user, state);
+        if (guard) return { ok: false, message: guard };
+        const review = state.googleReviews.find((item) => item.id === reviewId);
+        if (!review) return { ok: false, message: "That review is not in rhoku." };
+        const location = state.googleLocations.find((item) => item.id === review.locationId);
+        return commitReview(dispatch, state, actor, approveReply(review, actor, location, new Date()));
+      },
+      declineReviewReply: (reviewId, reason, actor) => {
+        if (!user || state.permissions[user.role].reviews !== "write") {
+          return { ok: false, message: "Reply access is required to change a Google review." };
+        }
+        const review = state.googleReviews.find((item) => item.id === reviewId);
+        if (!review) return { ok: false, message: "That review is not in rhoku." };
+        const location = state.googleLocations.find((item) => item.id === review.locationId);
+        return commitReview(dispatch, state, actor, declineReply(review, actor, reason, location));
+      },
+      withdrawReviewReply: (reviewId, actor) => {
+        if (!user || state.permissions[user.role].reviews !== "write") {
+          return { ok: false, message: "Reply access is required to change a Google review." };
+        }
+        const review = state.googleReviews.find((item) => item.id === reviewId);
+        if (!review) return { ok: false, message: "That review is not in rhoku." };
+        const location = state.googleLocations.find((item) => item.id === review.locationId);
+        return commitReview(
+          dispatch,
+          state,
+          actor,
+          withdrawReply(review, actor, user.role === "Administrator", location),
+        );
+      },
+      updateOrganization: (input, actor) => {
+        if (!user || state.permissions[user.role].organization !== "write") {
+          return { ok: false, message: "An administrator updates the organization." };
+        }
+        const next: Organization = {
+          name: input.name.trim(),
+          tagline: input.tagline.trim(),
+          address: input.address.trim(),
+          phone: input.phone.trim(),
+          email: input.email.trim(),
+          website: input.website.trim(),
+          logo: input.logo,
+        };
+        const detail = organizationChangeDetail(state.organization, next);
+        if (!detail) return { ok: true };
+        dispatch({
+          type: "update-organization",
+          organization: next,
+          audit: createAudit(state, actor, "Organization", "Organization updated", detail),
+        });
+        return { ok: true };
+      },
+      platformSignIn: (email, password) => {
+        const match = state.operators.find((item) => item.email.toLowerCase() === email.trim().toLowerCase());
+        if (!match || match.password !== password) {
+          return { ok: false, message: "Email or password does not match a platform login." };
+        }
+        if (!match.active) {
+          return { ok: false, message: "This platform login has been deactivated." };
+        }
+        localStorage.setItem(PLATFORM_KEY, JSON.stringify({ userId: match.id }));
+        dispatch({ type: "platform-sign-in", userId: match.id });
+        return { ok: true };
+      },
+      platformSignOut: () => {
+        const operator = activeOperator(state);
+        const tenant = state.support
+          ? state.tenants.find((item) => item.id === state.support?.tenantId)
+          : null;
+        if (operator && state.support && tenant) {
+          const actor = `${operator.name} (support)`;
+          dispatch({
+            type: "platform-sign-out",
+            end: {
+              live: tenant.kind === "live",
+              platformAudit: platformEvent(
+                state,
+                actor,
+                "Support",
+                "Support session ended",
+                `${operator.name} signed out of ${tenant.name}.`,
+              ),
+              tenantAudit: tenantEvent(
+                state,
+                tenant,
+                actor,
+                "Access",
+                "Support session ended",
+                `${operator.name} signed out of ${tenant.name}. The session was labelled as support.`,
+              ),
+            },
+          });
+          if (tenant.kind === "live") localStorage.removeItem(SESSION_KEY);
+        } else {
+          dispatch({ type: "platform-sign-out", end: null });
+        }
+        localStorage.removeItem(PLATFORM_KEY);
+        localStorage.removeItem(SUPPORT_KEY);
+      },
+      createAcademy: (input) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const name = input.name.trim();
+        const slug = input.slug.trim();
+        if (state.tenants.some((tenant) => tenant.slug === slug)) {
+          return { ok: false, message: "That slug is already in use." };
+        }
+        if (state.tenants.some((tenant) => tenant.name.toLowerCase() === name.toLowerCase())) {
+          return { ok: false, message: "An academy with that name is already on the platform." };
+        }
+        const plan = state.plans.find((item) => item.id === input.planId);
+        if (!plan) return { ok: false, message: "Choose a plan from the catalog." };
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { ok: false, message: "Enter the date." };
+        const trial = input.start === "trial";
+        const id = nextId(
+          "TNT",
+          state.tenants.map((tenant) => tenant.id),
+        );
+        const tenant: TenantAccount = {
+          id,
+          name,
+          slug,
+          kind: "record",
+          planId: plan.id,
+          status: trial ? "trial" : "active",
+          startedOn: trial ? isoDate(new Date()) : input.date,
+          trialEnds: trial ? input.date : "",
+          graceUntil: "",
+          storageMb: 0,
+          seatsUsed: 1,
+          adminName: input.adminName.trim(),
+          adminEmail: input.adminEmail.trim(),
+          logins: [
+            {
+              id: "ADM-0001",
+              name: input.adminName.trim(),
+              email: input.adminEmail.trim(),
+              role: "Administrator",
+              active: true,
+            },
+          ],
+          audit: [
+            {
+              id: "TAU-0001",
+              at: new Date().toISOString(),
+              actor: operator.name,
+              module: "Access",
+              action: "Academy created",
+              detail: `${name} opened on ${plan.name}. Administrator ${input.adminName.trim()}.`,
+            },
+          ],
+        };
+        dispatch({
+          type: "create-tenant",
+          tenant,
+          platformAudit: platformEvent(
+            state,
+            operator.name,
+            "Academies",
+            "Academy created",
+            `${name} on ${plan.name}. Administrator ${tenant.adminName}.`,
+          ),
+        });
+        return { ok: true, id };
+      },
+      updateAcademySubscription: (tenantId, input) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const tenant = state.tenants.find((item) => item.id === tenantId);
+        if (!tenant) return { ok: false, message: "That academy was not found." };
+        if (!state.plans.some((plan) => plan.id === input.planId)) {
+          return { ok: false, message: "Choose a plan from the catalog." };
+        }
+        const next: TenantAccount = {
+          ...tenant,
+          planId: input.planId,
+          status: input.status,
+          trialEnds: input.trialEnds,
+          graceUntil: input.graceUntil,
+        };
+        const detail = subscriptionChangeDetail(tenant, next, state.plans);
+        if (!detail) return { ok: true };
+        dispatch({
+          type: "update-tenant",
+          tenant: next,
+          tenantAudit: null,
+          platformAudit: platformEvent(state, operator.name, "Subscription", "Subscription updated", `${tenant.name}. ${detail}.`),
+        });
+        return { ok: true };
+      },
+      setAcademyStatus: (tenantId, status) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const tenant = state.tenants.find((item) => item.id === tenantId);
+        if (!tenant) return { ok: false, message: "That academy was not found." };
+        if (tenant.status === status) return { ok: true };
+        const action =
+          status === "suspended"
+            ? "Academy suspended"
+            : tenant.status === "suspended" && status === "active"
+              ? "Academy restored"
+              : "Status changed";
+        const detail = `${tenant.name}. Status ${statusLabel(tenant.status)} → ${statusLabel(status)}.`;
+        dispatch({
+          type: "update-tenant",
+          tenant: { ...tenant, status },
+          tenantAudit: null,
+          platformAudit: platformEvent(state, operator.name, "Subscription", action, detail),
+        });
+        return { ok: true };
+      },
+      resetTenantAdmin: (tenantId) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const tenant = state.tenants.find((item) => item.id === tenantId);
+        if (!tenant) return { ok: false, message: "That academy was not found." };
+        const actor =
+          state.support?.tenantId === tenant.id ? `${operator.name} (support)` : operator.name;
+        const detail = `Administrator password reset for ${tenant.adminEmail}.`;
+        const staffAdmin =
+          tenant.kind === "live"
+            ? state.staff.find((person) => person.email.toLowerCase() === tenant.adminEmail.toLowerCase())
+            : null;
+        if (tenant.kind === "live" && !staffAdmin) {
+          return { ok: false, message: "The administrator login was not found." };
+        }
+        dispatch({
+          type: "reset-admin-password",
+          userId: staffAdmin?.id ?? null,
+          tenantId: tenant.id,
+          live: tenant.kind === "live",
+          password: DEMO_PASSWORD,
+          platformAudit: platformEvent(state, actor, "Access", "Administrator reset", `${tenant.name}. ${detail}`),
+          tenantAudit: tenantEvent(state, tenant, actor, "Access", "Password reset", detail),
+        });
+        return { ok: true };
+      },
+      beginSupport: (tenantId) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const tenant = state.tenants.find((item) => item.id === tenantId);
+        if (!tenant) return { ok: false, message: "That academy was not found." };
+        const href = tenant.kind === "live" ? "/dashboard" : `/platform/support/${tenant.id}/access`;
+        if (state.support?.tenantId === tenant.id) return { ok: true, href };
+        if (state.support) return { ok: false, message: "End the open support session first." };
+        const admin =
+          tenant.kind === "live"
+            ? state.staff.find((person) => person.role === "Administrator" && person.active)
+            : null;
+        if (tenant.kind === "live" && !admin) {
+          return { ok: false, message: "This academy has no active administrator to enter as." };
+        }
+        const support: SupportSession = {
+          operatorId: operator.id,
+          operatorName: operator.name,
+          operatorEmail: operator.email,
+          tenantId: tenant.id,
+          startedAt: new Date().toISOString(),
+        };
+        const actor = `${operator.name} (support)`;
+        const detail = `${operator.name} entered ${tenant.name} as the tenant administrator. The session is labelled as support.`;
+        dispatch({
+          type: "begin-support",
+          support,
+          signInUserId: admin?.id ?? null,
+          live: tenant.kind === "live",
+          platformAudit: platformEvent(state, actor, "Support", "Support session started", detail),
+          tenantAudit: tenantEvent(state, tenant, actor, "Access", "Support session started", detail),
+        });
+        localStorage.setItem(SUPPORT_KEY, JSON.stringify(support));
+        if (admin) localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: admin.id }));
+        else localStorage.removeItem(SESSION_KEY);
+        return { ok: true, href };
+      },
+      endSupport: () => {
+        const operator = activeOperator(state);
+        const tenant = state.support
+          ? state.tenants.find((item) => item.id === state.support?.tenantId)
+          : null;
+        if (!state.support || !operator || !tenant) return;
+        const actor = `${operator.name} (support)`;
+        const detail = `${operator.name} signed out of ${tenant.name}. The session was labelled as support.`;
+        dispatch({
+          type: "end-support",
+          live: tenant.kind === "live",
+          platformAudit: platformEvent(state, actor, "Support", "Support session ended", detail),
+          tenantAudit: tenantEvent(state, tenant, actor, "Access", "Support session ended", detail),
+        });
+        localStorage.removeItem(SUPPORT_KEY);
+        if (tenant.kind === "live") localStorage.removeItem(SESSION_KEY);
+      },
+      addOperator: (input) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const email = input.email.trim();
+        if (state.operators.some((item) => item.email.toLowerCase() === email.toLowerCase())) {
+          return { ok: false, message: "A platform login with that email already exists." };
+        }
+        const created: PlatformOperator = {
+          id: nextId(
+            "OPR",
+            state.operators.map((item) => item.id),
+          ),
+          name: input.name.trim(),
+          email,
+          active: true,
+          password: DEMO_PASSWORD,
+        };
+        dispatch({
+          type: "add-operator",
+          operator: created,
+          platformAudit: platformEvent(
+            state,
+            operator.name,
+            "Access",
+            "Platform admin added",
+            `${created.name} can sign in to the platform.`,
+          ),
+        });
+        return { ok: true };
+      },
+      setOperatorActive: (operatorId, active) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const target = state.operators.find((item) => item.id === operatorId);
+        if (!target) return { ok: false, message: "That platform login was not found." };
+        if (target.id === operator.id && !active) {
+          return { ok: false, message: "You cannot deactivate the login you are using." };
+        }
+        const remaining = state.operators.filter((item) => item.active && item.id !== target.id);
+        if (!active && remaining.length === 0) {
+          return { ok: false, message: "Keep at least one active platform admin." };
+        }
+        if (target.active === active) return { ok: true };
+        dispatch({
+          type: "set-operator",
+          operatorId,
+          patch: { active },
+          platformAudit: platformEvent(
+            state,
+            operator.name,
+            "Access",
+            active ? "Login restored" : "Login deactivated",
+            `${target.name} is now ${active ? "active" : "inactive"}.`,
+          ),
+        });
+        return { ok: true };
+      },
+      resetOperatorPassword: (operatorId) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const target = state.operators.find((item) => item.id === operatorId);
+        if (!target) return { ok: false, message: "That platform login was not found." };
+        dispatch({
+          type: "set-operator",
+          operatorId,
+          patch: { password: DEMO_PASSWORD },
+          platformAudit: platformEvent(
+            state,
+            operator.name,
+            "Access",
+            "Password reset",
+            `Password reset for ${target.email}.`,
+          ),
+        });
+        return { ok: true };
+      },
+      updatePlan: (plan) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const current = state.plans.find((item) => item.id === plan.id);
+        if (!current) return { ok: false, message: "That plan is not on the catalog." };
+        const name = plan.name.trim();
+        const summary = plan.summary.trim();
+        if (name.length < 2) return { ok: false, message: "Enter the plan name." };
+        if (summary.length < 2) return { ok: false, message: "Enter a short summary." };
+        if (!Number.isInteger(plan.staffSeats) || plan.staffSeats < 1) {
+          return { ok: false, message: "Staff seats must be a whole number of at least 1." };
+        }
+        if (!Number.isInteger(plan.storageMb) || plan.storageMb < 0) {
+          return { ok: false, message: "Storage must be a whole number of megabytes." };
+        }
+        if (!Number.isInteger(plan.priceInr) || plan.priceInr < 0) {
+          return { ok: false, message: "Price must be a whole number of rupees." };
+        }
+        const modules = PLAN_MODULES.map((item) => item.id).filter((id) => plan.modules.includes(id));
+        if (modules.length === 0) return { ok: false, message: "Include at least one module." };
+        const next: CatalogPlan = {
+          ...current,
+          name,
+          summary,
+          modules: modules as PlanModule[],
+          staffSeats: plan.staffSeats,
+          storageMb: plan.storageMb,
+          priceInr: plan.priceInr,
+          csvExport: plan.csvExport,
+        };
+        const parts: string[] = [];
+        if (current.name !== next.name) parts.push(`Name ${current.name} → ${next.name}`);
+        if (current.priceInr !== next.priceInr) parts.push(`Price ${current.priceInr} → ${next.priceInr}`);
+        if (current.staffSeats !== next.staffSeats) parts.push(`Seats ${current.staffSeats} → ${next.staffSeats}`);
+        if (current.storageMb !== next.storageMb) parts.push(`Storage ${current.storageMb} → ${next.storageMb} MB`);
+        if (current.csvExport !== next.csvExport) parts.push(`CSV export ${next.csvExport ? "included" : "removed"}`);
+        if (current.modules.join() !== next.modules.join()) parts.push("Modules updated");
+        if (current.summary !== next.summary) parts.push("Summary updated");
+        if (parts.length === 0) return { ok: true };
+        dispatch({
+          type: "update-plan",
+          plan: next,
+          platformAudit: platformEvent(state, operator.name, "Plans", "Plan updated", `${next.name}. ${parts.join(". ")}.`),
+        });
+        return { ok: true };
+      },
+      setTenantLoginActive: (tenantId, loginId, active) => {
+        const operator = activeOperator(state);
+        if (!operator) return { ok: false, message: "Sign in to the platform first." };
+        const tenant = state.tenants.find((item) => item.id === tenantId);
+        if (!tenant || tenant.kind !== "record") return { ok: false, message: "That academy was not found." };
+        if (writesBlocked(tenant.status)) {
+          return { ok: false, message: "This academy is suspended. Staff logins stay as they are." };
+        }
+        const login = tenant.logins.find((item) => item.id === loginId);
+        if (!login) return { ok: false, message: "That staff login was not found." };
+        const remaining = tenant.logins.filter((item) => item.active && item.id !== login.id);
+        if (!active && login.role === "Administrator" && remaining.length === 0) {
+          return { ok: false, message: "Keep at least one active administrator." };
+        }
+        if (login.active === active) return { ok: true };
+        const logins: TenantLogin[] = tenant.logins.map((item) =>
+          item.id === login.id ? { ...item, active } : item,
+        );
+        const actor = state.support?.tenantId === tenant.id ? `${operator.name} (support)` : operator.name;
+        dispatch({
+          type: "update-tenant",
+          tenant: { ...tenant, logins },
+          platformAudit: platformEvent(
+            state,
+            actor,
+            "Access",
+            active ? "Login restored" : "Login deactivated",
+            `${tenant.name}. ${login.name} is now ${active ? "active" : "inactive"}.`,
+          ),
+          tenantAudit: tenantEvent(
+            state,
+            tenant,
+            actor,
+            "Access",
+            active ? "Login restored" : "Login deactivated",
+            `${login.name} is now ${active ? "active" : "inactive"}.`,
+          ),
+        });
+        return { ok: true };
+      },
+      resetStaffAccess: (userId, actor) => {
+        if (!user || state.permissions[user.role].staff !== "write") {
+          return { ok: false, message: "An administrator resets staff access." };
+        }
+        const blocked = blockedRecordChange(state);
+        if (blocked) return blocked;
+        const target = state.staff.find((item) => item.id === userId);
+        if (!target) return { ok: false, message: "That staff login was not found." };
+        dispatch({
+          type: "set-password",
+          userId,
+          password: DEMO_PASSWORD,
+          audit: createAudit(state, actor, "Access", "Password reset", `Password reset for ${target.email}.`),
         });
         return { ok: true };
       },

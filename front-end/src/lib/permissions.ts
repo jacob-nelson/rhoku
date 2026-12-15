@@ -12,7 +12,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "write",
     consultancy: "write",
     reports: "write",
+    reviews: "write",
     staff: "write",
+    organization: "write",
     audit: "read",
   },
   Admissions: {
@@ -24,7 +26,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "read",
     consultancy: "none",
     reports: "read",
+    reviews: "none",
     staff: "none",
+    organization: "none",
     audit: "none",
   },
   Finance: {
@@ -36,7 +40,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "none",
     consultancy: "write",
     reports: "write",
+    reviews: "none",
     staff: "none",
+    organization: "none",
     audit: "read",
   },
   Placement: {
@@ -48,7 +54,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "write",
     consultancy: "write",
     reports: "read",
+    reviews: "none",
     staff: "none",
+    organization: "none",
     audit: "none",
   },
   Management: {
@@ -60,7 +68,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "read",
     consultancy: "read",
     reports: "write",
+    reviews: "write",
     staff: "read",
+    organization: "read",
     audit: "read",
   },
   Faculty: {
@@ -72,7 +82,9 @@ export const DEFAULT_MATRIX: PermissionMatrix = {
     placements: "none",
     consultancy: "none",
     reports: "none",
+    reviews: "none",
     staff: "none",
+    organization: "none",
     audit: "none",
   },
 };
@@ -109,6 +121,14 @@ export function canManageAdmissions(role: Role, permissions: PermissionMatrix) {
   );
 }
 
+export function canReplyToReviews(role: Role, permissions: PermissionMatrix) {
+  return accessLevel(role, "reviews", permissions) === "write";
+}
+
+export function canManageGoogleConnection(role: Role) {
+  return role === "Administrator";
+}
+
 export const NAV_ITEMS: { href: string; label: string; module: ModuleKey; roles?: readonly Role[] }[] = [
   { href: "/dashboard", label: "Dashboard", module: "dashboard" },
   { href: "/enquiries", label: "Enquiries", module: "enquiries" },
@@ -118,6 +138,9 @@ export const NAV_ITEMS: { href: string; label: string; module: ModuleKey; roles?
   { href: "/placements", label: "Internal placements", module: "placements" },
   { href: "/consultancy", label: "Consultancy", module: "consultancy" },
   { href: "/reports", label: "Reports", module: "reports" },
+  { href: "/reviews", label: "Google reviews", module: "reviews" },
   { href: "/staff", label: "Staff", module: "staff" },
+  { href: "/access", label: "Access", module: "staff" },
+  { href: "/organization", label: "Organization", module: "organization" },
   { href: "/audit", label: "Audit trail", module: "audit" },
 ];

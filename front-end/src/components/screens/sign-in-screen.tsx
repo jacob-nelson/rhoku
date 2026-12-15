@@ -58,9 +58,14 @@ export function SignInScreen() {
             Sign in
           </Button>
         </div>
-        <Link href="/forgot-password" className="text-sm text-primary underline-offset-4 hover:underline">
-          Forgot password
-        </Link>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/forgot-password" className="text-sm text-primary underline-offset-4 hover:underline">
+            Forgot password
+          </Link>
+          <Link href="/platform/sign-in" className="text-sm text-primary underline-offset-4 hover:underline">
+            Platform admin
+          </Link>
+        </div>
       </form>
       <div className="grid gap-2">
         <p className="text-xs text-muted-foreground">

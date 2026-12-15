@@ -6,15 +6,18 @@ import { useEffect, useState } from "react";
 import {
   BarChart3,
   BookOpen,
+  Building2,
   Briefcase,
   GraduationCap,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
   Receipt,
   ScrollText,
   Shield,
+  Star,
   Users,
 } from "lucide-react";
 
@@ -38,6 +41,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { isoDate } from "@/lib/dates";
 import { NAV_ITEMS, accessLevel } from "@/lib/permissions";
+import { statusLabel, writesBlocked } from "@/lib/platform";
 import { useAcademy } from "@/lib/store";
 import type { ModuleKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -51,7 +55,9 @@ const ICONS: Record<ModuleKey, typeof LayoutDashboard> = {
   placements: Briefcase,
   consultancy: Users,
   reports: BarChart3,
+  reviews: Star,
   staff: Shield,
+  organization: Building2,
   audit: ScrollText,
 };
 
@@ -82,7 +88,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           (!item.roles || item.roles.includes(user.role)) &&
           accessLevel(user.role, item.module, permissions) !== "none",
       ).map((item) => {
-        const Icon = ICONS[item.module];
+        const Icon = item.href === "/access" ? KeyRound : ICONS[item.module];
         if (item.href === "/courses") {
           const onCoursePage = COURSE_MENU.some((section) =>
             section.exact ? pathname === section.href : pathname.startsWith(section.href),
@@ -133,12 +139,21 @@ function Brand() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { ready, user, signOut } = useAcademy();
+  const { ready, user, signOut, support, tenants, endSupport } = useAcademy();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const live = tenants.find((tenant) => tenant.kind === "live") ?? null;
+  const supporting = Boolean(support && live && support.tenantId === live.id);
 
   useEffect(() => {
-    if (ready && !user) router.replace("/sign-in");
+    if (!ready || user) return;
+    const returnTo = sessionStorage.getItem("tm.supportReturn");
+    if (returnTo) {
+      sessionStorage.removeItem("tm.supportReturn");
+      router.replace(`/platform/academies/${returnTo}`);
+      return;
+    }
+    router.replace("/sign-in");
   }, [ready, user, router]);
 
   if (!ready || !user) {
@@ -203,7 +218,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                   <span className="hidden text-left sm:block">
                     <span className="block text-sm leading-none font-medium">{user.name}</span>
-                    <span className="text-xs text-muted-foreground">{user.role}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {supporting ? "Platform support" : user.role}
+                    </span>
                   </span>
                 </Button>
               </DropdownMenuTrigger>
@@ -211,18 +228,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuLabel>
                   {user.email}
                   <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                    {user.role}
+                    {supporting ? "Platform support" : user.role}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut()}>
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (supporting && live) {
+                      sessionStorage.setItem("tm.supportReturn", live.id);
+                      endSupport();
+                      return;
+                    }
+                    signOut();
+                  }}
+                >
                   <LogOut />
-                  Sign out
+                  {supporting ? "End support session" : "Sign out"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>
+        {supporting && live && support ? (
+          <div className="border-b bg-amber-50 px-4 py-3 text-sm text-amber-950 md:px-6">
+            Support session for {live.name}. Signed in as {support.operatorName}, labelled as support.
+          </div>
+        ) : live && writesBlocked(live.status) ? (
+          <div className="border-b bg-rose-50 px-4 py-3 text-sm text-rose-950 md:px-6">
+            This academy is {statusLabel(live.status).toLowerCase()}. New enquiries and payments stay blocked. The
+            administrator can review the subscription.
+          </div>
+        ) : live?.status === "past-due" ? (
+          <div className="border-b bg-amber-50 px-4 py-3 text-sm text-amber-950 md:px-6">
+            This subscription is past due.
+            {live.graceUntil ? ` Access continues until ${formatDate(live.graceUntil)}.` : " Access continues through the grace window."}
+          </div>
+        ) : live?.status === "trial" ? (
+          <div className="border-b bg-sky-50 px-4 py-3 text-sm text-sky-950 md:px-6">
+            This academy is on a trial{live.trialEnds ? ` until ${formatDate(live.trialEnds)}` : ""}.
+          </div>
+        ) : null}
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
       </div>
     </div>

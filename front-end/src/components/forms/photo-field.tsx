@@ -10,22 +10,36 @@ export function PhotoField({
   onChange,
   error,
   onInvalid,
+  label = "Photo",
+  emptyLabel = "Photo",
+  addLabel = "Add photo",
+  changeLabel = "Change photo",
+  allowClear = false,
+  invalidMessage = "Choose an image file",
+  tooLargeMessage = "Use a photo under 1.5 MB",
 }: {
   value: string;
   onChange: (value: string) => void;
   error?: string;
   onInvalid?: (message: string) => void;
+  label?: string;
+  emptyLabel?: string;
+  addLabel?: string;
+  changeLabel?: string;
+  allowClear?: boolean;
+  invalidMessage?: string;
+  tooLargeMessage?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Field className="grid gap-1.5 sm:col-span-2" label="Photo" error={error}>
+    <Field className="grid gap-1.5 sm:col-span-2" label={label} error={error}>
       <div className="flex items-center gap-3">
         {value ? (
           <img src={value} alt="" className="size-16 rounded-lg object-cover" />
         ) : (
           <span className="grid size-16 place-items-center rounded-lg bg-muted text-xs text-muted-foreground">
-            Photo
+            {emptyLabel}
           </span>
         )}
         <input
@@ -38,11 +52,11 @@ export function PhotoField({
             event.target.value = "";
             if (!file) return;
             if (!file.type.startsWith("image/")) {
-              onInvalid?.("Choose an image file");
+              onInvalid?.(invalidMessage);
               return;
             }
             if (file.size > 1_500_000) {
-              onInvalid?.("Use a photo under 1.5 MB");
+              onInvalid?.(tooLargeMessage);
               return;
             }
             const reader = new FileReader();
@@ -53,8 +67,13 @@ export function PhotoField({
           }}
         />
         <Button type="button" variant="outline" className="w-fit" onClick={() => inputRef.current?.click()}>
-          {value ? "Change photo" : "Add photo"}
+          {value ? changeLabel : addLabel}
         </Button>
+        {allowClear && value ? (
+          <Button type="button" variant="outline" className="w-fit" onClick={() => onChange("")}>
+            Remove
+          </Button>
+        ) : null}
       </div>
     </Field>
   );

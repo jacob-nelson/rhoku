@@ -100,8 +100,12 @@ const PERMISSION_ROWS: PermissionRow[] = [
   { id: "edit-consultancy", label: "Edit consultancy", kind: "edit", module: "consultancy" },
   { id: "view-reports", label: "View reports", kind: "view", module: "reports" },
   { id: "export-reports", label: "Export reports", kind: "export" },
+  { id: "view-reviews", label: "View Google reviews", kind: "view", module: "reviews" },
+  { id: "reply-reviews", label: "Reply to Google reviews", kind: "edit", module: "reviews" },
   { id: "view-staff", label: "View staff", kind: "view", module: "staff" },
   { id: "edit-staff", label: "Edit staff", kind: "edit", module: "staff" },
+  { id: "view-organization", label: "View organization", kind: "view", module: "organization" },
+  { id: "edit-organization", label: "Edit organization", kind: "edit", module: "organization" },
   { id: "view-audit", label: "View audit trail", kind: "view", module: "audit" },
 ];
 

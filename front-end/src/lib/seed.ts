@@ -1,4 +1,6 @@
+import { seedOrganization } from "@/lib/academy-brand";
 import { seedBatches, seedCourses } from "@/lib/catalog-seed";
+import { seedGoogleConnection, seedGoogleLocations, seedGoogleReviews } from "@/lib/reviews-seed";
 import { DEFAULT_EXPORT_ROLES, copyPermissions } from "@/lib/permissions";
 import { blankProfile, paidAmount } from "@/lib/records";
 import type { AcademyData, AttendanceEntry, BatchTest, StaffAttendance, StaffUser, StudentProfile } from "@/lib/types";
@@ -365,6 +367,10 @@ export function createSeed(): AcademyData {
   const draft: AcademyData = {
     permissions: copyPermissions(),
     exportRoles: [...DEFAULT_EXPORT_ROLES],
+    googleConnection: seedGoogleConnection,
+    googleLocations: seedGoogleLocations,
+    googleReviews: seedGoogleReviews,
+    organization: seedOrganization,
     staff,
     enquiries: [
       {
@@ -980,6 +986,31 @@ export function createSeed(): AcademyData {
       },
     ],
     audit: [
+      {
+        id: "AUD-0011",
+        at: "2026-12-10T06:15:00.000Z",
+        actor: "Devika Rao (support)",
+        module: "Access",
+        action: "Support session started",
+        detail: "Devika Rao signed in to Tech Masters as platform support.",
+      },
+      {
+        id: "AUD-0010",
+        at: "2026-12-13T04:30:00.000Z",
+        actor: "Lakshmi Pillai",
+        module: "Reviews",
+        action: "Reply requested",
+        detail:
+          "REV-1006 · Vishnu P. · Kaloor. Before: empty. After: Thank you, Vishnu. The evening batch moves to the larger room from January.",
+      },
+      {
+        id: "AUD-0009",
+        at: "2026-11-02T04:00:00.000Z",
+        actor: "Anjali Menon",
+        module: "Reviews",
+        action: "Google connected",
+        detail: "Connected reviews@gotechmasters.com. Linked Kaloor, Edappally, and Panampilly Nagar.",
+      },
       {
         id: "AUD-0008",
         at: "2026-11-15T04:30:00.000Z",

@@ -39,6 +39,22 @@ const TONES: Record<string, string> = {
   Absent: "bg-rose-100 text-rose-900",
   Late: "bg-amber-100 text-amber-950",
   "Not marked": "bg-stone-200 text-stone-600",
+  Unreplied: "bg-stone-200 text-stone-700",
+  "Awaiting approval": "bg-amber-100 text-amber-950",
+  "Approval declined": "bg-rose-100 text-rose-900",
+  "Pending on Google": "bg-sky-100 text-sky-900",
+  Replied: "bg-emerald-100 text-emerald-950",
+  "Rejected by Google": "bg-rose-100 text-rose-900",
+  Trial: "bg-sky-100 text-sky-900",
+  "Past due": "bg-amber-100 text-amber-950",
+  Suspended: "bg-rose-100 text-rose-900",
+  Connected: "bg-emerald-100 text-emerald-950",
+  "Needs reconnection": "bg-amber-100 text-amber-950",
+  Disconnected: "bg-stone-200 text-stone-700",
+  Verified: "bg-emerald-100 text-emerald-950",
+  "Not verified": "bg-stone-200 text-stone-700",
+  Linked: "bg-emerald-100 text-emerald-950",
+  "Not linked": "bg-stone-200 text-stone-700",
 };
 
 export function StatusBadge({ value }: { value: string }) {

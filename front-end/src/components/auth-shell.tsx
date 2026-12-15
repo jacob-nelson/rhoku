@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { AcademyBrand, PoweredByRhoku } from "@/components/brand";
+import { AcademyBrand, OrganizationAddress, PoweredByRhoku } from "@/components/brand";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -29,9 +29,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           ))}
         </ol>
         <div className="grid gap-6">
-          <p className="text-xs leading-[18px] text-sidebar-foreground/60">
-            Thankam Towers, Pattoor, Thiruvananthapuram
-          </p>
+          <OrganizationAddress className="text-xs leading-[18px] text-sidebar-foreground/60" />
           <PoweredByRhoku surface="dark" priority />
         </div>
       </section>

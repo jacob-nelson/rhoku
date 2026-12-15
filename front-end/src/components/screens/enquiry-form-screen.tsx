@@ -53,9 +53,13 @@ export function EnquiryFormScreen() {
             defaultValues={{ ...defaults, enquiryDate: isoDate(new Date()) }}
             submitLabel="Save enquiry"
             onSubmit={(values) => {
-              const id = addEnquiry(values, user.name);
+              const result = addEnquiry(values, user.name);
+              if (!result.ok) {
+                toast.error(result.message);
+                return;
+              }
               toast.success("Enquiry saved");
-              router.push(`/enquiries/${id}`);
+              router.push(`/enquiries/${result.id}`);
             }}
           />
         </CardContent>

@@ -28,7 +28,9 @@ export function ReportsScreen() {
   const searchPlaceholder =
     tab === "collections" ? "Search payments" : tab === "admissions" ? "Search admissions" : "Search placements";
   const bounds = periodBounds(period, from, to);
-  const allowed = data.user ? canExport(data.user.role, data.exportRoles) : false;
+  const livePlan = data.plans.find((plan) => plan.id === data.tenants.find((tenant) => tenant.kind === "live")?.planId);
+  const planAllowsExport = livePlan?.csvExport !== false;
+  const allowed = (data.user ? canExport(data.user.role, data.exportRoles) : false) && planAllowsExport;
 
   const collections = useMemo(
     () =>
@@ -161,7 +163,11 @@ export function ReportsScreen() {
       <PageHeader
         eyebrow="Reports"
         title="Collections, admissions and placements"
-        description="Choose a period, then export the visible rows. Export is limited to finance, management and administrators."
+        description={
+          planAllowsExport
+            ? "Choose a period, then export the visible rows. Export is limited to finance, management and administrators."
+            : "Choose a period. This plan does not include CSV export."
+        }
         actions={
           <HeaderSearch
             action={

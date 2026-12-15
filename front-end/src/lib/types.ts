@@ -142,7 +142,9 @@ export type ModuleKey =
   | "placements"
   | "consultancy"
   | "reports"
+  | "reviews"
   | "staff"
+  | "organization"
   | "audit";
 
 export type AccessLevel = "none" | "read" | "write";
@@ -344,6 +346,60 @@ export interface AuditEvent {
   detail: string;
 }
 
+export type GoogleConnectionStatus = "connected" | "needs-reconnection" | "disconnected";
+
+export interface GoogleConnection {
+  status: GoogleConnectionStatus;
+  accountEmail: string;
+  connectedOn: string;
+  connectedBy: string;
+  lastSyncedAt: string;
+  requireReplyApproval: boolean;
+}
+
+export interface GoogleLocation {
+  id: string;
+  title: string;
+  address: string;
+  branch: string;
+  verified: boolean;
+  linked: boolean;
+}
+
+export type GoogleReplyModeration = "" | "pending" | "approved" | "rejected";
+export type GoogleReplyDraftKind = "" | "post" | "edit" | "delete";
+export type GoogleReplyApproval = "" | "pending" | "rejected";
+
+export interface GoogleReview {
+  id: string;
+  locationId: string;
+  reviewerName: string;
+  rating: number;
+  comment: string;
+  reviewedOn: string;
+  updatedOn: string;
+  reply: string;
+  repliedOn: string;
+  moderation: GoogleReplyModeration;
+  moderationReason: string;
+  draftReply: string;
+  draftKind: GoogleReplyDraftKind;
+  draftBy: string;
+  draftAt: string;
+  approval: GoogleReplyApproval;
+  approvalReason: string;
+}
+
+export interface Organization {
+  name: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  logo: string;
+}
+
 export interface AcademyData {
   permissions: Record<Role, Record<ModuleKey, AccessLevel>>;
   exportRoles: Role[];
@@ -357,4 +413,8 @@ export interface AcademyData {
   staff: StaffUser[];
   tests: BatchTest[];
   audit: AuditEvent[];
+  googleConnection: GoogleConnection;
+  googleLocations: GoogleLocation[];
+  googleReviews: GoogleReview[];
+  organization: Organization;
 }
