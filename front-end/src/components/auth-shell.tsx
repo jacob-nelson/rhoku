@@ -4,8 +4,8 @@ import { AcademyBrand, OrganizationAddress, PoweredByRhoku } from "@/components/
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-full lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-sidebar px-12 py-12 text-sidebar-foreground lg:flex">
+    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative hidden min-h-dvh flex-col justify-between overflow-hidden bg-sidebar px-12 py-12 text-sidebar-foreground lg:flex">
         <div>
           <AcademyBrand />
           <p className="mt-4 max-w-sm text-sm leading-[22px] text-sidebar-foreground/70">
@@ -13,7 +13,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             from the first conversation through to a joining.
           </p>
         </div>
-        <ol className="grid max-w-sm gap-4 text-sm">
+        <ol className="grid max-w-md gap-4 text-sm">
           {[
             ["01", "Enquiry", "Name, source, course and the next follow-up."],
             ["02", "Admission", "Joined students keep their record. Fees add up on their own."],
@@ -33,7 +33,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <PoweredByRhoku surface="dark" priority />
         </div>
       </section>
-      <section className="flex flex-col justify-center px-6 py-12 sm:px-12">
+      <section className="flex min-h-dvh flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mb-8 lg:hidden">
           <AcademyBrand surface="light" />
         </div>
