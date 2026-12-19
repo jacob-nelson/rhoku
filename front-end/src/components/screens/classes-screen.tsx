@@ -162,30 +162,15 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
           onBatchId={setCreateBatchId}
         />
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+      {courseId ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {courseId ? (
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search chapters or batches"
-              aria-label="Search chapters or batches"
-              className="w-full sm:w-64"
-            />
-          ) : null}
-          {courseId ? null : (
-            <OptionSelect
-              value={courseFilter}
-              onChange={(value) => {
-                setCourseFilter(value);
-                setBatchFilter("all");
-              }}
-              options={courseOptions}
-              placeholder="All courses"
-              className="w-52"
-            />
-          )}
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search chapters or batches"
+            aria-label="Search chapters or batches"
+            className="w-full sm:w-64"
+          />
           <OptionSelect
             value={batchFilter}
             onChange={setBatchFilter}
@@ -194,12 +179,40 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
             className="w-56"
           />
         </div>
-      </div>
+      ) : null}
       <DataTable
         data={rows}
         columns={columns}
         hideSearch
         filter={query}
+        toolbar={
+          courseId ? (
+            <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+          ) : (
+            <>
+              <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+              <div className="ml-auto flex flex-wrap justify-end gap-2">
+                <OptionSelect
+                  value={courseFilter}
+                  onChange={(value) => {
+                    setCourseFilter(value);
+                    setBatchFilter("all");
+                  }}
+                  options={courseOptions}
+                  placeholder="All courses"
+                  className="w-52"
+                />
+                <OptionSelect
+                  value={batchFilter}
+                  onChange={setBatchFilter}
+                  options={batchOptions}
+                  placeholder="All batches"
+                  className="w-56"
+                />
+              </div>
+            </>
+          )
+        }
         initialSorting={[{ id: "when", desc: true }]}
         onRowClick={(row) => router.push(`/courses/${row.courseId}/batches/${row.batchId}`)}
       />
@@ -215,14 +228,18 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
         title="Classes"
         description="Add a class for a batch. Filter the list by course, batch, or date."
         actions={
-          <div className="grid w-full justify-items-end gap-2 sm:w-80">
-            <HeaderSearch value={query} onChange={setQuery} placeholder="Search chapters, batches or courses" />
-            {manage ? (
-              <Button type="button" onClick={() => setCreating(true)}>
-                New class
-              </Button>
-            ) : null}
-          </div>
+          <HeaderSearch
+            action={
+              manage ? (
+                <Button type="button" onClick={() => setCreating(true)}>
+                  New class
+                </Button>
+              ) : null
+            }
+            value={query}
+            onChange={setQuery}
+            placeholder="Search chapters, batches or courses"
+          />
         }
       />
       {content}

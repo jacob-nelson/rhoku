@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { Facts } from "@/components/facts";
@@ -10,11 +10,11 @@ import { Field } from "@/components/field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
-import { TestForm, testFormId } from "@/components/screens/batch-tests";
+import { AssessmentMarksForm, TestForm, testFormId } from "@/components/screens/batch-tests";
 import { AccessDenied, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -110,7 +110,7 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
     const columns: AppColumn<TestRow>[] = [
       {
         accessorKey: "title",
-        header: "Test",
+        header: "Assessment",
         sortFn: "text",
         cell: (info) => <span className="font-medium">{String(info.getValue())}</span>,
       },
@@ -182,30 +182,15 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
           onBatch={setCreateBatchId}
         />
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+      {courseId ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {courseId ? (
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search tests or batches"
-              aria-label="Search tests or batches"
-              className="w-full sm:w-64"
-            />
-          ) : null}
-          {courseId ? null : (
-            <OptionSelect
-              value={courseFilter}
-              onChange={(value) => {
-                setCourseFilter(value);
-                setBatchFilter("all");
-              }}
-              options={courseOptions}
-              placeholder="All courses"
-              className="w-52"
-            />
-          )}
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search assessments or batches"
+            aria-label="Search assessments or batches"
+            className="w-full sm:w-64"
+          />
           <OptionSelect
             value={batchFilter}
             onChange={setBatchFilter}
@@ -226,14 +211,54 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
             className="w-40"
           />
         </div>
-      </div>
+      ) : null}
       <DataTable
         data={rows}
         columns={columns}
         hideSearch
         filter={query}
+        toolbar={
+          courseId ? (
+            <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+          ) : (
+            <>
+              <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+              <div className="ml-auto flex flex-wrap justify-end gap-2">
+                <OptionSelect
+                  value={courseFilter}
+                  onChange={(value) => {
+                    setCourseFilter(value);
+                    setBatchFilter("all");
+                  }}
+                  options={courseOptions}
+                  placeholder="All courses"
+                  className="w-52"
+                />
+                <OptionSelect
+                  value={batchFilter}
+                  onChange={setBatchFilter}
+                  options={batchOptions}
+                  placeholder="All batches"
+                  className="w-56"
+                />
+                <OptionSelect
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  options={[
+                    { value: "all", label: "All statuses" },
+                    { value: "Upcoming", label: "Upcoming" },
+                    { value: "Conducted", label: "Conducted" },
+                    { value: "Cancelled", label: "Cancelled" },
+                  ]}
+                  placeholder="All statuses"
+                  className="w-40"
+                />
+              </div>
+            </>
+          )
+        }
         initialSorting={[{ id: "date", desc: true }]}
-        onRowClick={(row) => router.push(`/courses/tests/${row.id}`)}
+        onRowClick={(row) => router.push(`/courses/assessments/${row.id}`)}
       />
     </div>
   );
@@ -244,17 +269,21 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       <PageHeader
         eyebrow="Catalogue"
-        title="Tests"
-        description="Add a test for a batch. Filter the list by course, batch, date, or status."
+        title="Assessments"
+        description="Add an assessment for a batch. Filter the list by course, batch, date, or status."
         actions={
-          <div className="grid w-full justify-items-end gap-2 sm:w-80">
-            <HeaderSearch value={query} onChange={setQuery} placeholder="Search tests, batches or staff" />
-            {record ? (
-              <Button type="button" onClick={() => setCreating(true)}>
-                New test
-              </Button>
-            ) : null}
-          </div>
+          <HeaderSearch
+            action={
+              record ? (
+                <Button type="button" onClick={() => setCreating(true)}>
+                  New assessment
+                </Button>
+              ) : null
+            }
+            value={query}
+            onChange={setQuery}
+            placeholder="Search assessments, batches or staff"
+          />
         }
       />
       {content}
@@ -262,7 +291,7 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
         <Dialog open={creating} onOpenChange={setCreating}>
           <DialogContent className="sm:max-w-lg!">
             <DialogHeader>
-              <DialogTitle>New test</DialogTitle>
+              <DialogTitle>New assessment</DialogTitle>
               <DialogDescription>
                 Choose the batch, then set the name, date, conductor, and maximum. Marks can be entered afterwards.
               </DialogDescription>
@@ -279,7 +308,7 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
             {selectedBatchId && teachers.length > 0 ? (
               <DialogFooter>
                 <Button type="submit" form={testFormId} className="w-fit">
-                  Add test
+                  Add assessment
                 </Button>
               </DialogFooter>
             ) : null}
@@ -308,7 +337,7 @@ function TestCreateFields({
   onCreated?: () => void;
 }) {
   if (batchChoices.length === 0) {
-    return <p className="text-sm text-muted-foreground">Add a batch before creating a test.</p>;
+    return <p className="text-sm text-muted-foreground">Add a batch before creating an assessment.</p>;
   }
 
   return (
@@ -337,6 +366,11 @@ function TestCreateFields({
 export function TestDetailScreen({ id }: { id: string }) {
   const { data, allowed } = useCourseAccess();
   const router = useRouter();
+  const [editingMarks, setEditingMarks] = useState(false);
+
+  useEffect(() => {
+    setEditingMarks(false);
+  }, [id]);
   const test = data.tests.find((item) => item.id === id);
   const batch = data.batches.find((item) => item.id === test?.batchId);
   const course = data.courses.find((item) => item.id === batch?.courseId);
@@ -398,11 +432,17 @@ export function TestDetailScreen({ id }: { id: string }) {
   if (!data.user) return null;
   if (!allowed) return <AccessDenied />;
   if (!test || !batch) {
-    return <MissingRecord href={course ? `/courses/${course.id}/tests` : "/courses/tests"} label="Back to tests" />;
+    return <MissingRecord href={course ? `/courses/${course.id}/assessments` : "/courses/assessments"} label="Back to assessments" />;
   }
 
   const scored = test.results.filter((result) => !result.absent && result.marks !== null);
   const absentCount = test.results.filter((result) => result.absent).length;
+  const canRecord = canManageAdmissions(data.user.role, data.permissions);
+  const cancelled = test.status === "cancelled";
+  const students = data.admissions
+    .filter((admission) => onBatch(admission, test.batchId))
+    .map((admission) => ({ id: admission.id, name: studentForAdmission(data, admission).name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const average =
     scored.length > 0 ? scored.reduce((sum, result) => sum + (result.marks ?? 0), 0) / scored.length : null;
   const averageLabel =
@@ -425,7 +465,7 @@ export function TestDetailScreen({ id }: { id: string }) {
       />
       <Card>
         <CardHeader>
-          <CardTitle>Test</CardTitle>
+          <CardTitle>Assessment</CardTitle>
         </CardHeader>
         <CardContent>
           <Facts
@@ -448,11 +488,27 @@ export function TestDetailScreen({ id }: { id: string }) {
         <CardHeader>
           <CardTitle>Students</CardTitle>
           <CardDescription>
-            Students on this batch. A dash means the mark has not been entered yet. Absent is recorded separately from a mark.
+            {editingMarks
+              ? "Enter a mark and a remark for each student, or mark them absent. Leave a row blank to skip it."
+              : "Students on this batch. A dash means the mark has not been entered yet. Absent is recorded separately from a mark."}
           </CardDescription>
+          {canRecord && !cancelled && !editingMarks ? (
+            <CardAction>
+              <Button type="button" variant="outline" className="w-fit" onClick={() => setEditingMarks(true)}>
+                {scored.length === 0 && absentCount === 0 ? "Enter marks" : "Update marks"}
+              </Button>
+            </CardAction>
+          ) : null}
         </CardHeader>
         <CardContent>
-          {rows.length === 0 ? (
+          {editingMarks ? (
+            <AssessmentMarksForm
+              key={`${test.id}:${students.map((student) => student.id).join()}`}
+              test={test}
+              students={students}
+              onClose={() => setEditingMarks(false)}
+            />
+          ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">No students on this batch yet.</p>
           ) : (
             <DataTable

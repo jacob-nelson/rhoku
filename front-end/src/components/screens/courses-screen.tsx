@@ -72,7 +72,7 @@ export function CoursesScreen() {
       <PageHeader
         eyebrow="Catalogue"
         title="Courses"
-        description="Duration, fee, payment plans and syllabus live on the course. Batches, classes, and tests are on their own pages."
+        description="Duration, fee, payment plans and syllabus live on the course. Batches, classes, and assessments are on their own pages."
         actions={
           <HeaderSearch
             action={

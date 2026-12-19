@@ -99,7 +99,7 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
     ["Late", String(tally.late)],
     ["Leave", String(tally.absent)],
     ["Attendance", tally.rate === null ? "—" : `${tally.rate}%`],
-    ["Tests conducted", String(tests)],
+    ["Assessments conducted", String(tests)],
   ];
 
   return (

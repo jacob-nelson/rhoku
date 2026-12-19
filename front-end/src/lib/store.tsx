@@ -2097,7 +2097,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             state,
             actor,
             "Admissions",
-            "Test recorded",
+            "Assessment recorded",
             `${test.title} on ${batch.name}, conducted by ${conductor.name}.`,
           ),
         });
@@ -2106,9 +2106,9 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       updateTestMarks: (testId, input, actor) => {
         const test = state.tests.find((item) => item.id === testId);
         const batch = test ? state.batches.find((item) => item.id === test.batchId) : undefined;
-        if (!test || !batch) return { ok: false, message: "That test is no longer on this batch." };
+        if (!test || !batch) return { ok: false, message: "That assessment is no longer on this batch." };
         if (test.status === "cancelled") {
-          return { ok: false, message: "This test is cancelled. Restore it before entering marks." };
+          return { ok: false, message: "This assessment is cancelled. Restore it before entering marks." };
         }
         const onThisBatch = new Set(
           state.admissions.filter((admission) => onBatch(admission, batch.id)).map((admission) => admission.id),
@@ -2155,7 +2155,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       rescheduleTest: (testId, input, actor) => {
         const test = state.tests.find((item) => item.id === testId);
         const batch = test ? state.batches.find((item) => item.id === test.batchId) : undefined;
-        if (!test || !batch) return { ok: false, message: "That test is no longer on this batch." };
+        if (!test || !batch) return { ok: false, message: "That assessment is no longer on this batch." };
         dispatch({
           type: "update-test",
           test: { ...test, conductedOn: input.conductedOn, status: "scheduled" },
@@ -2163,7 +2163,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             state,
             actor,
             "Admissions",
-            "Test rescheduled",
+            "Assessment rescheduled",
             `${test.title} on ${batch.name} moved to ${input.conductedOn}.`,
           ),
         });
@@ -2172,7 +2172,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       setTestCancelled: (testId, cancelled, actor) => {
         const test = state.tests.find((item) => item.id === testId);
         const batch = test ? state.batches.find((item) => item.id === test.batchId) : undefined;
-        if (!test || !batch) return { ok: false, message: "That test is no longer on this batch." };
+        if (!test || !batch) return { ok: false, message: "That assessment is no longer on this batch." };
         const status = cancelled ? "cancelled" : "scheduled";
         if (test.status === status) return { ok: true };
         dispatch({
@@ -2182,7 +2182,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             state,
             actor,
             "Admissions",
-            cancelled ? "Test cancelled" : "Test restored",
+            cancelled ? "Assessment cancelled" : "Assessment restored",
             `${test.title} on ${batch.name} was ${cancelled ? "cancelled" : "restored"}.`,
           ),
         });
@@ -2191,17 +2191,17 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       updateTestRemarks: (testId, input, actor) => {
         const test = state.tests.find((item) => item.id === testId);
         const batch = test ? state.batches.find((item) => item.id === test.batchId) : undefined;
-        if (!test || !batch) return { ok: false, message: "That test is no longer on this batch." };
+        if (!test || !batch) return { ok: false, message: "That assessment is no longer on this batch." };
         dispatch({
           type: "update-test",
           test: { ...test, remarks: input.remarks.trim() },
-          audit: createAudit(state, actor, "Admissions", "Test remarks updated", `${test.title} on ${batch.name}.`),
+          audit: createAudit(state, actor, "Admissions", "Assessment remarks updated", `${test.title} on ${batch.name}.`),
         });
         return { ok: true };
       },
       removeTest: (testId, actor) => {
         const test = state.tests.find((item) => item.id === testId);
-        if (!test) return { ok: false, message: "That test is no longer on this batch." };
+        if (!test) return { ok: false, message: "That assessment is no longer on this batch." };
         const batch = state.batches.find((item) => item.id === test.batchId);
         dispatch({
           type: "remove-test",
@@ -2210,7 +2210,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             state,
             actor,
             "Admissions",
-            "Test removed",
+            "Assessment removed",
             `${test.title} on ${batch?.name ?? "a batch"} was removed.`,
           ),
         });

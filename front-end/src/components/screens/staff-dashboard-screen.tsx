@@ -102,7 +102,7 @@ export function StaffDashboardScreen() {
         { label: "Were late", value: String(rows.filter((row) => row.late > 0).length) },
         { label: "No marks", value: String(rows.filter((row) => row.present + row.late + row.absent === 0).length) },
         { label: "Attendance", value: rate },
-        { label: "Tests", value: String(rows.reduce((sum, row) => sum + row.tests, 0)) },
+        { label: "Assessments", value: String(rows.reduce((sum, row) => sum + row.tests, 0)) },
       ];
 
   const columns = useMemo<AppColumn<RosterRow>[]>(() => {
@@ -143,7 +143,7 @@ export function StaffDashboardScreen() {
       { accessorKey: "late", header: "Late", sortFn: "basic" },
       { accessorKey: "absent", header: "Leave", sortFn: "basic" },
       { accessorKey: "rate", header: "Attendance", sortFn: "text" },
-      { accessorKey: "tests", header: "Tests", sortFn: "basic" },
+      { accessorKey: "tests", header: "Assessments", sortFn: "basic" },
     ];
   }, [today]);
 

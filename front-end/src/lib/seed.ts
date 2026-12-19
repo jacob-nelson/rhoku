@@ -1096,7 +1096,7 @@ export function createSeed(): AcademyData {
       {
         id: "TST-0002",
         batchId: "BAT-0001",
-        title: "Mid-course test",
+        title: "Mid-course assessment",
         conductedOn: "2026-10-16",
         staffId: "STF-0007",
         maxMarks: 50,

@@ -57,9 +57,9 @@ export function BatchTests({
   return (
     <section className="grid gap-3">
       <div>
-        <h3 className="font-medium">Tests</h3>
+        <h3 className="font-medium">Assessments</h3>
         <p className="text-sm text-muted-foreground">
-          Add a test for a past, current, or future date. Marks and absences can be entered or changed afterwards.
+          Add an assessment for a past, current, or future date. Marks and absences can be entered or changed afterwards.
         </p>
       </div>
       {record ? (
@@ -70,7 +70,7 @@ export function BatchTests({
         />
       ) : null}
       {tests.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No tests yet.</p>
+        <p className="text-sm text-muted-foreground">No assessments yet.</p>
       ) : (
         <ul className="grid gap-3">
           {tests.map((test) => {
@@ -134,10 +134,10 @@ export function BatchTests({
                             onClick={() => {
                               const result = data.setTestCancelled(test.id, !cancelled, data.user!.name);
                               if (!result.ok) toast.error(result.message);
-                              else toast.success(cancelled ? "Test restored" : "Test cancelled");
+                              else toast.success(cancelled ? "Assessment restored" : "Assessment cancelled");
                             }}
                           >
-                            {cancelled ? "Restore" : "Cancel test"}
+                            {cancelled ? "Restore" : "Cancel assessment"}
                           </Button>
                         </>
                       )}
@@ -151,7 +151,7 @@ export function BatchTests({
                           if (!result.ok) toast.error(result.message);
                           else {
                             if (panel?.id === test.id) setPanel(null);
-                            toast.success("Test removed");
+                            toast.success("Assessment removed");
                           }
                         }}
                       >
@@ -168,7 +168,7 @@ export function BatchTests({
                 ) : null}
                 {open === "remarks" ? <RemarksForm test={test} onClose={() => setPanel(null)} /> : null}
                 {open === "marks" ? (
-                  <MarksForm
+                  <AssessmentMarksForm
                     key={`${test.id}:${students.map((student) => student.id).join()}`}
                     test={test}
                     students={students}
@@ -246,7 +246,7 @@ export function TestForm({
   const errors = form.formState.errors;
 
   if (teachers.length === 0) {
-    return <p className="text-sm text-muted-foreground">Assign a teaching staff member before adding a test.</p>;
+    return <p className="text-sm text-muted-foreground">Assign a teaching staff member before adding an assessment.</p>;
   }
 
   return (
@@ -266,12 +266,12 @@ export function TestForm({
           staffId: teachers[0]?.id ?? "",
           maxMarks: undefined,
         });
-        toast.success("Test added");
+        toast.success("Assessment added");
         onCreated?.();
       })}
     >
       <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"}>
-        <Field label="Test name" htmlFor="testTitle" error={errors.title?.message}>
+        <Field label="Assessment name" htmlFor="testTitle" error={errors.title?.message}>
           <Input id="testTitle" placeholder="Week 4 mock" {...form.register("title")} />
         </Field>
         <Field label="Date" error={errors.conductedOn?.message}>
@@ -318,7 +318,7 @@ export function TestForm({
       {embedded ? null : (
         <div className="flex justify-end">
           <Button type="submit" className="w-fit">
-            Add test
+            Add assessment
           </Button>
         </div>
       )}
@@ -326,7 +326,7 @@ export function TestForm({
   );
 }
 
-function MarksForm({
+export function AssessmentMarksForm({
   test,
   students,
   onClose,
@@ -476,12 +476,12 @@ function RescheduleForm({
           toast.error(result.message);
           return;
         }
-        toast.success("Test rescheduled");
+        toast.success("Assessment rescheduled");
         onClose();
       })}
     >
       {cancelled ? (
-        <p className="text-sm text-muted-foreground">Saving a new date puts this test back on the schedule.</p>
+        <p className="text-sm text-muted-foreground">Saving a new date puts this assessment back on the schedule.</p>
       ) : null}
       <Field label="New date" error={form.formState.errors.conductedOn?.message} className="max-w-xs">
         <Controller

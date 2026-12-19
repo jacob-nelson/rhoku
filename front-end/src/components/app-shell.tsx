@@ -64,7 +64,7 @@ const ICONS: Record<ModuleKey, typeof LayoutDashboard> = {
 const COURSE_MENU = [
   { href: "/courses/batches", label: "Batches", exact: false },
   { href: "/courses/classes", label: "Classes", exact: false },
-  { href: "/courses/tests", label: "Tests", exact: false },
+  { href: "/courses/assessments", label: "Assessments", exact: false },
 ];
 
 function navClass(active: boolean) {

@@ -60,9 +60,9 @@ export const attendanceSchema = z.object({
 });
 
 export const testSchema = z.object({
-  title: z.string().trim().min(2, "Enter the test name").max(80, "Keep the name within 80 characters"),
+  title: z.string().trim().min(2, "Enter the assessment name").max(80, "Keep the name within 80 characters"),
   conductedOn: z.string().min(1, "Enter the date"),
-  staffId: z.string().min(1, "Choose who conducted the test"),
+  staffId: z.string().min(1, "Choose who conducted the assessment"),
   maxMarks: z
     .number({ error: "Enter the maximum mark" })
     .int("Use a whole number")

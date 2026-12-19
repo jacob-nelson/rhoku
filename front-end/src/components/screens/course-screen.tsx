@@ -185,7 +185,7 @@ export function CourseBatches({ id }: { id: string }) {
         <CardHeader>
           <CardTitle>Batches</CardTitle>
           <CardDescription>
-            Open a batch for its staff and students. Classes and tests for this course are on their own pages.
+            Open a batch for its staff and students. Classes and assessments for this course are on their own pages.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">

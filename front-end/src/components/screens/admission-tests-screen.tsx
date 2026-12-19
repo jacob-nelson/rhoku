@@ -59,7 +59,7 @@ export function AdmissionTests({ id }: { id: string }) {
         sortFn: "alphanumeric",
         cell: (info) => formatDate(String(info.getValue())),
       },
-      { accessorKey: "title", header: "Test", sortFn: "text" },
+      { accessorKey: "title", header: "Assessment", sortFn: "text" },
       { accessorKey: "batch", header: "Batch", sortFn: "text" },
       { accessorKey: "mark", header: "Mark", sortFn: "text" },
       {
@@ -78,19 +78,19 @@ export function AdmissionTests({ id }: { id: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tests</CardTitle>
+        <CardTitle>Assessments</CardTitle>
         <CardDescription>
-          Marks and absences recorded for this student, with the teaching staff member who conducted each test.
+          Marks and absences recorded for this student, with the teaching staff member who conducted each assessment.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No tests yet.</p>
+          <p className="text-sm text-muted-foreground">No assessments yet.</p>
         ) : (
           <DataTable
             data={rows}
             columns={columns}
-            searchPlaceholder="Search tests"
+            searchPlaceholder="Search assessments"
             searchAlign="end"
             pageSize={8}
             initialSorting={[{ id: "date", desc: true }]}

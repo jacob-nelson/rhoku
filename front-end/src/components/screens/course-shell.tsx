@@ -30,10 +30,10 @@ export function CourseShell({ id, children }: { id: string; children: ReactNode 
     { href: `${base}/syllabus`, label: "Syllabus", count: course.syllabus.length },
     { href: `${base}/batches`, label: "Batches", count: courseBatches.length },
     { href: `${base}/classes`, label: "Classes", count: classes },
-    { href: `${base}/tests`, label: "Tests", count: tests },
+    { href: `${base}/assessments`, label: "Assessments", count: tests },
   ];
 
-  const wide = /\/batches\/[^/]+/.test(pathname) || pathname.endsWith("/classes") || pathname.endsWith("/tests");
+  const wide = /\/batches\/[^/]+/.test(pathname) || pathname.endsWith("/classes") || pathname.endsWith("/assessments");
 
   return (
     <div className={cn("mx-auto grid w-full gap-6", wide ? "max-w-6xl" : "max-w-3xl")}>

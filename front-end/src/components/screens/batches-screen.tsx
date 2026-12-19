@@ -108,30 +108,36 @@ export function BatchesScreen() {
         title="Batches"
         description="Add a batch for a course. Filter the list by course."
         actions={
-          <div className="grid w-full justify-items-end gap-2 sm:w-80">
-            <HeaderSearch value={query} onChange={setQuery} placeholder="Search batches or courses" />
-            {manage ? (
-              <Button type="button" onClick={() => setCreating(true)}>
-                New batch
-              </Button>
-            ) : null}
-          </div>
+          <HeaderSearch
+            action={
+              manage ? (
+                <Button type="button" onClick={() => setCreating(true)}>
+                  New batch
+                </Button>
+              ) : null
+            }
+            value={query}
+            onChange={setQuery}
+            placeholder="Search batches or courses"
+          />
         }
       />
-      <div className="ml-auto">
-        <OptionSelect
-          value={courseFilter}
-          onChange={setCourseFilter}
-          options={courseOptions}
-          placeholder="All courses"
-          className="w-52"
-        />
-      </div>
       <DataTable
         data={rows}
         columns={columns}
         hideSearch
         filter={query}
+        toolbar={
+          <div className="ml-auto">
+            <OptionSelect
+              value={courseFilter}
+              onChange={setCourseFilter}
+              options={courseOptions}
+              placeholder="All courses"
+              className="w-52"
+            />
+          </div>
+        }
         initialSorting={[{ id: "startsOn", desc: true }]}
         onRowClick={(row) => router.push(`/courses/${row.courseId}/batches/${row.id}`)}
       />

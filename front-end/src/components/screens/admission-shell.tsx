@@ -31,8 +31,8 @@ export function AdmissionShell({ id, children }: { id: string; children: ReactNo
     { href: `${base}/fees`, label: "Fees", exact: false },
     { href: `${base}/attendance`, label: "Attendance", exact: false, count: admission.attendance.length },
     {
-      href: `${base}/tests`,
-      label: "Tests",
+      href: `${base}/assessments`,
+      label: "Assessments",
       exact: false,
       count: data.tests.filter((test) => test.results.some((result) => result.admissionId === admission.id)).length,
     },
