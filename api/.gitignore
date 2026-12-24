@@ -1,0 +1,27 @@
+# compiled output
+/dist
+/node_modules
+/build
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# tests
+/coverage
+/.nyc_output
+
+# dotenv
+.env
+.env.*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+
+# generated receipts, reports, and local files
+/storage

@@ -1,0 +1,1243 @@
+// use prisma-8
+
+// Platform tables sit beside tenant tables. Every tenant-owned model carries a
+// non-null tenantId, included in the primary key and in unique keys. Row-level
+// security is applied in a later migration:
+// tenant_id = current_setting('app.tenant_id')::uuid.
+// Human codes such as ENQ-1001 are unique inside a tenant. Money is rupees.
+// Files store object keys. Integration secrets store AES-256-GCM envelopes.
+// Sessions stay in Redis. Financial rows are cancelled, never deleted.
+
+capabilities {
+  +postgres16
+  +postgresDriver
+}
+
+model mixin TenantOwned {
+  tenantId Uuid
+  id       Uuid @onCreate(uuid())
+}
+
+enum SubscriptionStatus {
+  trial
+  active
+  pastDue
+  suspended
+  cancelled
+}
+
+enum BillingPeriod {
+  month
+  year
+}
+
+enum AccessLevel {
+  none
+  read
+  write
+}
+
+enum StaffKind {
+  teaching
+  nonTeaching
+}
+
+enum EnquirySource {
+  walkIn
+  phone
+  website
+  referral
+  instagram
+  google
+  whatsapp
+}
+
+enum EnquiryStatus {
+  new
+  contacted
+  followUp
+  interested
+  joined
+  notInterested
+  closed
+}
+
+enum AdmissionStatus {
+  active
+  completed
+  discontinued
+}
+
+enum AttendanceMark {
+  present
+  absent
+  late
+}
+
+enum PaymentMode {
+  cash
+  upi
+  bankTransfer
+  card
+  cheque
+  online
+}
+
+enum LedgerKind {
+  payment
+  refund
+}
+
+enum ReceiptStatus {
+  issued
+  cancelled
+}
+
+enum ReceiptDocumentType {
+  taxInvoice
+  receiptVoucher
+  both
+}
+
+enum AssessmentStatus {
+  scheduled
+  cancelled
+}
+
+enum PlacementStatus {
+  eligible
+  inProcess
+  offered
+  joinedCompany
+  onHold
+}
+
+enum MockRank {
+  p1
+  p2
+  p3
+  p4
+  unranked
+}
+
+enum ConsultancyStatus {
+  sourced
+  screening
+  interview
+  offered
+  placed
+  dropped
+}
+
+enum GoogleConnectionStatus {
+  connected
+  needsReconnection
+  disconnected
+}
+
+enum ReplyModeration {
+  pending
+  approved
+  rejected
+}
+
+enum ReplyDraftKind {
+  post
+  edit
+  delete
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum MessageStatus {
+  queued
+  sent
+  delivered
+  read
+  failed
+}
+
+enum MessageDirection {
+  inbound
+  outbound
+}
+
+enum WebhookProvider {
+  whatsapp
+  razorpay
+  google
+}
+
+enum RazorpayMode {
+  test
+  live
+}
+
+enum BackupStatus {
+  queued
+  running
+  succeeded
+  failed
+}
+
+enum PasswordSubject {
+  staff
+  student
+}
+
+model Plan {
+  id            Uuid     @id @onCreate(uuid())
+  code          String   @unique
+  name          String
+  summary       String
+  modules       String[]
+  staffSeats    Int
+  storageMb     Int
+  csvExport     Boolean  @default(false)
+  priceInr      Decimal(as: string, precision: 12, scale: 2)
+  billingPeriod BillingPeriod
+  named         Boolean  @default(false)
+  tenants       Tenant[]
+  createdAt     DateTime @onCreate(now())
+  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
+
+  @@map("plans")
+}
+
+model Tenant {
+  id              Uuid               @id @onCreate(uuid())
+  code            String             @unique
+  name            String
+  slug            String             @unique
+  planId          Uuid
+  plan            Plan               @relation(fields: [planId], references: [id])
+  status          SubscriptionStatus
+  startedOn       Date
+  trialEnds       Date?
+  graceUntil      Date?
+  cancelledAt     DateTime?
+  retentionUntil  Date?
+  databaseTarget  String             @default("shared")
+  storageUsedMb   Int                @default(0)
+  reviewsEnabled  Boolean            @default(false)
+  settings        TenantSettings?
+  branches        Branch[]
+  roles           Role[]
+  staff           Staff[]
+  students        Student[]
+  courses         Course[]
+  batches         Batch[]
+  enquiries       Enquiry[]
+  admissions      Admission[]
+  expenses        Expense[]
+  supportSessions SupportSession[]
+  createdAt       DateTime           @onCreate(now())
+  updatedAt       DateTime           @onCreate(now()) @onUpdate(now())
+
+  @@map("tenants")
+}
+
+model PlatformUser {
+  id              Uuid             @id @onCreate(uuid())
+  code            String           @unique
+  name            String
+  email           String           @unique
+  passwordHash    String
+  active          Boolean          @default(true)
+  supportSessions SupportSession[]
+  passwordResets  PlatformPasswordReset[]
+  createdAt       DateTime         @onCreate(now())
+  updatedAt       DateTime         @onCreate(now()) @onUpdate(now())
+
+  @@map("platform_users")
+}
+
+model PlatformPasswordReset {
+  id         Uuid         @id @onCreate(uuid())
+  userId     Uuid
+  user       PlatformUser @relation(fields: [userId], references: [id])
+  tokenHash  String       @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime     @onCreate(now())
+
+  @@index([userId, expiresAt])
+  @@map("platform_password_resets")
+}
+
+model SupportSession {
+  id         Uuid         @id @onCreate(uuid())
+  operatorId Uuid
+  operator   PlatformUser @relation(fields: [operatorId], references: [id])
+  tenantId   Uuid
+  tenant     Tenant       @relation(fields: [tenantId], references: [id])
+  startedAt  DateTime     @onCreate(now())
+  endedAt    DateTime?
+
+  @@index([tenantId, startedAt])
+  @@index([operatorId, startedAt])
+  @@map("support_sessions")
+}
+
+model PlatformAuditEvent {
+  id        Uuid     @id @onCreate(uuid())
+  at        DateTime @onCreate(now())
+  actorId   Uuid?
+  actorName String
+  module    String
+  action    String
+  detail    String
+  tenantId  Uuid?
+  ip        String?
+
+  @@index([at])
+  @@index([tenantId, at])
+  @@map("platform_audit_events")
+}
+
+model TenantSettings {
+  tenantId              Uuid    @id
+  tenant                Tenant  @relation(fields: [tenantId], references: [id])
+  name                  String
+  tagline               String  @default("")
+  address               String  @default("")
+  phone                 String  @default("")
+  email                 String  @default("")
+  website               String  @default("")
+  logoKey               String  @default("")
+  colours               Json(storage: jsonb)
+  receiptHeader         String  @default("")
+  receiptFooter         String  @default("")
+  portalHeader          String  @default("")
+  portalFooter          String  @default("")
+  emailSenderName       String  @default("")
+  legalName             String  @default("")
+  gstin                 String  @default("")
+  gstAddress            String  @default("")
+  gstState              String  @default("")
+  sacCode               String  @default("")
+  gstRate               Decimal(as: string, precision: 5, scale: 2) @default(0)
+  receiptFormat         String  @default("")
+  receiptDocumentType   ReceiptDocumentType @default(receiptVoucher)
+  partialPaymentEnabled Boolean @default(false)
+  requireReplyApproval  Boolean @default(true)
+  paymentLinkExpiryHours Int    @default(72)
+  reviewsRetentionDays  Int     @default(365)
+  passwordMinLength     Int     @default(10)
+  sessionIdleMinutes    Int     @default(480)
+  reminderDays          Json(storage: jsonb)
+  messageTemplates      Json(storage: jsonb)
+  exportRoleKeys        String[]
+  feeRules              Json(storage: jsonb)
+  whatsappWabaId        String  @default("")
+  whatsappPhoneNumberId String  @default("")
+  razorpayTestKeyId     String  @default("")
+  razorpayLiveKeyId     String  @default("")
+  razorpayMode          RazorpayMode @default(test)
+
+  @@map("tenant_settings")
+}
+
+model Branch {
+  +TenantOwned
+  tenant    Tenant @relation(fields: [tenantId], references: [id])
+  name      String
+  address   String @default("")
+  state     String @default("")
+  gstin     String @default("")
+  legalName String @default("")
+  sacCode   String @default("")
+  gstRate   Decimal(as: string, precision: 5, scale: 2)?
+  staff     StaffBranch[]
+  batches   Batch[]
+  enquiries Enquiry[]
+  admissions Admission[]
+  expenses  Expense[]
+  ledger    LedgerEntry[]
+  consultancy ConsultancyCandidate[]
+  googleLocations GoogleLocation[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, name])
+  @@map("branches")
+}
+
+model Role {
+  +TenantOwned
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  key         String
+  name        String
+  system      Boolean          @default(false)
+  permissions RolePermission[]
+  staff       Staff[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, key])
+  @@map("roles")
+}
+
+model RolePermission {
+  tenantId Uuid
+  roleId   Uuid
+  module   String
+  level    AccessLevel
+  role     Role        @relation(fields: [tenantId, roleId], references: [tenantId, id])
+
+  @@id([tenantId, roleId, module])
+  @@map("role_permissions")
+}
+
+model Staff {
+  +TenantOwned
+  tenant          Tenant            @relation(fields: [tenantId], references: [id])
+  code            String
+  name            String
+  email           String
+  passwordHash    String
+  kind            StaffKind
+  roleId          Uuid
+  role            Role              @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  active          Boolean           @default(true)
+  totpEnabled     Boolean           @default(false)
+  totpSecretCipher String           @default("")
+  photoKey        String            @default("")
+  contact         String            @default("")
+  gender          String            @default("")
+  bloodGroup      String            @default("")
+  qualifications  String[]
+  joinedOn        Date?
+  relievedOn      Date?
+  address         String            @default("")
+  accountName     String            @default("")
+  bankName        String            @default("")
+  accountNumber   String            @default("")
+  ifsc            String            @default("")
+  branches        StaffBranch[]
+  attendance      StaffAttendance[]
+  revisions       SalaryRevision[]
+  transfers       SalaryTransfer[]
+  assignedBatches BatchStaff[]
+  counselled      Enquiry[]
+  assessments     Assessment[]
+  expenses        Expense[]
+  ledgerEntries   LedgerEntry[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, email])
+  @@map("staff")
+}
+
+model StaffBranch {
+  tenantId Uuid
+  staffId  Uuid
+  branchId Uuid
+  staff    Staff  @relation(fields: [tenantId, staffId], references: [tenantId, id])
+  branch   Branch @relation(fields: [tenantId, branchId], references: [tenantId, id])
+
+  @@id([tenantId, staffId, branchId])
+  @@map("staff_branches")
+}
+
+model StaffAttendance {
+  +TenantOwned
+  staffId Uuid
+  staff   Staff          @relation(fields: [tenantId, staffId], references: [tenantId, id])
+  date    Date
+  status  AttendanceMark
+  note    String         @default("")
+
+  @@id([tenantId, id])
+  @@unique([tenantId, staffId, date])
+  @@map("staff_attendance")
+}
+
+model SalaryRevision {
+  +TenantOwned
+  staffId     Uuid
+  staff       Staff   @relation(fields: [tenantId, staffId], references: [tenantId, id])
+  effectiveOn Date
+  amount      Decimal(as: string, precision: 12, scale: 2)
+  reason      String
+
+  @@id([tenantId, id])
+  @@index([tenantId, staffId, effectiveOn])
+  @@map("salary_revisions")
+}
+
+model SalaryTransfer {
+  +TenantOwned
+  staffId   Uuid
+  staff     Staff       @relation(fields: [tenantId, staffId], references: [tenantId, id])
+  paidOn    Date
+  period    String
+  amount    Decimal(as: string, precision: 12, scale: 2)
+  mode      PaymentMode
+  reference String      @default("")
+  note      String      @default("")
+
+  @@id([tenantId, id])
+  @@index([tenantId, staffId, paidOn])
+  @@map("salary_transfers")
+}
+
+model PasswordReset {
+  +TenantOwned
+  subject     PasswordSubject
+  subjectId   Uuid
+  tokenHash   String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime        @onCreate(now())
+
+  @@id([tenantId, id])
+  @@unique([tenantId, tokenHash])
+  @@index([tenantId, subject, subjectId])
+  @@map("password_resets")
+}
+
+model Student {
+  +TenantOwned
+  tenant             Tenant            @relation(fields: [tenantId], references: [id])
+  code               String
+  name               String
+  phone              String
+  email              String            @default("")
+  photoKey           String            @default("")
+  dateOfBirth        Date?
+  gender             String            @default("")
+  bloodGroup         String            @default("")
+  qualification      String            @default("")
+  address            String            @default("")
+  parentName         String            @default("")
+  parentRelation     String            @default("")
+  parentContact      String            @default("")
+  emergencyName      String            @default("")
+  emergencyRelation  String            @default("")
+  emergencyContact   String            @default("")
+  otherContactName   String            @default("")
+  otherContact       String            @default("")
+  otherContactNote   String            @default("")
+  portalPasswordHash String?
+  portalActive       Boolean           @default(false)
+  enquiries          Enquiry[]
+  admissions         Admission[]
+  documents          StudentDocument[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, phone])
+  @@map("students")
+}
+
+model StudentDocument {
+  +TenantOwned
+  studentId   Uuid
+  student     Student @relation(fields: [tenantId, studentId], references: [tenantId, id])
+  name        String
+  objectKey   String
+  contentType String
+
+  @@id([tenantId, id])
+  @@index([tenantId, studentId])
+  @@map("student_documents")
+}
+
+model Course {
+  +TenantOwned
+  tenant         Tenant          @relation(fields: [tenantId], references: [id])
+  code           String
+  name           String
+  durationWeeks  Int
+  fee            Decimal(as: string, precision: 12, scale: 2)
+  summary        String          @default("")
+  opensPlacement Boolean         @default(false)
+  syllabus       SyllabusTopic[]
+  feePlans       FeePlan[]
+  batches        Batch[]
+  enquiries      Enquiry[]
+  admissions     Admission[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, name])
+  @@map("courses")
+}
+
+model SyllabusTopic {
+  +TenantOwned
+  courseId Uuid
+  course   Course @relation(fields: [tenantId, courseId], references: [tenantId, id])
+  title    String
+  hours    Int
+  position Int
+
+  @@id([tenantId, id])
+  @@index([tenantId, courseId, position])
+  @@map("syllabus_topics")
+}
+
+model FeePlan {
+  +TenantOwned
+  courseId Uuid
+  course   Course        @relation(fields: [tenantId, courseId], references: [tenantId, id])
+  name     String
+  parts    FeePlanPart[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, courseId, name])
+  @@map("fee_plans")
+}
+
+model FeePlanPart {
+  +TenantOwned
+  feePlanId Uuid
+  feePlan   FeePlan @relation(fields: [tenantId, feePlanId], references: [tenantId, id])
+  label     String
+  percent   Decimal(as: string, precision: 5, scale: 2)
+  dueOn     Date
+  position  Int
+
+  @@id([tenantId, id])
+  @@index([tenantId, feePlanId, position])
+  @@map("fee_plan_parts")
+}
+
+model Batch {
+  +TenantOwned
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  courseId    Uuid
+  branchId    Uuid
+  course      Course           @relation(fields: [tenantId, courseId], references: [tenantId, id])
+  branch      Branch           @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  code        String
+  name        String
+  startsOn    Date
+  endsOn      Date
+  capacity    Int?
+  staff       BatchStaff[]
+  classes     ClassSession[]
+  admissions  AdmissionBatch[]
+  assessments Assessment[]
+  attendance  Attendance[]
+  notices     StudentNotice[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, name])
+  @@map("batches")
+}
+
+model BatchStaff {
+  tenantId Uuid
+  batchId  Uuid
+  staffId  Uuid
+  batch    Batch @relation(fields: [tenantId, batchId], references: [tenantId, id])
+  staff    Staff @relation(fields: [tenantId, staffId], references: [tenantId, id])
+
+  @@id([tenantId, batchId, staffId])
+  @@map("batch_staff")
+}
+
+model ClassSession {
+  +TenantOwned
+  batchId Uuid
+  batch   Batch  @relation(fields: [tenantId, batchId], references: [tenantId, id])
+  date    Date
+  start   Time
+  end     Time
+  topic   String
+
+  @@id([tenantId, id])
+  @@index([tenantId, batchId, date])
+  @@map("class_sessions")
+}
+
+model StudentNotice {
+  +TenantOwned
+  batchId   Uuid?
+  batch     Batch?   @relation(fields: [tenantId, batchId], references: [tenantId, id])
+  title     String
+  body      String
+  sentAt    DateTime @onCreate(now())
+  createdBy Uuid?
+
+  @@id([tenantId, id])
+  @@index([tenantId, batchId, sentAt])
+  @@map("student_notices")
+}
+
+model Enquiry {
+  +TenantOwned
+  tenant         Tenant        @relation(fields: [tenantId], references: [id])
+  code           String
+  studentId      Uuid
+  student        Student       @relation(fields: [tenantId, studentId], references: [tenantId, id])
+  branchId       Uuid
+  branch         Branch        @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  counsellorId   Uuid?
+  counsellor     Staff?        @relation(fields: [tenantId, counsellorId], references: [tenantId, id])
+  courseId       Uuid?
+  course         Course?       @relation(fields: [tenantId, courseId], references: [tenantId, id])
+  enquiryDate    Date
+  groupAdded     Boolean       @default(false)
+  source         EnquirySource
+  status         EnquiryStatus
+  remarks        String        @default("")
+  followUpDate   Date?
+  nextActionDate Date?
+  nextAction     String        @default("")
+  admission      Admission?
+  messages       WhatsAppMessage[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, status, followUpDate])
+  @@map("enquiries")
+}
+
+model Admission {
+  +TenantOwned
+  tenant            Tenant             @relation(fields: [tenantId], references: [id])
+  code              String
+  studentId         Uuid
+  student           Student            @relation(fields: [tenantId, studentId], references: [tenantId, id])
+  enquiryId         Uuid
+  enquiry           Enquiry            @relation(fields: [tenantId, enquiryId], references: [tenantId, id])
+  courseId          Uuid
+  course            Course             @relation(fields: [tenantId, courseId], references: [tenantId, id])
+  branchId          Uuid
+  branch            Branch             @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  status            AdmissionStatus
+  joinedOn          Date
+  discontinuedOn    Date?
+  discontinueReason String             @default("")
+  source            EnquirySource
+  referralBonus     Decimal(as: string, precision: 12, scale: 2) @default(0)
+  referrerName      String             @default("")
+  agreedFee         Decimal(as: string, precision: 12, scale: 2)
+  discountAmount    Decimal(as: string, precision: 12, scale: 2) @default(0)
+  feePlanName       String             @default("")
+  batches           AdmissionBatch[]
+  instalments       FeeInstalment[]
+  ledger            LedgerEntry[]
+  attendance        Attendance[]
+  placement         InternalPlacement?
+  assessmentResults AssessmentResult[]
+  orders            RazorpayOrder[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, enquiryId])
+  @@index([tenantId, joinedOn])
+  @@map("admissions")
+}
+
+model AdmissionBatch {
+  tenantId    Uuid
+  admissionId Uuid
+  batchId     Uuid
+  admission   Admission @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  batch       Batch     @relation(fields: [tenantId, batchId], references: [tenantId, id])
+
+  @@id([tenantId, admissionId, batchId])
+  @@map("admission_batches")
+}
+
+model FeeInstalment {
+  +TenantOwned
+  admissionId  Uuid
+  admission    Admission     @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  label        String
+  percent      Decimal(as: string, precision: 5, scale: 2)
+  amount       Decimal(as: string, precision: 12, scale: 2)
+  dueOn        Date
+  position     Int
+  ledger       LedgerEntry[]
+  paymentLinks PaymentLink[]
+
+  @@id([tenantId, id])
+  @@index([tenantId, admissionId, position])
+  @@index([tenantId, dueOn])
+  @@map("fee_instalments")
+}
+
+model LedgerEntry {
+  +TenantOwned
+  code                   String
+  branchId               Uuid
+  branch                 Branch                  @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  admissionId            Uuid?
+  admission              Admission?              @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  consultancyCandidateId Uuid?
+  consultancyCandidate   ConsultancyCandidate?   @relation(fields: [tenantId, consultancyCandidateId], references: [tenantId, id])
+  instalmentId           Uuid?
+  instalment             FeeInstalment?          @relation(fields: [tenantId, instalmentId], references: [tenantId, id])
+  kind                   LedgerKind
+  amount                 Decimal(as: string, precision: 12, scale: 2)
+  date                   Date
+  mode                   PaymentMode
+  receivedByStaffId      Uuid?
+  receivedBy             Staff?                  @relation(fields: [tenantId, receivedByStaffId], references: [tenantId, id])
+  note                   String                  @default("")
+  razorpayPaymentId      String?
+  razorpayRefundId       String?
+  reversesEntryId        Uuid?
+  receipt                Receipt?
+  refunds                RazorpayRefund[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, razorpayPaymentId])
+  @@unique([tenantId, razorpayRefundId])
+  @@index([tenantId, date])
+  @@index([tenantId, branchId, date])
+  @@map("ledger_entries")
+}
+
+model ReceiptSeries {
+  +TenantOwned
+  gstin         String
+  financialYear String
+  nextNumber    Int    @default(1)
+  format        String
+
+  @@id([tenantId, id])
+  @@unique([tenantId, gstin, financialYear])
+  @@map("receipt_series")
+}
+
+model Receipt {
+  +TenantOwned
+  ledgerEntryId Uuid
+  ledgerEntry   LedgerEntry         @relation(fields: [tenantId, ledgerEntryId], references: [tenantId, id])
+  gstin         String
+  financialYear String
+  number        String
+  documentType  ReceiptDocumentType
+  status        ReceiptStatus
+  issuedOn      Date
+  cancelledOn   Date?
+  cancelReason  String              @default("")
+  pdfObjectKey  String              @default("")
+
+  @@id([tenantId, id])
+  @@unique([tenantId, ledgerEntryId])
+  @@unique([tenantId, gstin, financialYear, number])
+  @@map("receipts")
+}
+
+model Attendance {
+  +TenantOwned
+  admissionId Uuid
+  admission   Admission      @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  batchId     Uuid
+  batch       Batch          @relation(fields: [tenantId, batchId], references: [tenantId, id])
+  date        Date
+  status      AttendanceMark
+  note        String         @default("")
+
+  @@id([tenantId, id])
+  @@unique([tenantId, admissionId, batchId, date])
+  @@map("attendance")
+}
+
+model Assessment {
+  +TenantOwned
+  code        String
+  batchId     Uuid
+  batch       Batch              @relation(fields: [tenantId, batchId], references: [tenantId, id])
+  title       String
+  conductedOn Date
+  staffId     Uuid
+  staff       Staff              @relation(fields: [tenantId, staffId], references: [tenantId, id])
+  maxMarks    Int
+  status      AssessmentStatus
+  remarks     String             @default("")
+  results     AssessmentResult[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, batchId, conductedOn])
+  @@map("assessments")
+}
+
+model AssessmentResult {
+  +TenantOwned
+  assessmentId Uuid
+  assessment   Assessment @relation(fields: [tenantId, assessmentId], references: [tenantId, id])
+  admissionId  Uuid
+  admission    Admission  @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  absent       Boolean    @default(false)
+  marks        Int?
+  remarks      String     @default("")
+
+  @@id([tenantId, id])
+  @@unique([tenantId, assessmentId, admissionId])
+  @@map("assessment_results")
+}
+
+model Expense {
+  +TenantOwned
+  tenant        Tenant        @relation(fields: [tenantId], references: [id])
+  code          String
+  branchId      Uuid
+  branch        Branch        @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  date          Date
+  purpose       String
+  amount        Decimal(as: string, precision: 12, scale: 2)
+  debitedById   Uuid
+  debitedBy     Staff         @relation(fields: [tenantId, debitedById], references: [tenantId, id])
+  invoiceNumber String        @default("")
+  notes         String        @default("")
+  bills         ExpenseBill[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, date])
+  @@map("expenses")
+}
+
+model ExpenseBill {
+  +TenantOwned
+  expenseId   Uuid
+  expense     Expense @relation(fields: [tenantId, expenseId], references: [tenantId, id])
+  name        String
+  contentType String
+  objectKey   String
+
+  @@id([tenantId, id])
+  @@index([tenantId, expenseId])
+  @@map("expense_bills")
+}
+
+model InternalPlacement {
+  +TenantOwned
+  code        String
+  admissionId Uuid
+  admission   Admission       @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  mockRank    MockRank
+  company     String          @default("")
+  salary      String          @default("")
+  status      PlacementStatus
+  updatedOn   Date
+  notes       String          @default("")
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, admissionId])
+  @@index([tenantId, updatedOn])
+  @@map("internal_placements")
+}
+
+model ConsultancyCandidate {
+  +TenantOwned
+  code      String
+  branchId  Uuid
+  branch    Branch            @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  name      String
+  contact   String
+  email     String            @default("")
+  progress  ConsultancyStatus
+  company   String            @default("")
+  salary    String            @default("")
+  agreedFee Decimal(as: string, precision: 12, scale: 2)
+  addedOn   Date
+  notes     String            @default("")
+  ledger    LedgerEntry[]
+  orders    RazorpayOrder[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, addedOn])
+  @@map("consultancy_candidates")
+}
+
+model CodeSequence {
+  tenantId  Uuid
+  kind      String
+  nextValue Int    @default(1)
+
+  @@id([tenantId, kind])
+  @@map("code_sequences")
+}
+
+model IntegrationSecret {
+  +TenantOwned
+  kind           String
+  ciphertext     String
+  iv             String
+  authTag        String
+  wrappedDataKey String
+  keyVersion     Int    @default(1)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, kind])
+  @@map("integration_secrets")
+}
+
+model WhatsAppContact {
+  +TenantOwned
+  phone          String
+  optedIn        Boolean
+  lastIncomingAt DateTime?
+  optedOutAt     DateTime?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, phone])
+  @@map("whatsapp_contacts")
+}
+
+model WhatsAppConsent {
+  +TenantOwned
+  phone      String
+  optedIn    Boolean
+  source     String
+  wording    String
+  recordedAt DateTime @onCreate(now())
+
+  @@id([tenantId, id])
+  @@index([tenantId, phone, recordedAt])
+  @@map("whatsapp_consents")
+}
+
+model WhatsAppMessage {
+  +TenantOwned
+  enquiryId         Uuid?
+  enquiry           Enquiry?         @relation(fields: [tenantId, enquiryId], references: [tenantId, id])
+  phone             String
+  direction         MessageDirection
+  templateName      String           @default("")
+  body              String           @default("")
+  status            MessageStatus
+  idempotencyKey    String
+  providerMessageId String?
+  failureReason     String           @default("")
+  createdAt         DateTime         @onCreate(now())
+
+  @@id([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, phone, createdAt])
+  @@map("whatsapp_messages")
+}
+
+model WebhookEvent {
+  +TenantOwned
+  provider    WebhookProvider
+  eventId     String
+  payload     Json(storage: jsonb)
+  receivedAt  DateTime        @onCreate(now())
+  processedAt DateTime?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, provider, eventId])
+  @@map("webhook_events")
+}
+
+model PaymentLink {
+  +TenantOwned
+  instalmentId   Uuid
+  instalment     FeeInstalment @relation(fields: [tenantId, instalmentId], references: [tenantId, id])
+  providerLinkId String
+  url            String
+  amount         Decimal(as: string, precision: 12, scale: 2)
+  expiresAt      DateTime
+  cancelledAt    DateTime?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerLinkId])
+  @@index([tenantId, instalmentId])
+  @@map("payment_links")
+}
+
+model RazorpayOrder {
+  +TenantOwned
+  admissionId            Uuid?
+  admission              Admission?            @relation(fields: [tenantId, admissionId], references: [tenantId, id])
+  consultancyCandidateId Uuid?
+  consultancyCandidate   ConsultancyCandidate? @relation(fields: [tenantId, consultancyCandidateId], references: [tenantId, id])
+  providerOrderId        String
+  amount                 Decimal(as: string, precision: 12, scale: 2)
+  status                 String
+  createdAt              DateTime              @onCreate(now())
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerOrderId])
+  @@map("razorpay_orders")
+}
+
+model RazorpayRefund {
+  +TenantOwned
+  ledgerEntryId    Uuid
+  ledgerEntry      LedgerEntry @relation(fields: [tenantId, ledgerEntryId], references: [tenantId, id])
+  providerRefundId String
+  amount           Decimal(as: string, precision: 12, scale: 2)
+  status           String
+  createdAt        DateTime    @onCreate(now())
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerRefundId])
+  @@map("razorpay_refunds")
+}
+
+model RazorpaySettlement {
+  +TenantOwned
+  providerSettlementId String
+  amount               Decimal(as: string, precision: 12, scale: 2)
+  fees                 Decimal(as: string, precision: 12, scale: 2)
+  tax                  Decimal(as: string, precision: 12, scale: 2)
+  settledOn            Date
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerSettlementId])
+  @@index([tenantId, settledOn])
+  @@map("razorpay_settlements")
+}
+
+model ReconciliationException {
+  +TenantOwned
+  day       Date
+  kind      String
+  detail    String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @onCreate(now())
+
+  @@id([tenantId, id])
+  @@index([tenantId, day, resolved])
+  @@map("reconciliation_exceptions")
+}
+
+model TenantBackup {
+  +TenantOwned
+  status     BackupStatus
+  objectKey  String       @default("")
+  error      String       @default("")
+  startedAt  DateTime     @onCreate(now())
+  finishedAt DateTime?
+
+  @@id([tenantId, id])
+  @@index([tenantId, startedAt])
+  @@map("tenant_backups")
+}
+
+model GoogleConnection {
+  tenantId             Uuid                   @id
+  status               GoogleConnectionStatus
+  accountEmail         String                 @default("")
+  refreshTokenCipher   String                 @default("")
+  connectedOn          Date?
+  connectedByStaffId   Uuid?
+  lastSyncedAt         DateTime?
+  requireReplyApproval Boolean                @default(true)
+
+  @@map("google_connections")
+}
+
+model GoogleLocation {
+  +TenantOwned
+  branchId   Uuid?
+  branch     Branch?        @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  googleName String
+  title      String
+  address    String         @default("")
+  verified   Boolean        @default(false)
+  linked     Boolean        @default(false)
+  reviews    GoogleReview[]
+  summary    GoogleReviewSummary?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, googleName])
+  @@map("google_locations")
+}
+
+model GoogleReviewSummary {
+  tenantId      Uuid
+  locationId    Uuid
+  location      GoogleLocation @relation(fields: [tenantId, locationId], references: [tenantId, id])
+  averageRating Decimal(as: string, precision: 3, scale: 2)
+  reviewCount   Int
+  updatedAt     DateTime       @onCreate(now()) @onUpdate(now())
+
+  @@id([tenantId, locationId])
+  @@map("google_review_summaries")
+}
+
+model GoogleReview {
+  +TenantOwned
+  locationId       Uuid
+  location         GoogleLocation       @relation(fields: [tenantId, locationId], references: [tenantId, id])
+  googleReviewId   String
+  reviewerName     String
+  rating           Int
+  comment          String               @default("")
+  reviewedOn       Date
+  updatedOn        Date
+  reply            String               @default("")
+  repliedOn        Date?
+  moderation       ReplyModeration?
+  moderationReason String               @default("")
+  replyRequests    ReviewReplyRequest[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, googleReviewId])
+  @@index([tenantId, locationId, updatedOn])
+  @@map("google_reviews")
+}
+
+model ReviewReplyRequest {
+  +TenantOwned
+  reviewId    Uuid
+  review      GoogleReview   @relation(fields: [tenantId, reviewId], references: [tenantId, id])
+  kind        ReplyDraftKind
+  comment     String         @default("")
+  requestedBy Uuid
+  requestedAt DateTime       @onCreate(now())
+  status      ApprovalStatus
+  decidedBy   Uuid?
+  decidedAt   DateTime?
+  reason      String         @default("")
+
+  @@id([tenantId, id])
+  @@index([tenantId, reviewId, status])
+  @@map("review_reply_requests")
+}
+
+model ApprovalRequest {
+  +TenantOwned
+  kind        String
+  subjectId   Uuid
+  requestedBy Uuid
+  requestedAt DateTime       @onCreate(now())
+  status      ApprovalStatus
+  decidedBy   Uuid?
+  decidedAt   DateTime?
+  reason      String         @default("")
+  payload     Json(storage: jsonb)
+
+  @@id([tenantId, id])
+  @@index([tenantId, status, requestedAt])
+  @@map("approval_requests")
+}
+
+model TenantAuditEvent {
+  +TenantOwned
+  at             DateTime @onCreate(now())
+  actorId        Uuid?
+  actorName      String
+  supportSession Boolean  @default(false)
+  module         String
+  action         String
+  detail         String
+  ip             String?
+  before         Json(storage: jsonb)?
+  after          Json(storage: jsonb)?
+
+  @@id([tenantId, id])
+  @@index([tenantId, at])
+  @@index([tenantId, module, at])
+  @@map("tenant_audit_events")
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +23,6 @@ interface StudentTestRow {
 
 export function AdmissionTests({ id }: { id: string }) {
   const data = useAcademy();
-  const router = useRouter();
   const admission = data.admissions.find((item) => item.id === id);
 
   const rows = useMemo<StudentTestRow[]>(() => {
@@ -59,8 +58,36 @@ export function AdmissionTests({ id }: { id: string }) {
         sortFn: "alphanumeric",
         cell: (info) => formatDate(String(info.getValue())),
       },
-      { accessorKey: "title", header: "Assessment", sortFn: "text" },
-      { accessorKey: "batch", header: "Batch", sortFn: "text" },
+      {
+        accessorKey: "title",
+        header: "Assessment",
+        sortFn: "text",
+        cell: (info) => (
+          <Link
+            href={`/courses/assessments/${info.row.original.id}`}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {String(info.getValue())}
+          </Link>
+        ),
+      },
+      {
+        accessorKey: "batch",
+        header: "Batch",
+        sortFn: "text",
+        cell: (info) => {
+          const row = info.row.original;
+          if (!row.courseId) return String(info.getValue());
+          return (
+            <Link
+              href={`/courses/${row.courseId}/batches/${row.batchId}`}
+              className="underline-offset-4 hover:underline"
+            >
+              {String(info.getValue())}
+            </Link>
+          );
+        },
+      },
       { accessorKey: "mark", header: "Mark", sortFn: "text" },
       {
         accessorKey: "remarks",
@@ -94,9 +121,6 @@ export function AdmissionTests({ id }: { id: string }) {
             searchAlign="end"
             pageSize={8}
             initialSorting={[{ id: "date", desc: true }]}
-            onRowClick={(row) => {
-              if (row.courseId) router.push(`/courses/${row.courseId}/batches/${row.batchId}`);
-            }}
           />
         )}
       </CardContent>
