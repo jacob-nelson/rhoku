@@ -6,6 +6,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Field } from "@/components/field";
+import { EmptyState } from "@/components/states";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { StatusBadge } from "@/components/status-badge";
@@ -70,7 +71,10 @@ export function BatchTests({
         />
       ) : null}
       {tests.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No assessments yet.</p>
+        <EmptyState
+          title="No assessments yet"
+          description="Add the first assessment to record marks for this batch."
+        />
       ) : (
         <ul className="grid gap-3">
           {tests.map((test) => {
@@ -131,8 +135,8 @@ export function BatchTests({
                             size="sm"
                             variant="outline"
                             className="w-fit"
-                            onClick={() => {
-                              const result = data.setTestCancelled(test.id, !cancelled, data.user!.name);
+                            onClick={async () => {
+                              const result = await data.setTestCancelled(test.id, !cancelled, data.user!.name);
                               if (!result.ok) toast.error(result.message);
                               else toast.success(cancelled ? "Assessment restored" : "Assessment cancelled");
                             }}
@@ -146,8 +150,8 @@ export function BatchTests({
                         size="sm"
                         variant="outline"
                         className="w-fit"
-                        onClick={() => {
-                          const result = data.removeTest(test.id, data.user!.name);
+                        onClick={async () => {
+                          const result = await data.removeTest(test.id, data.user!.name);
                           if (!result.ok) toast.error(result.message);
                           else {
                             if (panel?.id === test.id) setPanel(null);
@@ -254,8 +258,8 @@ export function TestForm({
       id={embedded ? testFormId : undefined}
       className={embedded ? "grid gap-4" : "grid gap-3 border-b pb-4"}
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.recordTest(batchId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.recordTest(batchId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -373,8 +377,8 @@ export function AssessmentMarksForm({
     <form
       className="grid gap-3"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.updateTestMarks(test.id, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.updateTestMarks(test.id, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -470,8 +474,8 @@ function RescheduleForm({
     <form
       className="grid gap-3"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.rescheduleTest(test.id, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.rescheduleTest(test.id, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -513,8 +517,8 @@ function RemarksForm({ test, onClose }: { test: BatchTest; onClose: () => void }
     <form
       className="grid gap-3"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.updateTestRemarks(test.id, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.updateTestRemarks(test.id, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;

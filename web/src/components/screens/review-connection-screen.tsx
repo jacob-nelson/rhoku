@@ -38,8 +38,8 @@ export function ReviewConnectionScreen() {
 
   if (level === "none" || !data.user) return <AccessDenied />;
 
-  function connect() {
-    const result = data.connectGoogle(data.user!.name);
+  async function connect() {
+    const result = await data.connectGoogle(data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -48,8 +48,8 @@ export function ReviewConnectionScreen() {
     toast.success("Google account connected");
   }
 
-  function disconnect() {
-    const result = data.disconnectGoogle(deleteCache, data.user!.name);
+  async function disconnect() {
+    const result = await data.disconnectGoogle(deleteCache, data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -59,14 +59,14 @@ export function ReviewConnectionScreen() {
     toast.success(deleteCache ? "Disconnected and reviews deleted" : "Google disconnected");
   }
 
-  function check() {
-    const result = data.syncGoogleReviews(data.user!.name);
+  async function check() {
+    const result = await data.syncGoogleReviews(data.user!.name);
     if (!result.ok) toast.error(result.message);
     else toast.success("Google is up to date");
   }
 
-  function toggleApproval(required: boolean) {
-    const result = data.setReplyApproval(required, data.user!.name);
+  async function toggleApproval(required: boolean) {
+    const result = await data.setReplyApproval(required, data.user!.name);
     if (!result.ok) toast.error(result.message);
     else toast.success(required ? "Replies now wait for a second approver" : "Replies post without a second approver");
   }
@@ -172,8 +172,8 @@ export function ReviewConnectionScreen() {
               {canManage ? (
                 <OptionSelect
                   value={location.branch}
-                  onChange={(branch) => {
-                    const result = data.mapGoogleLocation(location.id, branch, location.linked, data.user!.name);
+                  onChange={async (branch) => {
+                    const result = await data.mapGoogleLocation(location.id, branch, location.linked, data.user!.name);
                     if (!result.ok) toast.error(result.message);
                     else toast.success(`${location.title} mapped to ${branch}`);
                   }}
@@ -189,8 +189,8 @@ export function ReviewConnectionScreen() {
                       id={`link-${location.id}`}
                       checked={location.linked}
                       disabled={!location.verified}
-                      onCheckedChange={(checked) => {
-                        const result = data.mapGoogleLocation(
+                      onCheckedChange={async (checked) => {
+                        const result = await data.mapGoogleLocation(
                           location.id,
                           location.branch,
                           checked === true,

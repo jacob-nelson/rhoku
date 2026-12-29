@@ -49,8 +49,8 @@ export function ConsultancyFormScreen() {
           <CandidateForm
             defaultValues={defaults}
             submitLabel="Save candidate"
-            onSubmit={(values) => {
-              const id = data.addCandidate(values, data.user!.name);
+            onSubmit={async (values) => {
+              const id = await data.addCandidate(values, data.user!.name);
               toast.success("Candidate added");
               router.push(`/consultancy/${id}`);
             }}

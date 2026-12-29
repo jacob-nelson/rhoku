@@ -74,8 +74,8 @@ export function PlacementScreen({ id }: { id: string }) {
           {level === "write" ? (
             <PlacementEditor
               values={placement}
-              onSubmit={(values) => {
-                data.updatePlacement(placement, values, data.user!.name);
+              onSubmit={async (values) => {
+                await data.updatePlacement(placement, values, data.user!.name);
                 toast.success("Placement updated");
               }}
             />

@@ -9594,6 +9594,911 @@
     "namespaces": {
       "public": {
         "entries": {
+          "policy": {
+            "admission_batch_tenant_isolation": {
+              "kind": "policy",
+              "name": "admission_batch_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "admission_batch_tenant_isolation",
+              "roles": [],
+              "tableName": "admission_batches",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "admission_tenant_isolation": {
+              "kind": "policy",
+              "name": "admission_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "admission_tenant_isolation",
+              "roles": [],
+              "tableName": "admissions",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "approval_request_tenant_isolation": {
+              "kind": "policy",
+              "name": "approval_request_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "approval_request_tenant_isolation",
+              "roles": [],
+              "tableName": "approval_requests",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "assessment_result_tenant_isolation": {
+              "kind": "policy",
+              "name": "assessment_result_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "assessment_result_tenant_isolation",
+              "roles": [],
+              "tableName": "assessment_results",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "assessment_tenant_isolation": {
+              "kind": "policy",
+              "name": "assessment_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "assessment_tenant_isolation",
+              "roles": [],
+              "tableName": "assessments",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "attendance_tenant_isolation": {
+              "kind": "policy",
+              "name": "attendance_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "attendance_tenant_isolation",
+              "roles": [],
+              "tableName": "attendance",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "batch_staff_tenant_isolation": {
+              "kind": "policy",
+              "name": "batch_staff_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "batch_staff_tenant_isolation",
+              "roles": [],
+              "tableName": "batch_staff",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "batch_tenant_isolation": {
+              "kind": "policy",
+              "name": "batch_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "batch_tenant_isolation",
+              "roles": [],
+              "tableName": "batches",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "branch_tenant_isolation": {
+              "kind": "policy",
+              "name": "branch_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "branch_tenant_isolation",
+              "roles": [],
+              "tableName": "branches",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "class_session_tenant_isolation": {
+              "kind": "policy",
+              "name": "class_session_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "class_session_tenant_isolation",
+              "roles": [],
+              "tableName": "class_sessions",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "code_sequence_tenant_isolation": {
+              "kind": "policy",
+              "name": "code_sequence_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "code_sequence_tenant_isolation",
+              "roles": [],
+              "tableName": "code_sequences",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "consultancy_candidate_tenant_isolation": {
+              "kind": "policy",
+              "name": "consultancy_candidate_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "consultancy_candidate_tenant_isolation",
+              "roles": [],
+              "tableName": "consultancy_candidates",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "course_tenant_isolation": {
+              "kind": "policy",
+              "name": "course_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "course_tenant_isolation",
+              "roles": [],
+              "tableName": "courses",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "enquiry_tenant_isolation": {
+              "kind": "policy",
+              "name": "enquiry_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "enquiry_tenant_isolation",
+              "roles": [],
+              "tableName": "enquiries",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "expense_bill_tenant_isolation": {
+              "kind": "policy",
+              "name": "expense_bill_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "expense_bill_tenant_isolation",
+              "roles": [],
+              "tableName": "expense_bills",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "expense_tenant_isolation": {
+              "kind": "policy",
+              "name": "expense_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "expense_tenant_isolation",
+              "roles": [],
+              "tableName": "expenses",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "fee_instalment_tenant_isolation": {
+              "kind": "policy",
+              "name": "fee_instalment_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "fee_instalment_tenant_isolation",
+              "roles": [],
+              "tableName": "fee_instalments",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "fee_plan_part_tenant_isolation": {
+              "kind": "policy",
+              "name": "fee_plan_part_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "fee_plan_part_tenant_isolation",
+              "roles": [],
+              "tableName": "fee_plan_parts",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "fee_plan_tenant_isolation": {
+              "kind": "policy",
+              "name": "fee_plan_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "fee_plan_tenant_isolation",
+              "roles": [],
+              "tableName": "fee_plans",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "google_connection_tenant_isolation": {
+              "kind": "policy",
+              "name": "google_connection_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "google_connection_tenant_isolation",
+              "roles": [],
+              "tableName": "google_connections",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "google_location_tenant_isolation": {
+              "kind": "policy",
+              "name": "google_location_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "google_location_tenant_isolation",
+              "roles": [],
+              "tableName": "google_locations",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "google_review_summary_tenant_isolation": {
+              "kind": "policy",
+              "name": "google_review_summary_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "google_review_summary_tenant_isolation",
+              "roles": [],
+              "tableName": "google_review_summaries",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "google_review_tenant_isolation": {
+              "kind": "policy",
+              "name": "google_review_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "google_review_tenant_isolation",
+              "roles": [],
+              "tableName": "google_reviews",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "integration_secret_tenant_isolation": {
+              "kind": "policy",
+              "name": "integration_secret_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "integration_secret_tenant_isolation",
+              "roles": [],
+              "tableName": "integration_secrets",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "internal_placement_tenant_isolation": {
+              "kind": "policy",
+              "name": "internal_placement_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "internal_placement_tenant_isolation",
+              "roles": [],
+              "tableName": "internal_placements",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "ledger_entry_tenant_isolation": {
+              "kind": "policy",
+              "name": "ledger_entry_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "ledger_entry_tenant_isolation",
+              "roles": [],
+              "tableName": "ledger_entries",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "password_reset_tenant_isolation": {
+              "kind": "policy",
+              "name": "password_reset_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "password_reset_tenant_isolation",
+              "roles": [],
+              "tableName": "password_resets",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "payment_link_tenant_isolation": {
+              "kind": "policy",
+              "name": "payment_link_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "payment_link_tenant_isolation",
+              "roles": [],
+              "tableName": "payment_links",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "razorpay_order_tenant_isolation": {
+              "kind": "policy",
+              "name": "razorpay_order_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "razorpay_order_tenant_isolation",
+              "roles": [],
+              "tableName": "razorpay_orders",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "razorpay_refund_tenant_isolation": {
+              "kind": "policy",
+              "name": "razorpay_refund_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "razorpay_refund_tenant_isolation",
+              "roles": [],
+              "tableName": "razorpay_refunds",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "razorpay_settlement_tenant_isolation": {
+              "kind": "policy",
+              "name": "razorpay_settlement_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "razorpay_settlement_tenant_isolation",
+              "roles": [],
+              "tableName": "razorpay_settlements",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "receipt_series_tenant_isolation": {
+              "kind": "policy",
+              "name": "receipt_series_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "receipt_series_tenant_isolation",
+              "roles": [],
+              "tableName": "receipt_series",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "receipt_tenant_isolation": {
+              "kind": "policy",
+              "name": "receipt_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "receipt_tenant_isolation",
+              "roles": [],
+              "tableName": "receipts",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "reconciliation_exception_tenant_isolation": {
+              "kind": "policy",
+              "name": "reconciliation_exception_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "reconciliation_exception_tenant_isolation",
+              "roles": [],
+              "tableName": "reconciliation_exceptions",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "review_reply_request_tenant_isolation": {
+              "kind": "policy",
+              "name": "review_reply_request_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "review_reply_request_tenant_isolation",
+              "roles": [],
+              "tableName": "review_reply_requests",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "role_permission_tenant_isolation": {
+              "kind": "policy",
+              "name": "role_permission_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "role_permission_tenant_isolation",
+              "roles": [],
+              "tableName": "role_permissions",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "role_tenant_isolation": {
+              "kind": "policy",
+              "name": "role_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "role_tenant_isolation",
+              "roles": [],
+              "tableName": "roles",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "salary_revision_tenant_isolation": {
+              "kind": "policy",
+              "name": "salary_revision_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "salary_revision_tenant_isolation",
+              "roles": [],
+              "tableName": "salary_revisions",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "salary_transfer_tenant_isolation": {
+              "kind": "policy",
+              "name": "salary_transfer_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "salary_transfer_tenant_isolation",
+              "roles": [],
+              "tableName": "salary_transfers",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "staff_attendance_tenant_isolation": {
+              "kind": "policy",
+              "name": "staff_attendance_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "staff_attendance_tenant_isolation",
+              "roles": [],
+              "tableName": "staff_attendance",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "staff_branch_tenant_isolation": {
+              "kind": "policy",
+              "name": "staff_branch_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "staff_branch_tenant_isolation",
+              "roles": [],
+              "tableName": "staff_branches",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "staff_tenant_isolation": {
+              "kind": "policy",
+              "name": "staff_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "staff_tenant_isolation",
+              "roles": [],
+              "tableName": "staff",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "student_document_tenant_isolation": {
+              "kind": "policy",
+              "name": "student_document_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "student_document_tenant_isolation",
+              "roles": [],
+              "tableName": "student_documents",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "student_notice_tenant_isolation": {
+              "kind": "policy",
+              "name": "student_notice_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "student_notice_tenant_isolation",
+              "roles": [],
+              "tableName": "student_notices",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "student_tenant_isolation": {
+              "kind": "policy",
+              "name": "student_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "student_tenant_isolation",
+              "roles": [],
+              "tableName": "students",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "syllabus_topic_tenant_isolation": {
+              "kind": "policy",
+              "name": "syllabus_topic_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "syllabus_topic_tenant_isolation",
+              "roles": [],
+              "tableName": "syllabus_topics",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "tenant_audit_event_tenant_isolation": {
+              "kind": "policy",
+              "name": "tenant_audit_event_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "tenant_audit_event_tenant_isolation",
+              "roles": [],
+              "tableName": "tenant_audit_events",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "tenant_backup_tenant_isolation": {
+              "kind": "policy",
+              "name": "tenant_backup_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "tenant_backup_tenant_isolation",
+              "roles": [],
+              "tableName": "tenant_backups",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "tenant_settings_tenant_isolation": {
+              "kind": "policy",
+              "name": "tenant_settings_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "tenant_settings_tenant_isolation",
+              "roles": [],
+              "tableName": "tenant_settings",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "webhook_event_tenant_isolation": {
+              "kind": "policy",
+              "name": "webhook_event_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "webhook_event_tenant_isolation",
+              "roles": [],
+              "tableName": "webhook_events",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "whats_app_consent_tenant_isolation": {
+              "kind": "policy",
+              "name": "whats_app_consent_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "whats_app_consent_tenant_isolation",
+              "roles": [],
+              "tableName": "whatsapp_consents",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "whats_app_contact_tenant_isolation": {
+              "kind": "policy",
+              "name": "whats_app_contact_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "whats_app_contact_tenant_isolation",
+              "roles": [],
+              "tableName": "whatsapp_contacts",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            },
+            "whats_app_message_tenant_isolation": {
+              "kind": "policy",
+              "name": "whats_app_message_tenant_isolation_a7651617",
+              "namespaceId": "public",
+              "operation": "all",
+              "permissive": true,
+              "prefix": "whats_app_message_tenant_isolation",
+              "roles": [],
+              "tableName": "whatsapp_messages",
+              "using": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+              "withCheck": "\"tenantId\" = NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+            }
+          },
+          "rls": {
+            "admission_batches": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "admission_batches"
+            },
+            "admissions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "admissions"
+            },
+            "approval_requests": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "approval_requests"
+            },
+            "assessment_results": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "assessment_results"
+            },
+            "assessments": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "assessments"
+            },
+            "attendance": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "attendance"
+            },
+            "batch_staff": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "batch_staff"
+            },
+            "batches": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "batches"
+            },
+            "branches": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "branches"
+            },
+            "class_sessions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "class_sessions"
+            },
+            "code_sequences": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "code_sequences"
+            },
+            "consultancy_candidates": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "consultancy_candidates"
+            },
+            "courses": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "courses"
+            },
+            "enquiries": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "enquiries"
+            },
+            "expense_bills": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "expense_bills"
+            },
+            "expenses": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "expenses"
+            },
+            "fee_instalments": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "fee_instalments"
+            },
+            "fee_plan_parts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "fee_plan_parts"
+            },
+            "fee_plans": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "fee_plans"
+            },
+            "google_connections": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "google_connections"
+            },
+            "google_locations": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "google_locations"
+            },
+            "google_review_summaries": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "google_review_summaries"
+            },
+            "google_reviews": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "google_reviews"
+            },
+            "integration_secrets": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "integration_secrets"
+            },
+            "internal_placements": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "internal_placements"
+            },
+            "ledger_entries": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "ledger_entries"
+            },
+            "password_resets": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "password_resets"
+            },
+            "payment_links": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "payment_links"
+            },
+            "razorpay_orders": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "razorpay_orders"
+            },
+            "razorpay_refunds": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "razorpay_refunds"
+            },
+            "razorpay_settlements": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "razorpay_settlements"
+            },
+            "receipt_series": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "receipt_series"
+            },
+            "receipts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "receipts"
+            },
+            "reconciliation_exceptions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "reconciliation_exceptions"
+            },
+            "review_reply_requests": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "review_reply_requests"
+            },
+            "role_permissions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "role_permissions"
+            },
+            "roles": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "roles"
+            },
+            "salary_revisions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "salary_revisions"
+            },
+            "salary_transfers": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "salary_transfers"
+            },
+            "staff": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "staff"
+            },
+            "staff_attendance": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "staff_attendance"
+            },
+            "staff_branches": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "staff_branches"
+            },
+            "student_documents": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "student_documents"
+            },
+            "student_notices": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "student_notices"
+            },
+            "students": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "students"
+            },
+            "syllabus_topics": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "syllabus_topics"
+            },
+            "tenant_audit_events": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "tenant_audit_events"
+            },
+            "tenant_backups": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "tenant_backups"
+            },
+            "tenant_settings": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "tenant_settings"
+            },
+            "webhook_events": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "webhook_events"
+            },
+            "whatsapp_consents": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "whatsapp_consents"
+            },
+            "whatsapp_contacts": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "whatsapp_contacts"
+            },
+            "whatsapp_messages": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "whatsapp_messages"
+            }
+          },
           "table": {
             "admission_batches": {
               "columns": {
@@ -17062,7 +17967,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "35a765d33ad1c08e6b40d3131e51ecfb0039a3a4349dc0b582d607f40901314b"
+    "storageHash": "cd8faddbec77493d6ad5286d402f3639348df07b334b9397693531b4bde2b46e"
   },
   "execution": {
     "executionHash": "ea0ba37525054cbbf8e99875a4a97e498469e86e3db1d8fea9ecf10cee50fd38",

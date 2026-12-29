@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatPhone } from "@/lib/format";
@@ -85,6 +85,31 @@ export function EnquiriesScreen() {
 
   if (level === "none") return <AccessDenied />;
 
+  const canWrite = level === "write";
+
+  if (enquiries.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Enquiries"
+          title="Enquiry register"
+          description="Student conversations, follow-ups, and joining start here."
+        />
+        <EmptyState
+          title="No enquiries yet"
+          description="Add the first student conversation to start follow-ups and mark them Joined."
+          action={
+            canWrite ? (
+              <Button asChild className="w-fit">
+                <Link href="/enquiries/new">New enquiry</Link>
+              </Button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       <PageHeader
@@ -94,7 +119,7 @@ export function EnquiriesScreen() {
         actions={
           <HeaderSearch
             action={
-              level === "write" ? (
+              canWrite ? (
                 <Button asChild>
                   <Link href="/enquiries/new">New enquiry</Link>
                 </Button>

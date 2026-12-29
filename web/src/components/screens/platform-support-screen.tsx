@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { AuditTrail } from "@/components/screens/audit-screen";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { MissingRecord } from "@/components/states";
+import { EmptyState, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,8 +17,8 @@ import { useAcademy } from "@/lib/store";
 
 export function PlatformSupportScreen({ id, section }: { id: string; section: "access" | "audit" }) {
   const data = useAcademy();
-  const tenant = data.tenants.find((item) => item.id === id);
-  const open = data.support?.tenantId === id;
+  const tenant = data.tenants.find((item) => item.id === id || item.slug === id);
+  const open = Boolean(data.support && tenant && (data.support.tenantId === tenant.id || data.support.tenantId === tenant.slug));
 
   const columns = useMemo<AppColumn<TenantLogin>[]>(() => {
     if (!tenant) return [];
@@ -53,9 +53,9 @@ export function PlatformSupportScreen({ id, section }: { id: string; section: "a
                 size="sm"
                 variant="outline"
                 disabled={locked}
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.resetTenantAdmin(tenant.id);
+                  const result = await data.resetTenantAdmin(tenant.id);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(`Password set to ${DEMO_PASSWORD}`);
                 }}
@@ -67,9 +67,9 @@ export function PlatformSupportScreen({ id, section }: { id: string; section: "a
                 size="sm"
                 variant="outline"
                 disabled={locked}
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.setTenantLoginActive(tenant.id, person.id, !person.active);
+                  const result = await data.setTenantLoginActive(tenant.id, person.id, !person.active);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(person.active ? "Login deactivated" : "Login restored");
                 }}
@@ -144,7 +144,14 @@ export function PlatformSupportScreen({ id, section }: { id: string; section: "a
         ))}
       </nav>
       {section === "access" ? (
-        <DataTable data={tenant.logins} columns={columns} searchPlaceholder="Search logins" />
+        tenant.logins.length === 0 ? (
+          <EmptyState
+            title="No logins yet"
+            description="This academy has no staff logins on the support desk."
+          />
+        ) : (
+          <DataTable data={tenant.logins} columns={columns} searchPlaceholder="Search logins" />
+        )
       ) : (
         <AuditTrail events={tenant.audit} bare />
       )}

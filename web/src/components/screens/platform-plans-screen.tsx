@@ -57,8 +57,8 @@ export function PlatformPlansScreen() {
     });
   }
 
-  function save() {
-    const result = updatePlan(normalized);
+  async function save() {
+    const result = await updatePlan(normalized);
     if (!result.ok) toast.error(result.message);
     else {
       setDraft(normalized);

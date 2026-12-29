@@ -76,24 +76,9 @@ export function inPeriod(iso: string, from: string, to: string) {
   return Boolean(iso) && iso >= from && iso <= to;
 }
 
-export function suggestedBatch(course: string) {
-  if (course === "Software Testing") return "ST-Nov-2026";
-  if (course === "Full Stack Development") return "FS-Oct-2026";
-  if (course === "Data Analytics") return "DA-Nov-2026";
-  return "PY-Jan-2027";
-}
-
 export function addWeeks(iso: string, weeks: number) {
   const [year, month, day] = iso.split("-").map(Number);
   const date = new Date(year, (month || 1) - 1, day || 1);
   date.setDate(date.getDate() + weeks * 7);
   return isoDate(date);
-}
-
-export function suggestedFee(course: string) {
-  if (course === "Software Testing") return 55000;
-  if (course === "Full Stack Development") return 72000;
-  if (course === "Data Analytics") return 60000;
-  if (course === "DevOps") return 65000;
-  return 40000;
 }

@@ -29,13 +29,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { isoDate, suggestedBatch, suggestedFee } from "@/lib/dates";
+import { isoDate } from "@/lib/dates";
 import { formatDate, formatInr, formatPhone } from "@/lib/format";
 import { scheduleAmounts } from "@/lib/records";
 import { accessLevel } from "@/lib/permissions";
 import { followUpSchema, joinSchema, type FollowUpInput, type JoinInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
-import { BATCHES } from "@/lib/types";
 
 export function EnquiryScreen({ id }: { id: string }) {
   const data = useAcademy();
@@ -114,8 +113,8 @@ export function EnquiryScreen({ id }: { id: string }) {
             <CardTitle>Mark as Joined</CardTitle>
             <CardDescription>
               Creates the admission from this enquiry.
-              {enquiry.course === "Software Testing"
-                ? " Software Testing also opens an internal placement."
+              {data.courses.find((item) => item.name === enquiry.course)?.opensPlacement
+                ? " This course also opens an internal placement."
                 : " This course does not open an internal placement."}
             </CardDescription>
           </CardHeader>
@@ -136,8 +135,8 @@ export function EnquiryScreen({ id }: { id: string }) {
             <EnquiryForm
               defaultValues={enquiry}
               submitLabel="Save changes"
-              onSubmit={(values) => {
-                data.updateEnquiry({ ...enquiry, ...values }, data.user!.name);
+              onSubmit={async (values) => {
+                await data.updateEnquiry({ ...enquiry, ...values }, data.user!.name);
                 toast.success("Enquiry updated");
               }}
             />
@@ -156,8 +155,8 @@ export function EnquiryScreen({ id }: { id: string }) {
           <CardContent>
             <FollowUpForm
               defaultValues={enquiry}
-              onSubmit={(values) => {
-                data.saveFollowUp(enquiry, values, data.user!.name);
+              onSubmit={async (values) => {
+                await data.saveFollowUp(enquiry, values, data.user!.name);
                 toast.success("Follow-up saved");
               }}
             />
@@ -169,14 +168,14 @@ export function EnquiryScreen({ id }: { id: string }) {
         open={open}
         onOpenChange={setOpen}
         course={enquiry.course}
-        onConfirm={(values) => {
-          const result = data.markJoined(enquiry.id, values, data.user!.name);
+        onConfirm={async (values) => {
+          const result = await data.markJoined(enquiry.id, values, data.user!.name);
           if (!result.ok) {
             toast.error(result.message);
             return;
           }
           toast.success(
-            enquiry.course === "Software Testing"
+            data.courses.find((item) => item.name === enquiry.course)?.opensPlacement
               ? "Joined. The fee record and a placement are ready."
               : "Joined. The fee record is ready.",
           );
@@ -276,15 +275,15 @@ function JoinDialog({
   const offering = data.courses.find((item) => item.name === course);
   const matching = offering
     ? data.batches.filter((batch) => batch.courseId === offering.id)
-    : data.batches;
-  const batchOptions = matching.length ? matching.map((batch) => batch.name) : offering ? [] : [...BATCHES];
+    : [];
+  const batchOptions = matching.map((batch) => batch.name);
   const form = useForm<JoinInput>({
     resolver: zodResolver(joinSchema),
     defaultValues: {
       joinedOn: isoDate(new Date()),
-      batch: batchOptions.find((name) => name === suggestedBatch(course)) ?? batchOptions[0] ?? "",
+      batch: batchOptions[0] ?? "",
       feePlanId: offering?.feePlans[0]?.id ?? "",
-      agreedFee: offering?.fee ?? suggestedFee(course),
+      agreedFee: offering?.fee ?? 0,
       referralBonus: 0,
       referrerName: "",
     },

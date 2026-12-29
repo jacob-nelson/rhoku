@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +27,12 @@ export function ReportsScreen() {
   const [query, setQuery] = useState("");
   const searchPlaceholder =
     tab === "collections" ? "Search payments" : tab === "admissions" ? "Search admissions" : "Search placements";
+  const tabHasRecords =
+    tab === "collections"
+      ? paymentRows(data).length > 0
+      : tab === "admissions"
+        ? data.admissions.length > 0
+        : data.placements.length > 0;
   const bounds = periodBounds(period, from, to);
   const livePlan = data.plans.find((plan) => plan.id === data.tenants.find((tenant) => tenant.kind === "live")?.planId);
   const planAllowsExport = livePlan?.csvExport !== false;
@@ -169,21 +175,29 @@ export function ReportsScreen() {
             : "Choose a period. This plan does not include CSV export."
         }
         actions={
-          <HeaderSearch
-            action={
-              <Button type="button" variant="outline" disabled={!allowed} onClick={exportCurrent}>
-                Export CSV
-              </Button>
-            }
-            value={query}
-            onChange={setQuery}
-            placeholder={searchPlaceholder}
-          />
+          tabHasRecords ? (
+            <HeaderSearch
+              action={
+                <Button type="button" variant="outline" disabled={!allowed} onClick={exportCurrent}>
+                  Export CSV
+                </Button>
+              }
+              value={query}
+              onChange={setQuery}
+              placeholder={searchPlaceholder}
+            />
+          ) : (
+            <Button type="button" variant="outline" disabled={!allowed} onClick={exportCurrent}>
+              Export CSV
+            </Button>
+          )
         }
       />
       <Tabs value={tab} onValueChange={setTab} className="gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+          {tabHasRecords ? (
+            <PeriodFilter period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+          ) : null}
           <TabsList>
             <TabsTrigger value="collections">Collections</TabsTrigger>
             <TabsTrigger value="admissions">Admissions</TabsTrigger>
@@ -191,13 +205,34 @@ export function ReportsScreen() {
           </TabsList>
         </div>
         <TabsContent value="collections">
-          <DataTable data={collections} columns={collectionColumns} hideSearch filter={query} />
+          {paymentRows(data).length === 0 ? (
+            <EmptyState
+              title="No collections yet"
+              description="Fee payments and consultancy collections appear here after they are recorded."
+            />
+          ) : (
+            <DataTable data={collections} columns={collectionColumns} hideSearch filter={query} />
+          )}
         </TabsContent>
         <TabsContent value="admissions">
-          <DataTable data={admissions} columns={admissionColumns} hideSearch filter={query} />
+          {data.admissions.length === 0 ? (
+            <EmptyState
+              title="No admissions yet"
+              description="Students appear here after they join a batch."
+            />
+          ) : (
+            <DataTable data={admissions} columns={admissionColumns} hideSearch filter={query} />
+          )}
         </TabsContent>
         <TabsContent value="placements">
-          <DataTable data={placements} columns={placementColumns} hideSearch filter={query} />
+          {data.placements.length === 0 ? (
+            <EmptyState
+              title="No placements yet"
+              description="Students appear here after they join a Software Testing course."
+            />
+          ) : (
+            <DataTable data={placements} columns={placementColumns} hideSearch filter={query} />
+          )}
         </TabsContent>
       </Tabs>
     </div>

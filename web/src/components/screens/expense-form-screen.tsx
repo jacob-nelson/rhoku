@@ -57,8 +57,8 @@ export function ExpenseFormScreen() {
           <form
             className="grid gap-4"
             noValidate
-            onSubmit={form.handleSubmit((values) => {
-              data.addExpense(values, data.user!.name);
+            onSubmit={form.handleSubmit(async (values) => {
+              await data.addExpense(values, data.user!.name);
               toast.success("Expense saved");
               router.push("/expenses");
             })}

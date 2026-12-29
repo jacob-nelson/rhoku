@@ -6,6 +6,7 @@ import { Save, Shield } from "lucide-react";
 import { toast } from "sonner";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,9 +52,9 @@ export function StaffScreen() {
               type="button"
               size="sm"
               variant="outline"
-              onClick={(event) => {
+              onClick={async (event) => {
                 event.stopPropagation();
-                const result = data.setStaffActive(person.id, !person.active, data.user!.name);
+                const result = await data.setStaffActive(person.id, !person.active, data.user!.name);
                 if (!result.ok) toast.error(result.message);
                 else toast.success(person.active ? "Login deactivated" : "Login restored");
               }}
@@ -68,6 +69,15 @@ export function StaffScreen() {
   );
 
   if (level === "none" || !data.user) return null;
+
+  if (data.staff.length === 0) {
+    return (
+      <EmptyState
+        title="No staff yet"
+        description="Onboard the first person to give them a login, role, and attendance."
+      />
+    );
+  }
 
   return (
     <DataTable
@@ -163,8 +173,8 @@ export function StaffRoles() {
     });
   }
 
-  function save() {
-    const result = data.saveRolePermissions(draftPermissions, draftExports, data.user!.name);
+  async function save() {
+    const result = await data.saveRolePermissions(draftPermissions, draftExports, data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;

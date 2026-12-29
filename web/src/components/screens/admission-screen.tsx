@@ -169,8 +169,8 @@ export function AdmissionStudent({ id }: { id: string }) {
                         size="sm"
                         variant="outline"
                         className="w-fit"
-                        onClick={() => {
-                          const result = data.detachAdmissionBatch(admission.id, batch.id, data.user!.name);
+                        onClick={async () => {
+                          const result = await data.detachAdmissionBatch(admission.id, batch.id, data.user!.name);
                           if (!result.ok) toast.error(result.message);
                           else toast.success(`Removed from ${batch.name}`);
                         }}
@@ -189,8 +189,8 @@ export function AdmissionStudent({ id }: { id: string }) {
                 const course = data.courses.find((item) => item.id === batch.courseId);
                 return { value: batch.id, label: `${batch.name} · ${course?.name ?? "Course"}` };
               })}
-              onAttach={(batchId) => {
-                const result = data.assignAdmissionBatch(admission.id, batchId, data.user!.name);
+              onAttach={async (batchId) => {
+                const result = await data.assignAdmissionBatch(admission.id, batchId, data.user!.name);
                 if (!result.ok) {
                   toast.error(result.message);
                   return false;
@@ -259,8 +259,8 @@ function ProfileForm({
     <form
       className="grid gap-4 sm:grid-cols-2"
       noValidate
-      onSubmit={form.handleSubmit((input) => {
-        const result = data.updateStudentProfile(enquiryId, input, data.user!.name);
+      onSubmit={form.handleSubmit(async (input) => {
+        const result = await data.updateStudentProfile(enquiryId, input, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -366,17 +366,17 @@ function AttachBatch({
   onAttach,
 }: {
   options: { value: string; label: string }[];
-  onAttach: (batchId: string) => boolean;
+  onAttach: (batchId: string) => boolean | Promise<boolean>;
 }) {
   const [batchId, setBatchId] = useState("");
 
   return (
     <form
       className="flex flex-wrap items-end justify-end gap-2 border-t pt-4"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         if (!batchId) return;
-        if (onAttach(batchId)) setBatchId("");
+        if (await onAttach(batchId)) setBatchId("");
       }}
     >
       <div className="min-w-56 flex-1">

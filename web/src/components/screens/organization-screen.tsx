@@ -38,7 +38,7 @@ export function OrganizationScreen() {
       <PageHeader
         eyebrow="Organization"
         title={organization.name}
-        description="Name, contact details, and logo shown on the desk and the sign-in page. Changes stay in this tab until you refresh."
+        description="Name, contact details, and logo shown on the desk and the sign-in page."
       />
       {editable ? (
         <Card>
@@ -49,8 +49,8 @@ export function OrganizationScreen() {
             <form
               className="grid gap-4"
               noValidate
-              onSubmit={form.handleSubmit((values) => {
-                const result = data.updateOrganization(values, data.user!.name);
+              onSubmit={form.handleSubmit(async (values) => {
+                const result = await data.updateOrganization(values, data.user!.name);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;

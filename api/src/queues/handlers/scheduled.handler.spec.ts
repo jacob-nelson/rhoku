@@ -1,10 +1,22 @@
 import { handleReminderScan } from './scheduled.handler.js';
 
 describe('handleReminderScan', () => {
-  it('reports that the tenant registry is not connected', () => {
-    expect(handleReminderScan({ scope: 'all' })).toEqual({
+  it('collects due instalments from the tenant registry', async () => {
+    const database = {
+      platform: () => ({
+        orm: {
+          public: {
+            Tenant: {
+              all: async () => [],
+            },
+          },
+        },
+      }),
+    };
+
+    await expect(handleReminderScan({ scope: 'all' }, database as never)).resolves.toEqual({
       queued: 0,
-      reason: 'Tenant registry is not connected, so no reminder scan ran.',
+      instalments: [],
     });
   });
 });

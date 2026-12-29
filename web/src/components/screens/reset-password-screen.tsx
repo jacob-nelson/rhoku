@@ -45,8 +45,8 @@ export function ResetPasswordScreen({ email }: { email: string }) {
       <form
         className="grid gap-4"
         noValidate
-        onSubmit={form.handleSubmit((values) => {
-          const result = resetPassword(email, values.password);
+        onSubmit={form.handleSubmit(async (values) => {
+          const result = await resetPassword(email, values.password);
           if (!result.ok) {
             toast.error(result.message);
             return;

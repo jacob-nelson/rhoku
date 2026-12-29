@@ -2,8 +2,7 @@
 
 // Platform tables sit beside tenant tables. Every tenant-owned model carries a
 // non-null tenantId, included in the primary key and in unique keys. Row-level
-// security is applied in a later migration:
-// tenant_id = current_setting('app.tenant_id')::uuid.
+// security uses tenantId = current_setting('app.tenant_id')::uuid.
 // Human codes such as ENQ-1001 are unique inside a tenant. Money is rupees.
 // Files store object keys. Integration secrets store AES-256-GCM envelopes.
 // Sessions stay in Redis. Financial rows are cancelled, never deleted.
@@ -16,6 +15,7 @@ capabilities {
 model mixin TenantOwned {
   tenantId Uuid
   id       Uuid @onCreate(uuid())
+  @@rls
 }
 
 enum SubscriptionStatus {
@@ -340,6 +340,7 @@ model TenantSettings {
   razorpayMode          RazorpayMode @default(test)
 
   @@map("tenant_settings")
+  @@rls
 }
 
 model Branch {
@@ -389,6 +390,7 @@ model RolePermission {
 
   @@id([tenantId, roleId, module])
   @@map("role_permissions")
+  @@rls
 }
 
 model Staff {
@@ -441,6 +443,7 @@ model StaffBranch {
 
   @@id([tenantId, staffId, branchId])
   @@map("staff_branches")
+  @@rls
 }
 
 model StaffAttendance {
@@ -641,6 +644,7 @@ model BatchStaff {
 
   @@id([tenantId, batchId, staffId])
   @@map("batch_staff")
+  @@rls
 }
 
 model ClassSession {
@@ -746,6 +750,7 @@ model AdmissionBatch {
 
   @@id([tenantId, admissionId, batchId])
   @@map("admission_batches")
+  @@rls
 }
 
 model FeeInstalment {
@@ -964,6 +969,7 @@ model CodeSequence {
 
   @@id([tenantId, kind])
   @@map("code_sequences")
+  @@rls
 }
 
 model IntegrationSecret {
@@ -1135,6 +1141,7 @@ model GoogleConnection {
   requireReplyApproval Boolean                @default(true)
 
   @@map("google_connections")
+  @@rls
 }
 
 model GoogleLocation {
@@ -1164,6 +1171,7 @@ model GoogleReviewSummary {
 
   @@id([tenantId, locationId])
   @@map("google_review_summaries")
+  @@rls
 }
 
 model GoogleReview {
@@ -1240,4 +1248,322 @@ model TenantAuditEvent {
   @@index([tenantId, at])
   @@index([tenantId, module, at])
   @@map("tenant_audit_events")
+}
+
+policy_all tenant_settings_tenant_isolation {
+  target    = TenantSettings
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all branch_tenant_isolation {
+  target    = Branch
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all role_tenant_isolation {
+  target    = Role
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all role_permission_tenant_isolation {
+  target    = RolePermission
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all staff_tenant_isolation {
+  target    = Staff
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all staff_branch_tenant_isolation {
+  target    = StaffBranch
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all staff_attendance_tenant_isolation {
+  target    = StaffAttendance
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all salary_revision_tenant_isolation {
+  target    = SalaryRevision
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all salary_transfer_tenant_isolation {
+  target    = SalaryTransfer
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all password_reset_tenant_isolation {
+  target    = PasswordReset
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all student_tenant_isolation {
+  target    = Student
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all student_document_tenant_isolation {
+  target    = StudentDocument
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all course_tenant_isolation {
+  target    = Course
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all syllabus_topic_tenant_isolation {
+  target    = SyllabusTopic
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all fee_plan_tenant_isolation {
+  target    = FeePlan
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all fee_plan_part_tenant_isolation {
+  target    = FeePlanPart
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all batch_tenant_isolation {
+  target    = Batch
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all batch_staff_tenant_isolation {
+  target    = BatchStaff
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all class_session_tenant_isolation {
+  target    = ClassSession
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all student_notice_tenant_isolation {
+  target    = StudentNotice
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all enquiry_tenant_isolation {
+  target    = Enquiry
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all admission_tenant_isolation {
+  target    = Admission
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all admission_batch_tenant_isolation {
+  target    = AdmissionBatch
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all fee_instalment_tenant_isolation {
+  target    = FeeInstalment
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all ledger_entry_tenant_isolation {
+  target    = LedgerEntry
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all receipt_series_tenant_isolation {
+  target    = ReceiptSeries
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all receipt_tenant_isolation {
+  target    = Receipt
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all attendance_tenant_isolation {
+  target    = Attendance
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all assessment_tenant_isolation {
+  target    = Assessment
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all assessment_result_tenant_isolation {
+  target    = AssessmentResult
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all expense_tenant_isolation {
+  target    = Expense
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all expense_bill_tenant_isolation {
+  target    = ExpenseBill
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all internal_placement_tenant_isolation {
+  target    = InternalPlacement
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all consultancy_candidate_tenant_isolation {
+  target    = ConsultancyCandidate
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all code_sequence_tenant_isolation {
+  target    = CodeSequence
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all integration_secret_tenant_isolation {
+  target    = IntegrationSecret
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all whats_app_contact_tenant_isolation {
+  target    = WhatsAppContact
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all whats_app_consent_tenant_isolation {
+  target    = WhatsAppConsent
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all whats_app_message_tenant_isolation {
+  target    = WhatsAppMessage
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all webhook_event_tenant_isolation {
+  target    = WebhookEvent
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all payment_link_tenant_isolation {
+  target    = PaymentLink
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all razorpay_order_tenant_isolation {
+  target    = RazorpayOrder
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all razorpay_refund_tenant_isolation {
+  target    = RazorpayRefund
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all razorpay_settlement_tenant_isolation {
+  target    = RazorpaySettlement
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all reconciliation_exception_tenant_isolation {
+  target    = ReconciliationException
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all tenant_backup_tenant_isolation {
+  target    = TenantBackup
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all google_connection_tenant_isolation {
+  target    = GoogleConnection
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all google_location_tenant_isolation {
+  target    = GoogleLocation
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all google_review_summary_tenant_isolation {
+  target    = GoogleReviewSummary
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all google_review_tenant_isolation {
+  target    = GoogleReview
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all review_reply_request_tenant_isolation {
+  target    = ReviewReplyRequest
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all approval_request_tenant_isolation {
+  target    = ApprovalRequest
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+}
+
+policy_all tenant_audit_event_tenant_isolation {
+  target    = TenantAuditEvent
+  using     = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
+  withCheck = sql`"tenantId" = NULLIF(current_setting('app.tenant_id', true), '')::uuid`
 }

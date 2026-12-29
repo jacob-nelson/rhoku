@@ -1,0 +1,153 @@
+import { z } from 'zod';
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const money = z.number().nonnegative();
+
+export const enquiryWriteSchema = z.object({
+  name: z.string().trim().min(1),
+  phone: z.string().trim().min(10),
+  email: z.string().trim().optional(),
+  branchId: z.string().min(1),
+  courseId: z.string().min(1).optional(),
+  counsellorId: z.string().min(1).optional(),
+  groupAdded: z.boolean().optional(),
+  enquiryDate: isoDate,
+  source: z.enum(['walkIn', 'phone', 'website', 'referral', 'instagram', 'google', 'whatsapp']),
+  status: z.enum(['new', 'contacted', 'followUp', 'interested', 'joined', 'notInterested', 'closed']).optional(),
+  remarks: z.string().optional(),
+  followUpDate: isoDate.optional(),
+  nextActionDate: isoDate.optional(),
+  nextAction: z.string().optional(),
+});
+export type EnquiryWriteDto = z.infer<typeof enquiryWriteSchema>;
+
+export const admissionWriteSchema = z.object({
+  enquiryId: z.string().min(1),
+  courseId: z.string().min(1),
+  branchId: z.string().min(1),
+  joinedOn: isoDate,
+  agreedFee: money,
+  discountAmount: money.optional(),
+  feePlanName: z.string().optional(),
+  batchIds: z.array(z.string().min(1)).optional(),
+  instalments: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        percent: z.number().positive(),
+        amount: money,
+        dueOn: isoDate,
+      }),
+    )
+    .min(1),
+});
+export type AdmissionWriteDto = z.infer<typeof admissionWriteSchema>;
+
+export const paymentWriteSchema = z.object({
+  amount: money.positive(),
+  date: isoDate,
+  mode: z.enum(['cash', 'upi', 'bankTransfer', 'card', 'cheque', 'online']),
+  instalmentId: z.string().min(1).optional(),
+  kind: z.enum(['payment', 'refund']).optional(),
+  note: z.string().optional(),
+});
+export type PaymentWriteDto = z.infer<typeof paymentWriteSchema>;
+
+export const expenseWriteSchema = z.object({
+  branchId: z.string().min(1),
+  date: isoDate,
+  purpose: z.string().trim().min(1),
+  amount: money.positive(),
+  invoiceNumber: z.string().optional(),
+  notes: z.string().optional(),
+});
+export type ExpenseWriteDto = z.infer<typeof expenseWriteSchema>;
+
+export const placementWriteSchema = z.object({
+  admissionId: z.string().min(1),
+  mockRank: z.enum(['p1', 'p2', 'p3', 'p4', 'unranked']),
+  company: z.string().optional(),
+  salary: z.string().optional(),
+  status: z.enum(['eligible', 'inProcess', 'offered', 'joinedCompany', 'onHold']),
+  updatedOn: isoDate,
+  notes: z.string().optional(),
+});
+export type PlacementWriteDto = z.infer<typeof placementWriteSchema>;
+
+export const consultancyWriteSchema = z.object({
+  branchId: z.string().min(1),
+  name: z.string().trim().min(1),
+  contact: z.string().trim().min(10),
+  email: z.string().optional(),
+  progress: z.enum(['sourced', 'screening', 'interview', 'offered', 'placed', 'dropped']),
+  company: z.string().optional(),
+  salary: z.string().optional(),
+  agreedFee: money,
+  addedOn: isoDate,
+  notes: z.string().optional(),
+});
+export type ConsultancyWriteDto = z.infer<typeof consultancyWriteSchema>;
+
+export const courseWriteSchema = z.object({
+  name: z.string().trim().min(1),
+  durationWeeks: z.number().int().positive(),
+  fee: money,
+  summary: z.string().optional(),
+  opensPlacement: z.boolean().optional(),
+});
+export type CourseWriteDto = z.infer<typeof courseWriteSchema>;
+
+export const batchWriteSchema = z.object({
+  courseId: z.string().min(1),
+  branchId: z.string().min(1),
+  name: z.string().trim().min(1),
+  startsOn: isoDate,
+  endsOn: isoDate,
+  capacity: z.number().int().positive().optional(),
+});
+export type BatchWriteDto = z.infer<typeof batchWriteSchema>;
+
+export const staffWriteSchema = z.object({
+  name: z.string().trim().min(1),
+  email: z.email(),
+  password: z.string().min(8).optional(),
+  kind: z.enum(['teaching', 'nonTeaching']),
+  roleId: z.string().min(1),
+  contact: z.string().optional(),
+  active: z.boolean().optional(),
+});
+export type StaffWriteDto = z.infer<typeof staffWriteSchema>;
+
+export const attendanceWriteSchema = z.object({
+  admissionId: z.string().min(1),
+  batchId: z.string().min(1),
+  date: isoDate,
+  status: z.enum(['present', 'absent', 'late']),
+  note: z.string().optional(),
+});
+export type AttendanceWriteDto = z.infer<typeof attendanceWriteSchema>;
+
+export const assessmentWriteSchema = z.object({
+  batchId: z.string().min(1),
+  title: z.string().trim().min(1),
+  conductedOn: isoDate,
+  staffId: z.string().min(1),
+  maxMarks: z.number().int().positive(),
+  remarks: z.string().optional(),
+});
+export type AssessmentWriteDto = z.infer<typeof assessmentWriteSchema>;
+
+export const organizationWriteSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  tagline: z.string().optional(),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().optional(),
+  website: z.string().optional(),
+});
+export type OrganizationWriteDto = z.infer<typeof organizationWriteSchema>;
+
+export const rolePermissionSchema = z.object({
+  permissions: z.record(z.string(), z.enum(['none', 'read', 'write'])),
+});
+export type RolePermissionDto = z.infer<typeof rolePermissionSchema>;

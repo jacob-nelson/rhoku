@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 import { testMarkLabel } from "@/lib/records";
@@ -112,7 +113,11 @@ export function AdmissionTests({ id }: { id: string }) {
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No assessments yet.</p>
+          <EmptyState
+            plain
+            title="No assessments yet"
+            description="Marks appear here after an assessment is recorded for this student."
+          />
         ) : (
           <DataTable
             data={rows}

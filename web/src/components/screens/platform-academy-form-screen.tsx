@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Field } from "@/components/field";
+import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -50,8 +51,8 @@ export function PlatformAcademyFormScreen() {
     },
   });
 
-  function submit(values: AcademyCreateInput) {
-    const result = createAcademy(values);
+  async function submit(values: AcademyCreateInput) {
+    const result = await createAcademy(values);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -144,7 +145,19 @@ export function PlatformAcademyFormScreen() {
                 htmlFor="date"
                 error={form.formState.errors.date?.message}
               >
-                <Input id="date" type="date" {...form.register("date")} />
+                <Controller
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <DateField
+                      id="date"
+                      label={startMode === "trial" ? "Trial ends" : "Start date"}
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={Boolean(form.formState.errors.date)}
+                    />
+                  )}
+                />
               </Field>
             </div>
             <div className="flex justify-end">

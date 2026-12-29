@@ -59,8 +59,8 @@ export function AdmissionFees({ id }: { id: string }) {
               key={`${paid}-${balance}`}
               balance={balance}
               paid={paid}
-              onSubmit={(values) => {
-                const result = data.recordAdmissionPayment(admission.id, values, data.user!.name);
+              onSubmit={async (values) => {
+                const result = await data.recordAdmissionPayment(admission.id, values, data.user!.name);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;

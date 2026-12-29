@@ -16,6 +16,7 @@ export function DateField({
   onChange,
   invalid,
   className,
+  clearable,
 }: {
   id?: string;
   label: string;
@@ -23,6 +24,7 @@ export function DateField({
   onChange: (value: string) => void;
   invalid?: boolean;
   className?: string;
+  clearable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
@@ -34,10 +36,11 @@ export function DateField({
           id={id}
           type="button"
           variant="outline"
-          aria-label={label}
+          aria-label={value ? `${label}, ${formatDate(value)}` : label}
           aria-invalid={invalid}
           className={cn(
             "w-full justify-start bg-transparent font-normal hover:bg-transparent aria-expanded:bg-transparent",
+            !value && "text-muted-foreground",
             className,
           )}
         >
@@ -51,11 +54,30 @@ export function DateField({
           selected={selected}
           defaultMonth={selected}
           onSelect={(date) => {
-            if (!date) return;
+            if (!date) {
+              if (clearable) onChange("");
+              return;
+            }
             onChange(toIsoDate(date));
             setOpen(false);
           }}
         />
+        {clearable && value ? (
+          <div className="border-t border-border p-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+            >
+              Clear
+            </Button>
+          </div>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

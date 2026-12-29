@@ -93,8 +93,8 @@ export function AdmissionFormScreen() {
           <form
             className="grid gap-4 sm:grid-cols-2"
             noValidate
-            onSubmit={form.handleSubmit((values) => {
-              const result = data.addAdmission(values, data.user!.name);
+            onSubmit={form.handleSubmit(async (values) => {
+              const result = await data.addAdmission(values, data.user!.name);
               if (!result.ok) {
                 toast.error(result.message);
                 return;

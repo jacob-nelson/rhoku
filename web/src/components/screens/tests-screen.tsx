@@ -11,7 +11,7 @@ import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
 import { AssessmentMarksForm, TestForm, testFormId } from "@/components/screens/batch-tests";
-import { AccessDenied, MissingRecord } from "@/components/states";
+import { AccessDenied, EmptyState, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -143,6 +143,12 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
   if (!data.user) return null;
   if (!allowed) return <AccessDenied />;
 
+  const scopedTests = data.tests.filter((test) => {
+    const batch = data.batches.find((item) => item.id === test.batchId);
+    if (!batch) return false;
+    if (courseId && batch.courseId !== courseId) return false;
+    return true;
+  });
   const selectedBatchId = batchChoices.some((batch) => batch.id === createBatchId)
     ? createBatchId
     : (batchChoices[0]?.id ?? "");
@@ -170,6 +176,79 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
       ? batch.name
       : `${data.courses.find((course) => course.id === batch.courseId)?.name ?? "Course"} · ${batch.name}`,
   }));
+
+  const createDialog = record && !courseId ? (
+    <Dialog open={creating} onOpenChange={setCreating}>
+      <DialogContent className="sm:max-w-lg!">
+        <DialogHeader>
+          <DialogTitle>New assessment</DialogTitle>
+          <DialogDescription>
+            Choose the batch, then set the name, date, conductor, and maximum. Marks can be entered afterwards.
+          </DialogDescription>
+        </DialogHeader>
+        <TestCreateFields
+          batchChoices={batchChoices}
+          createOptions={createOptions}
+          selectedBatchId={selectedBatchId}
+          teachers={teachers}
+          onBatch={setCreateBatchId}
+          embedded
+          onCreated={() => setCreating(false)}
+        />
+        {selectedBatchId && teachers.length > 0 ? (
+          <DialogFooter>
+            <Button type="submit" form={testFormId} className="w-fit">
+              Add assessment
+            </Button>
+          </DialogFooter>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  ) : null;
+
+  if (scopedTests.length === 0) {
+    if (courseId) {
+      return (
+        <div className="grid gap-4">
+          {record ? (
+            <TestCreateFields
+              batchChoices={batchChoices}
+              createOptions={createOptions}
+              selectedBatchId={selectedBatchId}
+              teachers={teachers}
+              onBatch={setCreateBatchId}
+            />
+          ) : null}
+          <EmptyState
+            title="No assessments yet"
+            description="Add the first assessment to record marks for this course."
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Catalogue"
+          title="Assessments"
+          description="Add an assessment for a batch. Filter the list by course, batch, date, or status."
+        />
+        <EmptyState
+          title="No assessments yet"
+          description="Add the first assessment to record marks for a batch."
+          action={
+            record ? (
+              <Button type="button" className="w-fit" onClick={() => setCreating(true)}>
+                New assessment
+              </Button>
+            ) : null
+          }
+        />
+        {createDialog}
+      </div>
+    );
+  }
 
   const content = (
     <div className="grid gap-4">
@@ -287,34 +366,7 @@ export function TestsScreen({ courseId }: { courseId?: string }) {
         }
       />
       {content}
-      {record ? (
-        <Dialog open={creating} onOpenChange={setCreating}>
-          <DialogContent className="sm:max-w-lg!">
-            <DialogHeader>
-              <DialogTitle>New assessment</DialogTitle>
-              <DialogDescription>
-                Choose the batch, then set the name, date, conductor, and maximum. Marks can be entered afterwards.
-              </DialogDescription>
-            </DialogHeader>
-            <TestCreateFields
-              batchChoices={batchChoices}
-              createOptions={createOptions}
-              selectedBatchId={selectedBatchId}
-              teachers={teachers}
-              onBatch={setCreateBatchId}
-              embedded
-              onCreated={() => setCreating(false)}
-            />
-            {selectedBatchId && teachers.length > 0 ? (
-              <DialogFooter>
-                <Button type="submit" form={testFormId} className="w-fit">
-                  Add assessment
-                </Button>
-              </DialogFooter>
-            ) : null}
-          </DialogContent>
-        </Dialog>
-      ) : null}
+      {createDialog}
     </div>
   );
 }
@@ -509,7 +561,11 @@ export function TestDetailScreen({ id }: { id: string }) {
               onClose={() => setEditingMarks(false)}
             />
           ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No students on this batch yet.</p>
+            <EmptyState
+              plain
+              title="No students yet"
+              description="Students appear here after they join this batch."
+            />
           ) : (
             <DataTable
               data={rows}

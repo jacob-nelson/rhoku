@@ -7,13 +7,13 @@ import { toast } from "sonner";
 
 import { Facts } from "@/components/facts";
 import { Field } from "@/components/field";
+import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { PageHeader } from "@/components/page-header";
 import { MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { formatDate, formatInr } from "@/lib/format";
 import {
   billingLabel,
@@ -30,7 +30,7 @@ import { useAcademy } from "@/lib/store";
 export function PlatformAcademyScreen({ id }: { id: string }) {
   const data = useAcademy();
   const router = useRouter();
-  const tenant = data.tenants.find((item) => item.id === id);
+  const tenant = data.tenants.find((item) => item.id === id || item.slug === id);
   const plan = data.plans.find((item) => item.id === tenant?.planId);
   const [planId, setPlanId] = useState(tenant?.planId ?? "");
   const [status, setStatus] = useState<SubscriptionStatus>(tenant?.status ?? "active");
@@ -47,14 +47,14 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
     trialEnds !== tenant.trialEnds ||
     graceUntil !== tenant.graceUntil;
 
-  function save() {
-    const result = data.updateAcademySubscription(tenant!.id, { planId, status, trialEnds, graceUntil });
+  async function save() {
+    const result = await data.updateAcademySubscription(tenant!.id, { planId, status, trialEnds, graceUntil });
     if (!result.ok) toast.error(result.message);
     else toast.success("Subscription saved");
   }
 
-  function changeStatus(next: SubscriptionStatus) {
-    const result = data.setAcademyStatus(tenant!.id, next);
+  async function changeStatus(next: SubscriptionStatus) {
+    const result = await data.setAcademyStatus(tenant!.id, next);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -124,15 +124,10 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
               />
             </Field>
             <Field label="Trial ends" htmlFor="trialEnds" hint="Leave blank when the academy is not on a trial.">
-              <Input id="trialEnds" type="date" value={trialEnds} onChange={(event) => setTrialEnds(event.target.value)} />
+              <DateField id="trialEnds" label="Pick a date" value={trialEnds} onChange={setTrialEnds} clearable />
             </Field>
             <Field label="Grace until" htmlFor="graceUntil" hint="Past due academies keep access until this date.">
-              <Input
-                id="graceUntil"
-                type="date"
-                value={graceUntil}
-                onChange={(event) => setGraceUntil(event.target.value)}
-              />
+              <DateField id="graceUntil" label="Pick a date" value={graceUntil} onChange={setGraceUntil} clearable />
             </Field>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -163,8 +158,8 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => {
-              const result = data.resetTenantAdmin(tenant.id);
+            onClick={async () => {
+              const result = await data.resetTenantAdmin(tenant.id);
               if (!result.ok) toast.error(result.message);
               else toast.success(`Password set to ${DEMO_PASSWORD}`);
             }}
@@ -173,8 +168,8 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
           </Button>
           <Button
             type="button"
-            onClick={() => {
-              const result = data.beginSupport(tenant.id);
+            onClick={async () => {
+              const result = await data.beginSupport(tenant.id);
               if (!result.ok) {
                 toast.error(result.message);
                 return;

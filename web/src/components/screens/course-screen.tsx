@@ -13,7 +13,7 @@ import { BatchTests } from "@/components/screens/batch-tests";
 import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
-import { MissingRecord } from "@/components/states";
+import { EmptyState, MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,8 +100,8 @@ export function CourseFees({ id }: { id: string }) {
                         size="sm"
                         variant="outline"
                         className="w-fit"
-                        onClick={() => {
-                          data.removeFeePlan(course.id, plan.id, data.user!.name);
+                        onClick={async () => {
+                          await data.removeFeePlan(course.id, plan.id, data.user!.name);
                           toast.success("Fee plan removed");
                         }}
                       >
@@ -157,8 +157,8 @@ export function CourseSyllabus({ id }: { id: string }) {
                       size="sm"
                       variant="outline"
                       className="w-fit"
-                      onClick={() => {
-                        data.removeSyllabusTopic(course.id, topic.id, data.user!.name);
+                      onClick={async () => {
+                        await data.removeSyllabusTopic(course.id, topic.id, data.user!.name);
                         toast.success("Topic removed");
                       }}
                     >
@@ -285,8 +285,8 @@ export function CourseBatch({ id, batchId }: { id: string; batchId: string }) {
               size="sm"
               variant="outline"
               className="w-fit"
-              onClick={() => {
-                data.removeClassSlot(batchId, info.row.original.id, actor);
+              onClick={async () => {
+                await data.removeClassSlot(batchId, info.row.original.id, actor);
                 toast.success("Class removed");
               }}
             >
@@ -361,8 +361,8 @@ export function CourseBatch({ id, batchId }: { id: string; batchId: string }) {
                             size="sm"
                             variant="outline"
                             className="w-fit"
-                            onClick={() => {
-                              const result = data.removeBatchStaff(batch.id, person.id, data.user!.name);
+                            onClick={async () => {
+                              const result = await data.removeBatchStaff(batch.id, person.id, data.user!.name);
                               if (!result.ok) toast.error(result.message);
                               else toast.success(`${person.name} removed from this batch`);
                             }}
@@ -386,15 +386,22 @@ export function CourseBatch({ id, batchId }: { id: string; batchId: string }) {
               </p>
             </div>
             {canAttach ? <AttachStudent batchId={batch.id} /> : null}
-            <DataTable
-              data={students}
-              columns={studentColumns}
-              searchPlaceholder="Search students"
-              searchAlign="end"
-              pageSize={8}
-              initialSorting={[{ id: "name", desc: false }]}
-              onRowClick={(row) => router.push(`/admissions/${row.id}`)}
-            />
+            {students.length === 0 ? (
+              <EmptyState
+                title="No students yet"
+                description="Attach the first student to start attendance, fees, and assessments on this batch."
+              />
+            ) : (
+              <DataTable
+                data={students}
+                columns={studentColumns}
+                searchPlaceholder="Search students"
+                searchAlign="end"
+                pageSize={8}
+                initialSorting={[{ id: "name", desc: false }]}
+                onRowClick={(row) => router.push(`/admissions/${row.id}`)}
+              />
+            )}
           </section>
         </div>
         <section className="grid gap-3">
@@ -405,14 +412,21 @@ export function CourseBatch({ id, batchId }: { id: string; batchId: string }) {
             </p>
           </div>
           {manage ? <ScheduleForm batchId={batch.id} /> : null}
-          <DataTable
-            data={batch.schedule}
-            columns={classColumns}
-            searchPlaceholder="Search chapters"
-            searchAlign="end"
-            pageSize={8}
-            initialSorting={[{ id: "when", desc: false }]}
-          />
+          {batch.schedule.length === 0 ? (
+            <EmptyState
+              title="No classes yet"
+              description="Add the first class to put a chapter on this batch calendar."
+            />
+          ) : (
+            <DataTable
+              data={batch.schedule}
+              columns={classColumns}
+              searchPlaceholder="Search chapters"
+              searchAlign="end"
+              pageSize={8}
+              initialSorting={[{ id: "when", desc: false }]}
+            />
+          )}
         </section>
       </div>
       <BatchTests batchId={batch.id} record={canAttach} />
@@ -438,8 +452,8 @@ function CourseEditor({ course }: { course: CourseOffering }) {
     <form
       className="grid gap-4 sm:grid-cols-2"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.updateCourse(course, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.updateCourse(course, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -511,8 +525,8 @@ function FeePlanForm({ courseId }: { courseId: string }) {
     <form
       className="grid gap-3 border-b pb-4"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.addFeePlan(courseId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.addFeePlan(courseId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -595,8 +609,8 @@ function SyllabusForm({ courseId }: { courseId: string }) {
     <form
       className="grid gap-3 sm:grid-cols-[1fr_8rem_auto] sm:items-end"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.addSyllabusTopic(courseId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.addSyllabusTopic(courseId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -636,8 +650,8 @@ function ScheduleForm({ batchId }: { batchId: string }) {
     <form
       className="grid gap-3 border-b pb-4"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.addClassSlot(batchId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.addClassSlot(batchId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -699,8 +713,8 @@ export function BatchForm({
       id={embedded ? batchFormId : undefined}
       className={embedded ? "grid gap-4" : "grid gap-3 border-b pb-4"}
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.addBatch(courseId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.addBatch(courseId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -766,10 +780,10 @@ function AssignStaff({ batchId, assignedIds }: { batchId: string; assignedIds: s
   return (
     <form
       className="flex flex-wrap items-end justify-end gap-2"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         if (!staffId) return;
-        const result = data.assignBatchStaff(batchId, staffId, data.user!.name);
+        const result = await data.assignBatchStaff(batchId, staffId, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;
@@ -807,10 +821,10 @@ function AttachStudent({ batchId }: { batchId: string }) {
   return (
     <form
       className="flex flex-wrap items-end justify-end gap-2"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         if (!admissionId) return;
-        const result = data.assignAdmissionBatch(admissionId, batchId, data.user!.name);
+        const result = await data.assignAdmissionBatch(admissionId, batchId, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;

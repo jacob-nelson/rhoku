@@ -2,6 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import type { Job } from 'bullmq';
 
+import { DatabaseService } from '../database/database.service.js';
 import { handlePaymentLink } from './handlers/payment-link.handler.js';
 import { handleReceipt } from './handlers/receipt.handler.js';
 import { handleReport } from './handlers/report.handler.js';
@@ -57,13 +58,16 @@ export class PaymentLinkProcessor extends WorkerHost {
 
 @Processor(QUEUES.webhooks, { concurrency: 4 })
 export class WebhookProcessor extends WorkerHost {
-  constructor(private readonly queues: QueueService) {
+  constructor(
+    private readonly queues: QueueService,
+    private readonly database: DatabaseService,
+  ) {
     super();
   }
 
   process(job: Job<WebhookJob>) {
     return runJob(job, async () => {
-      const result = handleWebhook(job.data);
+      const result = await handleWebhook(job.data, this.database);
       if (job.data.provider === 'google') {
         await this.queues.enqueueGoogleSync({
           tenantId: job.data.tenantId,
@@ -101,13 +105,16 @@ export class ReceiptProcessor extends WorkerHost {
 
 @Processor(QUEUES.reminders, { concurrency: 1 })
 export class ReminderProcessor extends WorkerHost {
-  constructor(private readonly queues: QueueService) {
+  constructor(
+    private readonly queues: QueueService,
+    private readonly database: DatabaseService,
+  ) {
     super();
   }
 
   process(job: Job<ReminderScanJob>) {
     return runJob(job, async () => {
-      const result = handleReminderScan(job.data);
+      const result = await handleReminderScan(job.data, this.database);
       if (!('instalments' in result) || !result.instalments) return result;
 
       for (const instalment of result.instalments) {
@@ -137,12 +144,15 @@ export class ReminderProcessor extends WorkerHost {
 
 @Processor(QUEUES.reconciliation, { concurrency: 1 })
 export class ReconciliationProcessor extends WorkerHost {
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    private readonly database: DatabaseService,
+  ) {
     super();
   }
 
   process(job: Job<ReconciliationJob>) {
-    return runJob(job, () => handleReconciliation(job.data, this.config));
+    return runJob(job, () => handleReconciliation(job.data, this.config, this.database));
   }
 }
 
@@ -155,21 +165,28 @@ export class ReportProcessor extends WorkerHost {
 
 @Processor(QUEUES.backups, { concurrency: 1 })
 export class BackupProcessor extends WorkerHost {
+  constructor(private readonly database: DatabaseService) {
+    super();
+  }
+
   process(job: Job<BackupJob>) {
-    return runJob(job, () => handleBackup(job.data));
+    return runJob(job, () => handleBackup(job.data, this.database));
   }
 }
 
 @Processor(QUEUES.googleReviews, { concurrency: 2 })
 export class GoogleReviewProcessor extends WorkerHost {
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    private readonly database: DatabaseService,
+  ) {
     super();
   }
 
   process(job: Job<GoogleSyncJob | GoogleReplyJob>) {
     return runJob(job, async () => {
       if (job.name === 'reply') return handleGoogleReply(job.data as GoogleReplyJob, this.config);
-      return handleGoogleSync(job.data as GoogleSyncJob, this.config);
+      return handleGoogleSync(job.data as GoogleSyncJob, this.config, this.database);
     });
   }
 }

@@ -7,7 +7,7 @@ import { Facts } from "@/components/facts";
 import { StaffRoles } from "@/components/screens/staff-screen";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,9 +56,9 @@ export function AccessScreen() {
                 size="sm"
                 variant="outline"
                 disabled={locked}
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.resetStaffAccess(person.id, data.user!.name);
+                  const result = await data.resetStaffAccess(person.id, data.user!.name);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(`Password set to ${DEMO_PASSWORD}`);
                 }}
@@ -70,9 +70,9 @@ export function AccessScreen() {
                 size="sm"
                 variant="outline"
                 disabled={locked}
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.setStaffActive(person.id, !person.active, data.user!.name);
+                  const result = await data.setStaffActive(person.id, !person.active, data.user!.name);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(person.active ? "Login deactivated" : "Login restored");
                 }}
@@ -131,7 +131,14 @@ export function AccessScreen() {
           </CardContent>
         </Card>
       ) : null}
-      <DataTable data={data.staff} columns={columns} searchPlaceholder="Search logins" />
+      {data.staff.length === 0 ? (
+        <EmptyState
+          title="No logins yet"
+          description="Onboard staff to give them a desk login."
+        />
+      ) : (
+        <DataTable data={data.staff} columns={columns} searchPlaceholder="Search logins" />
+      )}
       <StaffRoles />
     </div>
   );

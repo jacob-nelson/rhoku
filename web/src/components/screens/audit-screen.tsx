@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { formatDateTime } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
 import { useAcademy } from "@/lib/store";
@@ -47,6 +47,20 @@ export function AuditTrail({
     ],
     [],
   );
+
+  if (events.length === 0) {
+    return (
+      <div className={bare ? "grid gap-4" : "mx-auto grid w-full max-w-6xl gap-6"}>
+        {bare ? null : (
+          <PageHeader eyebrow={eyebrow} title={title} description={description} />
+        )}
+        <EmptyState
+          title="No audit entries yet"
+          description="Changes made on this desk appear here with who did them and when."
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={bare ? "grid gap-4" : "mx-auto grid w-full max-w-6xl gap-6"}>

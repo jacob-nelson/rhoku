@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
@@ -74,9 +75,9 @@ export function AdmissionAttendance({ id }: { id: string }) {
               size="sm"
               variant="outline"
               className="w-fit"
-              onClick={(event) => {
+              onClick={async (event) => {
                 event.stopPropagation();
-                const result = data.removeAttendance(admission.id, entry.id, data.user!.name);
+                const result = await data.removeAttendance(admission.id, entry.id, data.user!.name);
                 if (!result.ok) toast.error(result.message);
                 else toast.success("Attendance removed");
               }}
@@ -107,7 +108,11 @@ export function AdmissionAttendance({ id }: { id: string }) {
         <CardContent className="grid gap-4">
           {manage ? <AttendanceForm admissionId={admission.id} batches={batches} /> : null}
           {rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No attendance has been marked yet.</p>
+            <EmptyState
+              plain
+              title="No attendance yet"
+              description="Marked days appear here after the first attendance entry."
+            />
           ) : (
             <DataTable data={rows} columns={columns} searchPlaceholder="Search dates, batches or notes" pageSize={8} />
           )}
@@ -140,8 +145,8 @@ function AttendanceForm({
     <form
       className="grid gap-3 border-b pb-4 sm:grid-cols-2"
       noValidate
-      onSubmit={form.handleSubmit((values) => {
-        const result = data.recordAttendance(admissionId, values, data.user!.name);
+      onSubmit={form.handleSubmit(async (values) => {
+        const result = await data.recordAttendance(admissionId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;

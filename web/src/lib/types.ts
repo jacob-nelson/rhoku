@@ -11,15 +11,6 @@ export type Role = (typeof ROLES)[number];
 export const STAFF_KINDS = ["Teaching", "Non-teaching"] as const;
 export type StaffKind = (typeof STAFF_KINDS)[number];
 
-export const COURSES = [
-  "Software Testing",
-  "Full Stack Development",
-  "Data Analytics",
-  "Python Programming",
-  "DevOps",
-] as const;
-export type Course = (typeof COURSES)[number];
-
 export const SOURCES = [
   "Walk-in",
   "Website",
@@ -65,14 +56,6 @@ export const CONSULTANCY_STATUSES = [
   "Dropped",
 ] as const;
 export type ConsultancyStatus = (typeof CONSULTANCY_STATUSES)[number];
-
-export const BATCHES = [
-  "ST-Sep-2026",
-  "ST-Nov-2026",
-  "FS-Oct-2026",
-  "DA-Nov-2026",
-  "PY-Jan-2027",
-] as const;
 
 export const ADMISSION_STATUSES = ["Active", "Completed", "Discontinued"] as const;
 export type AdmissionStatus = (typeof ADMISSION_STATUSES)[number];

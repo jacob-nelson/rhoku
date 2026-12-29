@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { calendarYearBounds, periodBounds, weekdayLabel } from "@/lib/dates";
@@ -151,6 +152,15 @@ export function StaffDashboardScreen() {
     bounds.from === bounds.to
       ? `${weekdayLabel(bounds.from)} ${formatDate(bounds.from)}`
       : `${formatDate(bounds.from)} – ${formatDate(bounds.to)}`;
+
+  if (data.staff.length === 0) {
+    return (
+      <EmptyState
+        title="No staff yet"
+        description="Onboard the first person to mark attendance and leave."
+      />
+    );
+  }
 
   return (
     <div className="grid gap-6">

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate, formatPhone } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
@@ -86,6 +86,22 @@ export function PlacementsScreen() {
   );
 
   if (level === "none") return <AccessDenied />;
+
+  if (data.placements.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Placements"
+          title="Internal placements"
+          description="Students who joined a Software Testing course appear here on their own. Name, phone and email come from that record."
+        />
+        <EmptyState
+          title="No placements yet"
+          description="Students appear here after they join a Software Testing course."
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

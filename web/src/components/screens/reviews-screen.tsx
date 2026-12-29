@@ -11,7 +11,7 @@ import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
 import { GoogleStatusBanner } from "@/components/screens/google-status-banner";
 import { StarRating } from "@/components/star-rating";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -148,16 +148,22 @@ export function ReviewsScreen() {
         title="Reviews"
         description="Reviews from every linked branch, newest first. Search and filters use the copy kept in rhoku. A public reply is sent as the connected Google account."
         actions={
-          <HeaderSearch
-            action={
-              <Button asChild variant="outline">
-                <Link href="/reviews/connection">Google connection</Link>
-              </Button>
-            }
-            value={query}
-            onChange={setQuery}
-            placeholder="Search reviews"
-          />
+          reviews.length === 0 ? (
+            <Button asChild variant="outline">
+              <Link href="/reviews/connection">Google connection</Link>
+            </Button>
+          ) : (
+            <HeaderSearch
+              action={
+                <Button asChild variant="outline">
+                  <Link href="/reviews/connection">Google connection</Link>
+                </Button>
+              }
+              value={query}
+              onChange={setQuery}
+              placeholder="Search reviews"
+            />
+          )
         }
       />
       <GoogleStatusBanner connection={data.googleConnection} canManage={canManage} />
@@ -175,9 +181,9 @@ export function ReviewsScreen() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => {
+          onClick={async () => {
             if (!data.user) return;
-            const result = data.syncGoogleReviews(data.user.name);
+            const result = await data.syncGoogleReviews(data.user.name);
             if (!result.ok) toast.error(result.message);
             else toast.success("Google is up to date");
           }}
@@ -185,11 +191,23 @@ export function ReviewsScreen() {
           Check for new reviews
         </Button>
       </div>
+      {reviews.length === 0 ? (
+        <EmptyState
+          title="No reviews yet"
+          description="Link a Google location and check for new reviews to start replies."
+          action={
+            <Button asChild className="w-fit" variant="outline">
+              <Link href="/reviews/connection">Google connection</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Average rating"
           value={formatRating(average)}
-          hint={reviews.length === 0 ? "No linked reviews yet" : `Across ${reviews.length} reviews`}
+          hint={`Across ${reviews.length} reviews`}
           pressed={false}
         />
         <SummaryCard
@@ -197,7 +215,7 @@ export function ReviewsScreen() {
           value={String(reviews.length)}
           hint="Linked branches"
           pressed={false}
-          onClick={() => {
+          onClick={async () => {
             setReply("all");
             setBranch("all");
             setRating("all");
@@ -314,6 +332,8 @@ export function ReviewsScreen() {
           </div>
         }
       />
+        </>
+      )}
     </div>
   );
 }

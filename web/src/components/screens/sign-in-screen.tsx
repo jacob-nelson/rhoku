@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Field } from "@/components/field";
@@ -12,17 +12,35 @@ import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/seed";
 import { signInSchema, type SignInInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
 
+const LAST_SLUG_KEY = "rhoku.academySlug";
+const DEMO_SLUG = "tech-masters";
+
 export function SignInScreen() {
-  const { signIn, staff } = useAcademy();
+  const { signIn } = useAcademy();
   const [formError, setFormError] = useState("");
+  const hydratedSlug = useRef(false);
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { slug: "", email: "", password: "" },
   });
 
-  function submit(values: SignInInput) {
-    const result = signIn(values.email, values.password);
-    if (!result.ok) setFormError(result.message);
+  useEffect(() => {
+    if (hydratedSlug.current) return;
+    hydratedSlug.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("slug")?.trim().toLowerCase() ?? "";
+    const remembered = window.localStorage.getItem(LAST_SLUG_KEY) ?? "";
+    const slug = fromQuery || remembered;
+    if (slug && !form.getValues("slug")) form.setValue("slug", slug);
+  }, [form]);
+
+  async function submit(values: SignInInput) {
+    const result = await signIn(values.slug, values.email, values.password);
+    if (!result.ok) {
+      setFormError(result.message);
+      return;
+    }
+    window.localStorage.setItem(LAST_SLUG_KEY, values.slug);
   }
 
   return (
@@ -30,10 +48,23 @@ export function SignInScreen() {
       <div>
         <h1 className="font-heading text-3xl leading-10 font-bold">Sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Each staff member has their own login. Pick a demo role or use the form.
+          Enter the academy slug, then the staff email and password.
         </p>
       </div>
       <form className="grid gap-4" noValidate onSubmit={form.handleSubmit(submit)}>
+        <Field
+          label="Academy slug"
+          htmlFor="slug"
+          hint="The slug chosen when the academy was created, for example tech-masters or imat."
+          error={form.formState.errors.slug?.message}
+        >
+          <Input
+            id="slug"
+            autoComplete="organization"
+            {...form.register("slug")}
+            aria-invalid={!!form.formState.errors.slug}
+          />
+        </Field>
         <Field label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
           <Input
             id="email"
@@ -69,7 +100,8 @@ export function SignInScreen() {
       </form>
       <div className="grid gap-2">
         <p className="text-xs text-muted-foreground">
-          Demo password for every login: {DEMO_PASSWORD}. former@gotechmasters.com is deactivated.
+          Tech Masters demo logins use slug {DEMO_SLUG} and password {DEMO_PASSWORD}.
+          former@gotechmasters.com is deactivated.
         </p>
         <ul className="grid gap-2">
           {DEMO_ACCOUNTS.map((account) => (
@@ -77,13 +109,14 @@ export function SignInScreen() {
               <button
                 type="button"
                 className="flex w-full items-center justify-between rounded-lg bg-card px-3 py-2 text-left ring-1 ring-foreground/10 hover:bg-muted"
-                onClick={() => {
+                onClick={async () => {
                   setFormError("");
-                  const live = staff.find(
-                    (person) => person.email.toLowerCase() === account.email.toLowerCase(),
-                  );
-                  const result = signIn(account.email, live?.password ?? DEMO_PASSWORD);
-                  if (!result.ok) setFormError(result.message);
+                  const result = await signIn(DEMO_SLUG, account.email, DEMO_PASSWORD);
+                  if (!result.ok) {
+                    setFormError(result.message);
+                    return;
+                  }
+                  window.localStorage.setItem(LAST_SLUG_KEY, DEMO_SLUG);
                 }}
               >
                 <span>

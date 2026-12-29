@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
@@ -60,9 +61,9 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
             type="button"
             size="sm"
             variant="outline"
-            onClick={(event) => {
+            onClick={async (event) => {
               event.stopPropagation();
-              const result = data.removeStaffAttendance(person.id, info.row.original.id, data.user!.name);
+              const result = await data.removeStaffAttendance(person.id, info.row.original.id, data.user!.name);
               if (!result.ok) toast.error(result.message);
               else toast.success("Attendance removed");
             }}
@@ -127,7 +128,11 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
         </CardHeader>
         <CardContent>
           {leave.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No leave recorded.</p>
+            <EmptyState
+              plain
+              title="No leave yet"
+              description="Absent days appear here after they are marked."
+            />
           ) : (
             <DataTable data={leave} columns={leaveColumns} searchPlaceholder="Search leave" />
           )}
@@ -143,8 +148,8 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
           <form
             className="grid gap-3 border-b pb-4 sm:grid-cols-[1fr_10rem_1fr_auto] sm:items-end"
             noValidate
-            onSubmit={form.handleSubmit((values) => {
-              const result = data.recordStaffAttendance(person.id, values, data.user!.name);
+            onSubmit={form.handleSubmit(async (values) => {
+              const result = await data.recordStaffAttendance(person.id, values, data.user!.name);
               if (!result.ok) {
                 toast.error(result.message);
                 return;
@@ -178,7 +183,11 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
           </form>
         ) : null}
         {person.attendance.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No attendance yet.</p>
+          <EmptyState
+            plain
+            title="No attendance yet"
+            description="Marked days appear here after the first attendance entry."
+          />
         ) : (
           <DataTable
             data={[...person.attendance].sort((a, b) => b.date.localeCompare(a.date))}

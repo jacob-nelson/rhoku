@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { EmptyState } from "@/components/states";
 import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
@@ -87,9 +88,9 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             type="button"
             size="sm"
             variant="outline"
-            onClick={(event) => {
+            onClick={async (event) => {
               event.stopPropagation();
-              const result = data.removeSalaryRevision(person.id, info.row.original.id, actor);
+              const result = await data.removeSalaryRevision(person.id, info.row.original.id, actor);
               if (!result.ok) toast.error(result.message);
               else toast.success("Revision removed");
             }}
@@ -142,9 +143,9 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             type="button"
             size="sm"
             variant="outline"
-            onClick={(event) => {
+            onClick={async (event) => {
               event.stopPropagation();
-              const result = data.removeSalaryTransfer(person.id, info.row.original.id, actor);
+              const result = await data.removeSalaryTransfer(person.id, info.row.original.id, actor);
               if (!result.ok) toast.error(result.message);
               else toast.success("Transfer removed");
             }}
@@ -208,7 +209,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => {
+                onClick={async () => {
                   revisionForm.reset({ effectiveOn: today, amount: undefined as unknown as number, reason: "" });
                   setRevising(true);
                 }}
@@ -223,8 +224,8 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             <form
               className="grid gap-3 border-b pb-4"
               noValidate
-              onSubmit={revisionForm.handleSubmit((values) => {
-                const result = data.reviseStaffSalary(person.id, values, actor);
+              onSubmit={revisionForm.handleSubmit(async (values) => {
+                const result = await data.reviseStaffSalary(person.id, values, actor);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;
@@ -261,7 +262,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => {
+                  onClick={async () => {
                     revisionForm.reset({ effectiveOn: today, amount: undefined as unknown as number, reason: "" });
                     setRevising(false);
                   }}
@@ -274,11 +275,19 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               </div>
             </form>
           ) : null}
-          <DataTable
-            data={[...person.revisions].sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))}
-            columns={revisionColumns}
-            searchPlaceholder="Search revisions"
-          />
+          {person.revisions.length === 0 ? (
+            <EmptyState
+              plain
+              title="No pay revisions yet"
+              description="Salary changes appear here after the first revision."
+            />
+          ) : (
+            <DataTable
+              data={[...person.revisions].sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))}
+              columns={revisionColumns}
+              searchPlaceholder="Search revisions"
+            />
+          )}
         </CardContent>
       </Card>
 
@@ -292,8 +301,8 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             <form
               className="grid gap-3 border-b pb-4"
               noValidate
-              onSubmit={transferForm.handleSubmit((values) => {
-                const result = data.recordSalaryTransfer(person.id, values, actor);
+              onSubmit={transferForm.handleSubmit(async (values) => {
+                const result = await data.recordSalaryTransfer(person.id, values, actor);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;
@@ -357,7 +366,11 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             </form>
           ) : null}
           {person.transfers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No salary transferred yet.</p>
+            <EmptyState
+              plain
+              title="No transfers yet"
+              description="Salary payouts appear here after the first transfer."
+            />
           ) : (
             <DataTable
               data={[...person.transfers].sort((a, b) => b.paidOn.localeCompare(a.paidOn) || b.period.localeCompare(a.period))}
@@ -378,7 +391,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => {
+                onClick={async () => {
                   bankForm.reset(person.bank);
                   setEditingBank(true);
                 }}
@@ -393,8 +406,8 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             <form
               className="grid gap-3"
               noValidate
-              onSubmit={bankForm.handleSubmit((values) => {
-                const result = data.updateStaffBank(person.id, values, actor);
+              onSubmit={bankForm.handleSubmit(async (values) => {
+                const result = await data.updateStaffBank(person.id, values, actor);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;
@@ -423,7 +436,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => {
+                  onClick={async () => {
                     bankForm.reset(person.bank);
                     setEditingBank(false);
                   }}

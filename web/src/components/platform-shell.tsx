@@ -103,7 +103,9 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const tenant = support ? tenants.find((item) => item.id === support.tenantId) : null;
+  const tenant = support
+    ? tenants.find((item) => item.id === support.tenantId || item.slug === support.tenantId) ?? null
+    : null;
   const deskHref =
     tenant?.kind === "live" ? "/dashboard" : tenant ? `/platform/support/${tenant.id}/access` : "/platform";
   const initials = platformUser.name
@@ -122,7 +124,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
         <div className="grid gap-3 px-4 py-4">
           <PoweredByRhoku surface="dark" />
           <p className="text-xs leading-[18px] text-sidebar-foreground/55">
-            Clickable prototype. Records stay in this tab and clear when you refresh.
+            Platform console connected to the live API.
           </p>
         </div>
       </aside>
@@ -170,8 +172,8 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => {
-                    platformSignOut();
+                  onClick={async () => {
+                    await platformSignOut();
                     router.replace("/platform/sign-in");
                   }}
                 >
@@ -196,9 +198,9 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => {
+                  onClick={async () => {
                     const id = support.tenantId;
-                    endSupport();
+                    await endSupport();
                     router.push(`/platform/academies/${id}`);
                   }}
                 >

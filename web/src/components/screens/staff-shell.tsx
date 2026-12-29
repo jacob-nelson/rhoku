@@ -23,6 +23,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const level = data.user ? accessLevel(data.user.role, "staff", data.permissions) : "none";
   const searchLabel = pathname.startsWith("/staff/roles") ? "Search permissions" : "Search staff";
+  const hideSearch = pathname.startsWith("/staff/roles")
+    ? false
+    : data.staff.length === 0;
 
   if (level === "none") return <AccessDenied />;
 
@@ -39,18 +42,26 @@ export function StaffShell({ children }: { children: ReactNode }) {
         title="Staff"
         description="See who is in, who is on leave, and open a person for their attendance and leave history."
         actions={
-          <HeaderSearch
-            action={
-              level === "write" ? (
-                <Button asChild>
-                  <Link href="/staff/new">Onboard staff</Link>
-                </Button>
-              ) : null
-            }
-            value={query}
-            onChange={setQuery}
-            placeholder={searchLabel}
-          />
+          hideSearch ? (
+            level === "write" ? (
+              <Button asChild>
+                <Link href="/staff/new">Onboard staff</Link>
+              </Button>
+            ) : null
+          ) : (
+            <HeaderSearch
+              action={
+                level === "write" ? (
+                  <Button asChild>
+                    <Link href="/staff/new">Onboard staff</Link>
+                  </Button>
+                ) : null
+              }
+              value={query}
+              onChange={setQuery}
+              placeholder={searchLabel}
+            />
+          )
         }
       />
       <StaffSearchContext.Provider value={{ query, setQuery }}>

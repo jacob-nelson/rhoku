@@ -21,7 +21,7 @@ const defaults: EnquiryInput = {
   email: "",
   groupAdded: false,
   source: "Walk-in",
-  course: "Software Testing",
+  course: "",
   status: "New",
   remarks: "",
   followUpDate: "",
@@ -52,8 +52,8 @@ export function EnquiryFormScreen() {
           <EnquiryForm
             defaultValues={{ ...defaults, enquiryDate: isoDate(new Date()) }}
             submitLabel="Save enquiry"
-            onSubmit={(values) => {
-              const result = addEnquiry(values, user.name);
+            onSubmit={async (values) => {
+              const result = await addEnquiry(values, user.name);
               if (!result.ok) {
                 toast.error(result.message);
                 return;

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { inPeriod, periodBounds, type Period } from "@/lib/dates";
 import { formatDate, formatInr } from "@/lib/format";
@@ -68,6 +68,29 @@ export function ExpensesScreen() {
   );
 
   if (level === "none") return <AccessDenied />;
+
+  if (expenses.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Expenses"
+          title="Expenses"
+          description="Record academy spending, who paid it, and the invoice or bills."
+        />
+        <EmptyState
+          title="No expenses yet"
+          description="Add the first expense to keep purpose, amount, and bills on the desk."
+          action={
+            level === "write" ? (
+              <Button asChild className="w-fit">
+                <Link href="/expenses/new">New expense</Link>
+              </Button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

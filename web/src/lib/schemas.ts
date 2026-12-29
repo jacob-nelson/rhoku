@@ -122,6 +122,11 @@ function rupee(message: string, allowZero = false) {
 }
 
 export const signInSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Enter the academy slug"),
   email: z.email("Enter the staff email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });

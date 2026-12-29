@@ -1,0 +1,38 @@
+import { copyPermissions, DEFAULT_EXPORT_ROLES } from "@/lib/permissions";
+import type { AcademyData } from "@/lib/types";
+
+export function emptyAcademy(): AcademyData {
+  return {
+    permissions: copyPermissions(),
+    exportRoles: DEFAULT_EXPORT_ROLES,
+    courses: [],
+    batches: [],
+    enquiries: [],
+    admissions: [],
+    expenses: [],
+    placements: [],
+    consultancy: [],
+    staff: [],
+    tests: [],
+    audit: [],
+    googleConnection: {
+      status: "disconnected",
+      accountEmail: "",
+      connectedOn: "",
+      connectedBy: "",
+      lastSyncedAt: "",
+      requireReplyApproval: true,
+    },
+    googleLocations: [],
+    googleReviews: [],
+    organization: {
+      name: "Academy",
+      tagline: "",
+      address: "",
+      phone: "",
+      email: "",
+      website: "",
+      logo: "",
+    },
+  };
+}

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { Field } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,9 +53,9 @@ export function PlatformAccessScreen() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.resetOperatorPassword(person.id);
+                  const result = await data.resetOperatorPassword(person.id);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(`Password set to ${DEMO_PASSWORD}`);
                 }}
@@ -65,9 +66,9 @@ export function PlatformAccessScreen() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  const result = data.setOperatorActive(person.id, !person.active);
+                  const result = await data.setOperatorActive(person.id, !person.active);
                   if (!result.ok) toast.error(result.message);
                   else toast.success(person.active ? "Login deactivated" : "Login restored");
                 }}
@@ -82,8 +83,8 @@ export function PlatformAccessScreen() {
     [data],
   );
 
-  function submit(values: OperatorInput) {
-    const result = data.addOperator(values);
+  async function submit(values: OperatorInput) {
+    const result = await data.addOperator(values);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -99,7 +100,14 @@ export function PlatformAccessScreen() {
         title="Platform admins"
         description="People who run the service. A platform login is never a staff role inside an academy."
       />
-      <DataTable data={data.operators} columns={columns} searchPlaceholder="Search platform admins" />
+      {data.operators.length === 0 ? (
+        <EmptyState
+          title="No platform admins yet"
+          description="Add the first platform login to run the service."
+        />
+      ) : (
+        <DataTable data={data.operators} columns={columns} searchPlaceholder="Search platform admins" />
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Add a platform admin</CardTitle>

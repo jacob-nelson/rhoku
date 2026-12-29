@@ -64,7 +64,7 @@ export function StaffFormScreen() {
       <PageHeader
         eyebrow="People"
         title="Onboard staff"
-        description="Teaching staff take classes. Non-teaching staff support the batch or the desk. They can sign in with this password until the tab is refreshed."
+        description="Teaching staff take classes. Non-teaching staff support the batch or the desk. They can sign in with this password."
         actions={
           <Button asChild variant="outline">
             <Link href="/staff">Back to staff</Link>
@@ -76,8 +76,8 @@ export function StaffFormScreen() {
           <form
             className="flex flex-col gap-4"
             noValidate
-            onSubmit={form.handleSubmit((values) => {
-              const result = data.addStaff(values, data.user!.name);
+            onSubmit={form.handleSubmit(async (values) => {
+              const result = await data.addStaff(values, data.user!.name);
               if (!result.ok) {
                 toast.error(result.message);
                 return;

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { formatInr } from "@/lib/format";
 import { onBatch } from "@/lib/records";
@@ -66,6 +66,29 @@ export function CoursesScreen() {
   );
 
   if (level === "none") return <AccessDenied />;
+
+  if (data.courses.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Catalogue"
+          title="Courses"
+          description="Duration, fee, payment plans and syllabus live on the course. Batches, classes, and assessments are on their own pages."
+        />
+        <EmptyState
+          title="No courses yet"
+          description="Add the first course to set duration, fee, syllabus, and batches."
+          action={
+            manage ? (
+              <Button asChild className="w-fit">
+                <Link href="/courses/new">New course</Link>
+              </Button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

@@ -12,7 +12,7 @@ import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -123,9 +123,9 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
               size="sm"
               variant="outline"
               className="w-fit"
-              onClick={(event) => {
+              onClick={async (event) => {
                 event.stopPropagation();
-                data.removeClassSlot(info.row.original.batchId, info.row.original.id, actor);
+                await data.removeClassSlot(info.row.original.batchId, info.row.original.id, actor);
                 toast.success("Class removed");
               }}
             >
@@ -141,6 +141,10 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
   if (!data.user) return null;
   if (level === "none") return <AccessDenied />;
 
+  const scopedSlots = data.batches.flatMap((batch) => {
+    if (courseId && batch.courseId !== courseId) return [];
+    return batch.schedule;
+  });
   const courseOptions = [
     { value: "all", label: "All courses" },
     ...data.courses.map((course) => ({ value: course.id, label: course.name })),
@@ -152,6 +156,78 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
       label: courseId ? batch.name : `${data.courses.find((course) => course.id === batch.courseId)?.name ?? "Course"} · ${batch.name}`,
     })),
   ];
+
+  const createDialog = manage && !courseId ? (
+    <Dialog open={creating} onOpenChange={setCreating}>
+      <DialogContent className="sm:max-w-lg!">
+        <DialogHeader>
+          <DialogTitle>New class</DialogTitle>
+          <DialogDescription>
+            Choose the batch, then set the date, time, and chapter.
+          </DialogDescription>
+        </DialogHeader>
+        <ClassForm
+          batches={batchChoices.map((batch) => ({
+            id: batch.id,
+            label: `${data.courses.find((course) => course.id === batch.courseId)?.name ?? "Course"} · ${batch.name}`,
+          }))}
+          batchId={batchChoices.some((batch) => batch.id === createBatchId) ? createBatchId : (batchChoices[0]?.id ?? "")}
+          onBatchId={setCreateBatchId}
+          embedded
+          onCreated={() => setCreating(false)}
+        />
+        {batchChoices.length > 0 ? (
+          <DialogFooter>
+            <Button type="submit" form={classFormId} className="w-fit">
+              Add class
+            </Button>
+          </DialogFooter>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  ) : null;
+
+  if (scopedSlots.length === 0) {
+    if (courseId) {
+      return (
+        <div className="grid gap-4">
+          {manage ? (
+            <ClassForm
+              batches={batchChoices.map((batch) => ({ id: batch.id, label: batch.name }))}
+              batchId={batchChoices.some((batch) => batch.id === createBatchId) ? createBatchId : (batchChoices[0]?.id ?? "")}
+              onBatchId={setCreateBatchId}
+            />
+          ) : null}
+          <EmptyState
+            title="No classes yet"
+            description="Add the first class to schedule a chapter on this course."
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Catalogue"
+          title="Classes"
+          description="Add a class for a batch. Filter the list by course, batch, or date."
+        />
+        <EmptyState
+          title="No classes yet"
+          description="Add the first class to put a chapter on a batch calendar."
+          action={
+            manage ? (
+              <Button type="button" className="w-fit" onClick={() => setCreating(true)}>
+                New class
+              </Button>
+            ) : null
+          }
+        />
+        {createDialog}
+      </div>
+    );
+  }
 
   const content = (
     <div className="grid gap-4">
@@ -243,35 +319,7 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
         }
       />
       {content}
-      {manage ? (
-        <Dialog open={creating} onOpenChange={setCreating}>
-          <DialogContent className="sm:max-w-lg!">
-            <DialogHeader>
-              <DialogTitle>New class</DialogTitle>
-              <DialogDescription>
-                Choose the batch, then set the date, time, and chapter.
-              </DialogDescription>
-            </DialogHeader>
-            <ClassForm
-              batches={batchChoices.map((batch) => ({
-                id: batch.id,
-                label: `${data.courses.find((course) => course.id === batch.courseId)?.name ?? "Course"} · ${batch.name}`,
-              }))}
-              batchId={batchChoices.some((batch) => batch.id === createBatchId) ? createBatchId : (batchChoices[0]?.id ?? "")}
-              onBatchId={setCreateBatchId}
-              embedded
-              onCreated={() => setCreating(false)}
-            />
-            {batchChoices.length > 0 ? (
-              <DialogFooter>
-                <Button type="submit" form={classFormId} className="w-fit">
-                  Add class
-                </Button>
-              </DialogFooter>
-            ) : null}
-          </DialogContent>
-        </Dialog>
-      ) : null}
+      {createDialog}
     </div>
   );
 }
@@ -307,9 +355,9 @@ function ClassForm({
       id={embedded ? classFormId : undefined}
       className={embedded ? "grid gap-4" : "grid gap-3 border-b pb-4"}
       noValidate
-      onSubmit={form.handleSubmit((values) => {
+      onSubmit={form.handleSubmit(async (values) => {
         if (!batchId) return;
-        const result = data.addClassSlot(batchId, values, data.user!.name);
+        const result = await data.addClassSlot(batchId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
           return;

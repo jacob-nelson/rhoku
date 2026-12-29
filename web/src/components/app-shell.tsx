@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const live = tenants.find((tenant) => tenant.kind === "live") ?? null;
-  const supporting = Boolean(support && live && support.tenantId === live.id);
+  const supporting = Boolean(support);
 
   useEffect(() => {
     if (!ready || user) return;
@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="grid gap-3 px-4 py-4">
           <PoweredByRhoku surface="dark" />
           <p className="text-xs leading-[18px] text-sidebar-foreground/55">
-            Clickable prototype. Records stay in this tab and clear when you refresh.
+            Academy desk connected to the live API.
           </p>
         </div>
       </aside>
@@ -233,13 +233,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => {
-                    if (supporting && live) {
-                      sessionStorage.setItem("tm.supportReturn", live.id);
-                      endSupport();
+                  onClick={async () => {
+                    if (supporting) {
+                      sessionStorage.setItem("tm.supportReturn", live?.id ?? support?.tenantId ?? "");
+                      await endSupport();
                       return;
                     }
-                    signOut();
+                    await signOut();
                   }}
                 >
                   <LogOut />
@@ -249,9 +249,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        {supporting && live && support ? (
+        {supporting && support ? (
           <div className="border-b bg-amber-50 px-4 py-3 text-sm text-amber-950 md:px-6">
-            Support session for {live.name}. Signed in as {support.operatorName}, labelled as support.
+            Support session for {live?.name ?? "this academy"}. Signed in as {support.operatorName}, labelled as support.
           </div>
         ) : live && writesBlocked(live.status) ? (
           <div className="border-b bg-rose-50 px-4 py-3 text-sm text-rose-950 md:px-6">

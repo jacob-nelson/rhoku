@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -22,9 +22,16 @@ import { useAcademy } from "@/lib/store";
 const plainNumber =
   "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
+function returnPath(next: string | null) {
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  return next;
+}
+
 export function CourseFormScreen() {
   const data = useAcademy();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = returnPath(searchParams.get("next"));
   const form = useForm<CourseInput>({
     resolver: zodResolver(courseSchema),
     defaultValues: {
@@ -46,7 +53,7 @@ export function CourseFormScreen() {
         title="New course"
         actions={
           <Button asChild variant="outline">
-            <Link href="/courses">Back to courses</Link>
+            <Link href={next ?? "/courses"}>{next ? "Back" : "Back to courses"}</Link>
           </Button>
         }
       />
@@ -55,14 +62,14 @@ export function CourseFormScreen() {
           <form
             className="grid gap-4"
             noValidate
-            onSubmit={form.handleSubmit((values) => {
-              const result = data.addCourse(values, data.user!.name);
+            onSubmit={form.handleSubmit(async (values) => {
+              const result = await data.addCourse(values, data.user!.name);
               if (!result.ok) {
                 toast.error(result.message);
                 return;
               }
               toast.success("Course added");
-              router.push(`/courses/${result.id}`);
+              router.push(next ?? `/courses/${result.id}`);
             })}
           >
             <Field label="Name" htmlFor="courseName" error={errors.name?.message}>

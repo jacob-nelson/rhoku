@@ -14,9 +14,12 @@ import { ConfigService } from '@nestjs/config';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 
+import { Public } from '@nestjs/authentication';
+
 import { QueueService } from '../queues/queue.service.js';
 import { razorpaySignatureValid, whatsappSignatureValid } from './signature.js';
 
+@Public()
 @Controller('webhooks')
 export class WebhooksController {
   constructor(

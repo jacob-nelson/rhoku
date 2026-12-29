@@ -23,8 +23,8 @@ export function PlatformSignInScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  function submit(values: PlatformSignInInput) {
-    const result = platformSignIn(values.email, values.password);
+  async function submit(values: PlatformSignInInput) {
+    const result = await platformSignIn(values.email, values.password);
     if (!result.ok) {
       setFormError(result.message);
       return;
@@ -69,9 +69,9 @@ export function PlatformSignInScreen() {
                 <button
                   type="button"
                   className="flex w-full items-center justify-between rounded-lg bg-card px-3 py-2 text-left ring-1 ring-foreground/10 hover:bg-muted"
-                  onClick={() => {
+                  onClick={async () => {
                     setFormError("");
-                    const result = platformSignIn(account.email, DEMO_PASSWORD);
+                    const result = await platformSignIn(account.email, DEMO_PASSWORD);
                     if (!result.ok) {
                       setFormError(result.message);
                       return;

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { OptionSelect } from "@/components/forms/option-select";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatStorage, seatsInUse, statusLabel, SUBSCRIPTION_STATUSES, type TenantAccount } from "@/lib/platform";
@@ -67,6 +68,27 @@ export function PlatformAcademiesScreen() {
     ],
     [activeStaff, plans],
   );
+
+  if (tenants.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Academies"
+          title="Academies"
+          description="Status, plan, seats in use, and storage. Open an academy to change the subscription or enter it for support."
+        />
+        <EmptyState
+          title="No academies yet"
+          description="Create the first academy to provision a desk, plan, and administrator login."
+          action={
+            <Button asChild className="w-fit">
+              <Link href="/platform/academies/new">Create academy</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

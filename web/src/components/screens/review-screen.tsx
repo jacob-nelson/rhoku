@@ -48,20 +48,20 @@ export function ReviewScreen({ id }: { id: string }) {
   const canDecide = canReply && pending && !ownRequest;
   const canWithdraw = canReply && pending && (ownRequest || canManageGoogleConnection(data.user.role));
 
-  function approve() {
-    const result = data.approveReviewReply(review!.id, data.user!.name);
+  async function approve() {
+    const result = await data.approveReviewReply(review!.id, data.user!.name);
     if (!result.ok) toast.error(result.message);
     else toast.success(review!.draftKind === "delete" ? "Reply removed" : "Reply posted");
   }
 
-  function withdraw() {
-    const result = data.withdrawReviewReply(review!.id, data.user!.name);
+  async function withdraw() {
+    const result = await data.withdrawReviewReply(review!.id, data.user!.name);
     if (!result.ok) toast.error(result.message);
     else toast.success("Request withdrawn");
   }
 
-  function decline() {
-    const result = data.declineReviewReply(review!.id, reason, data.user!.name);
+  async function decline() {
+    const result = await data.declineReviewReply(review!.id, reason, data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -71,8 +71,8 @@ export function ReviewScreen({ id }: { id: string }) {
     toast.success("Reply declined");
   }
 
-  function remove() {
-    const result = data.requestReviewReplyRemoval(review!.id, data.user!.name);
+  async function remove() {
+    const result = await data.requestReviewReplyRemoval(review!.id, data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;
@@ -217,8 +217,8 @@ export function ReviewScreen({ id }: { id: string }) {
           key={`${review.reply}|${review.draftReply}|${review.approval}|${review.draftAt}`}
           review={review}
           requireApproval={data.googleConnection.requireReplyApproval}
-          onSubmit={(text) => {
-            const result = data.submitReviewReply(review.id, text, data.user!.name);
+          onSubmit={async (text) => {
+            const result = await data.submitReviewReply(review.id, text, data.user!.name);
             if (!result.ok) toast.error(result.message);
             else toast.success(data.googleConnection.requireReplyApproval ? "Sent for approval" : "Reply posted");
             return result.ok;
@@ -293,7 +293,7 @@ function ReplyComposer({
 }: {
   review: GoogleReview;
   requireApproval: boolean;
-  onSubmit: (text: string) => boolean;
+  onSubmit: (text: string) => boolean | Promise<boolean>;
   onRemove?: () => void;
 }) {
   const starting = review.draftKind === "delete" ? review.reply : review.draftReply || review.reply;

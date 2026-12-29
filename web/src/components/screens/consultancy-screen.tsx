@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatInr } from "@/lib/format";
@@ -89,6 +89,29 @@ export function ConsultancyScreen() {
   );
 
   if (level === "none") return <AccessDenied />;
+
+  if (data.consultancy.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Consultancy"
+          title="Consultancy placements"
+          description="External candidates are added here directly. They do not need a course admission."
+        />
+        <EmptyState
+          title="No candidates yet"
+          description="Add the first external candidate to track progress, company, and fees."
+          action={
+            level === "write" ? (
+              <Button asChild className="w-fit">
+                <Link href="/consultancy/new">New candidate</Link>
+              </Button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

@@ -87,8 +87,8 @@ export function ConsultancyDetailScreen({ id }: { id: string }) {
               key={`${paid}-${balance}`}
               balance={balance}
               paid={paid}
-              onSubmit={(values) => {
-                const result = data.recordConsultancyPayment(candidate.id, values, data.user!.name);
+              onSubmit={async (values) => {
+                const result = await data.recordConsultancyPayment(candidate.id, values, data.user!.name);
                 if (!result.ok) {
                   toast.error(result.message);
                   return;
@@ -108,8 +108,8 @@ export function ConsultancyDetailScreen({ id }: { id: string }) {
             <CandidateForm
               defaultValues={candidate}
               submitLabel="Save progress"
-              onSubmit={(values) => {
-                data.updateCandidate(candidate, values, data.user!.name);
+              onSubmit={async (values) => {
+                await data.updateCandidate(candidate, values, data.user!.name);
                 toast.success("Candidate updated");
               }}
             />

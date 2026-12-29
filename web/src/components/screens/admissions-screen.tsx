@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { AdmissionStatusActions } from "@/components/admission-status";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { HeaderSearch, PageHeader } from "@/components/page-header";
-import { AccessDenied } from "@/components/states";
+import { AccessDenied, EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatInr } from "@/lib/format";
@@ -123,6 +123,29 @@ export function AdmissionsScreen() {
   );
 
   if (level === "none") return <AccessDenied />;
+
+  if (data.admissions.length === 0) {
+    return (
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <PageHeader
+          eyebrow="Admissions"
+          title="Fees and collections"
+          description="Admit a student onto one or more batches. Contacts, attendance and fees each have their own page."
+        />
+        <EmptyState
+          title="No admissions yet"
+          description="Admit the first student to start attendance, fees, and collections."
+          action={
+            manage ? (
+              <Button asChild className="w-fit">
+                <Link href="/admissions/new">New admission</Link>
+              </Button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">

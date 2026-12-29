@@ -34,8 +34,8 @@ export function AdmissionStatusActions({
   const [open, setOpen] = useState(false);
   if (!data.user || !canManageAdmissions(data.user.role, data.permissions)) return null;
 
-  function apply(status: Admission["status"], input: DiscontinueInput | null) {
-    const result = data.setAdmissionStatus(admission.id, status, input, data.user!.name);
+  async function apply(status: Admission["status"], input: DiscontinueInput | null) {
+    const result = await data.setAdmissionStatus(admission.id, status, input, data.user!.name);
     if (!result.ok) {
       toast.error(result.message);
       return;

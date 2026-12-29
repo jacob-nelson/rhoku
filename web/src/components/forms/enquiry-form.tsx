@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
@@ -11,9 +12,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { canManageCourses } from "@/lib/permissions";
 import { enquirySchema, type EnquiryInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
-import { COURSES, ENQUIRY_STATUSES, SOURCES } from "@/lib/types";
+import { ENQUIRY_STATUSES, SOURCES } from "@/lib/types";
 
 const OPEN_STATUSES = ENQUIRY_STATUSES.filter((status) => status !== "Joined");
 
@@ -26,10 +28,12 @@ export function EnquiryForm({
   submitLabel: string;
   onSubmit: (values: EnquiryInput) => void;
 }) {
-  const { courses } = useAcademy();
-  const courseOptions = courses.length
-    ? courses.map((course) => course.name)
-    : [...COURSES];
+  const { courses, user, permissions } = useAcademy();
+  const router = useRouter();
+  const pathname = usePathname();
+  const canCreateCourse = user ? canManageCourses(user.role, permissions) : false;
+  const courseNames = courses.map((course) => course.name);
+  const courseOptions = courseNames.map((name) => ({ value: name, label: name }));
   const form = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     defaultValues,
@@ -81,7 +85,15 @@ export function EnquiryForm({
           )}
         />
       </Field>
-      <Field label="Course" error={errors.course?.message}>
+      <Field
+        label="Course"
+        error={errors.course?.message}
+        hint={
+          courseNames.length === 0 && !canCreateCourse
+            ? "Ask someone who can manage courses to add one."
+            : undefined
+        }
+      >
         <Controller
           control={form.control}
           name="course"
@@ -90,12 +102,20 @@ export function EnquiryForm({
               value={field.value}
               onChange={field.onChange}
               options={
-                courseOptions.includes(field.value) || !field.value
-                  ? courseOptions
-                  : [field.value, ...courseOptions]
+                field.value && !courseNames.includes(field.value)
+                  ? [{ value: field.value, label: field.value }, ...courseOptions]
+                  : courseOptions
               }
-              placeholder="Course"
+              placeholder="Select course"
               invalid={!!errors.course}
+              action={
+                canCreateCourse
+                  ? {
+                      label: "Create course",
+                      onSelect: () => router.push(`/courses/new?next=${encodeURIComponent(pathname)}`),
+                    }
+                  : undefined
+              }
             />
           )}
         />
