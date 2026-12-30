@@ -15,6 +15,7 @@ export function emptyAcademy(): AcademyData {
     staff: [],
     tests: [],
     audit: [],
+    enquiryLogs: [],
     googleConnection: {
       status: "disconnected",
       accountEmail: "",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BatchesScreen } from "@/components/screens/batches-screen";
+import { BatchesScreen } from "./batches-screen";
 
 export const metadata: Metadata = { title: "Batches" };
 

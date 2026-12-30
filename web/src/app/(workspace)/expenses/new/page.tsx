@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExpenseFormScreen } from "@/components/screens/expense-form-screen";
+import { ExpenseFormScreen } from "./expense-form-screen";
 
 export const metadata: Metadata = { title: "New expense" };
 

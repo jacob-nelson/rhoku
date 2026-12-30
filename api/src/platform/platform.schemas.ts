@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
 export const planWriteSchema = z.object({
-  code: z.string().trim().min(1),
+  code: z.string().trim().min(1).optional(),
   name: z.string().trim().min(1),
   summary: z.string().trim().min(1),
   modules: z.array(z.string()).min(1),
   staffSeats: z.number().int().positive(),
-  storageMb: z.number().int().positive(),
+  storageGb: z.number().int().positive(),
   csvExport: z.boolean(),
   priceInr: z.number().nonnegative(),
-  billingPeriod: z.enum(['month', 'year']),
+  priceAnnualInr: z.number().nonnegative(),
   named: z.boolean().optional(),
 });
 export type PlanWriteDto = z.infer<typeof planWriteSchema>;

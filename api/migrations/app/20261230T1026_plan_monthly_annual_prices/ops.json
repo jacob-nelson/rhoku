@@ -1,0 +1,294 @@
+[
+  {
+    "id": "dropCheckConstraint.plans.plans_billingPeriod_check_bf9ccbf7",
+    "label": "Drop check constraint \"plans_billingPeriod_check_bf9ccbf7\" on \"plans\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "plans_billingPeriod_check_bf9ccbf7",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"plans_billingPeriod_check_bf9ccbf7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "plans_billingPeriod_check_bf9ccbf7",
+          "public",
+          "\"public\".\"plans\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"plans_billingPeriod_check_bf9ccbf7\" on \"plans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"plans_billingPeriod_check_bf9ccbf7\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" DROP CONSTRAINT \"plans_billingPeriod_check_bf9ccbf7\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"plans_billingPeriod_check_bf9ccbf7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "plans_billingPeriod_check_bf9ccbf7",
+          "public",
+          "\"public\".\"plans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"plans_billingPeriod_check_bf9ccbf7\" on \"plans\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.plans.billingPeriod",
+    "label": "Drop column \"billingPeriod\" from \"plans\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "billingPeriod",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"billingPeriod\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "billingPeriod"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"billingPeriod\" on \"plans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"billingPeriod\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" DROP COLUMN \"billingPeriod\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"billingPeriod\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "billingPeriod"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"billingPeriod\" on \"plans\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.plans.priceAnnualInr",
+    "label": "Add column \"priceAnnualInr\" to \"plans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priceAnnualInr",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"priceAnnualInr\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "priceAnnualInr"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priceAnnualInr\" on \"plans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"priceAnnualInr\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" ADD COLUMN \"priceAnnualInr\" numeric(12,2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priceAnnualInr\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "priceAnnualInr"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priceAnnualInr\" on \"plans\""
+        }
+      },
+      {
+        "description": "verify column \"priceAnnualInr\" has type \"numeric(12,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "priceAnnualInr",
+          "numeric(12,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-plans-priceAnnualInr",
+    "label": "Data transform: backfill-plans-priceAnnualInr",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priceAnnualInr",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-plans-priceAnnualInr has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"plans\" WHERE \"plans\".\"priceAnnualInr\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-plans-priceAnnualInr",
+        "sql": "UPDATE \"public\".\"plans\" SET \"priceAnnualInr\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"code\" = $3",
+        "params": [
+          "96000.00",
+          "2026-12-30T10:26:48.918Z",
+          "PLN-0001"
+        ]
+      },
+      {
+        "description": "Run backfill-plans-priceAnnualInr",
+        "sql": "UPDATE \"public\".\"plans\" SET \"priceAnnualInr\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"code\" = $3",
+        "params": [
+          "180000.00",
+          "2026-12-30T10:26:48.919Z",
+          "PLN-0002"
+        ]
+      },
+      {
+        "description": "Run backfill-plans-priceAnnualInr",
+        "sql": "UPDATE \"public\".\"plans\" SET \"priceAnnualInr\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"code\" = $3",
+        "params": [
+          "300000.00",
+          "2026-12-30T10:26:48.919Z",
+          "PLN-0003"
+        ]
+      },
+      {
+        "description": "Run backfill-plans-priceAnnualInr",
+        "sql": "UPDATE \"public\".\"plans\" SET \"priceAnnualInr\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"code\" = $3",
+        "params": [
+          "144000.00",
+          "2026-12-30T10:26:48.919Z",
+          "PLN-0004"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-plans-priceAnnualInr resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"plans\" WHERE \"plans\".\"priceAnnualInr\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "plans",
+            "column": "priceAnnualInr",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.plans.priceAnnualInr",
+    "label": "Set NOT NULL on \"plans\".\"priceAnnualInr\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priceAnnualInr",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"priceAnnualInr\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "priceAnnualInr"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priceAnnualInr\" on \"plans\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"priceAnnualInr\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"plans\" WHERE \"priceAnnualInr\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "plans",
+            "column": "priceAnnualInr",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"priceAnnualInr\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" ALTER COLUMN \"priceAnnualInr\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priceAnnualInr\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "priceAnnualInr",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

@@ -28,6 +28,10 @@ export function nextRevision(revisions: SalaryRevision[], asOf = isoDate(new Dat
   );
 }
 
+export function offeredRevision(revisions: SalaryRevision[], asOf = isoDate(new Date())) {
+  return currentRevision(revisions, asOf) ?? nextRevision(revisions, asOf);
+}
+
 export function attendanceTally(entries: StaffAttendance[]) {
   const present = entries.filter((item) => item.status === "Present").length;
   const late = entries.filter((item) => item.status === "Late").length;

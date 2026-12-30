@@ -21,15 +21,28 @@ export class PlatformService {
   }
 
   async createPlan(actor: AuthUser, body: PlanWriteDto) {
-    const existing = await this.database.platform().orm.public.Plan.where({ code: body.code }).first();
+    const code = body.code ?? (await this.nextPlanCode());
+    const existing = await this.database.platform().orm.public.Plan.where({ code }).first();
     if (existing) throw new ConflictException('Plan code already exists');
     const plan = await this.database.platform().orm.public.Plan.create({
       ...body,
+      code,
       priceInr: money(body.priceInr),
+      priceAnnualInr: money(body.priceAnnualInr),
       named: body.named ?? false,
     });
     await this.audit(actor, 'plans', 'create', `Created plan ${plan.code}`);
     return plan;
+  }
+
+  private async nextPlanCode() {
+    const plans = await this.database.platform().orm.public.Plan.all();
+    const next =
+      plans.reduce((highest, plan) => {
+        const match = /^PLN-(\d+)$/.exec(plan.code);
+        return match ? Math.max(highest, Number(match[1])) : highest;
+      }, 0) + 1;
+    return `PLN-${String(next).padStart(4, '0')}`;
   }
 
   async updatePlan(actor: AuthUser, id: string, body: Partial<PlanWriteDto>) {
@@ -41,6 +54,7 @@ export class PlatformService {
       .updateFirst({
         ...body,
         priceInr: body.priceInr === undefined ? undefined : money(body.priceInr),
+        priceAnnualInr: body.priceAnnualInr === undefined ? undefined : money(body.priceAnnualInr),
       });
     if (!plan) throw new NotFoundException('Plan not found');
     await this.audit(actor, 'plans', 'update', `Updated plan ${plan.code}`);

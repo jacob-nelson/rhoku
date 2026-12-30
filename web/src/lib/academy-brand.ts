@@ -1,15 +1,5 @@
 import type { Organization } from "@/lib/types";
 
-export const seedOrganization: Organization = {
-  name: "Tech Masters",
-  tagline: "Academy desk",
-  address: "Thankam Towers, Pattoor, Thiruvananthapuram",
-  phone: "9847001000",
-  email: "office@gotechmasters.com",
-  website: "https://gotechmasters.com",
-  logo: "/icon-192.png",
-};
-
 export function organizationInitials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "TM";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StaffScreen } from "@/components/screens/staff-screen";
+import { StaffScreen } from "./staff-screen";
 import { StaffShell } from "@/components/screens/staff-shell";
 
 export const metadata: Metadata = { title: "Staff" };

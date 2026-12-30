@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ReviewConnectionScreen } from "@/components/screens/review-connection-screen";
+import { ReviewConnectionScreen } from "./review-connection-screen";
 
 export const metadata: Metadata = { title: "Google connection" };
 

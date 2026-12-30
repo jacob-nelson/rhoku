@@ -26,11 +26,6 @@ enum SubscriptionStatus {
   cancelled
 }
 
-enum BillingPeriod {
-  month
-  year
-}
-
 enum AccessLevel {
   none
   read
@@ -196,15 +191,16 @@ model Plan {
   summary       String
   modules       String[]
   staffSeats    Int
-  storageMb     Int
-  csvExport     Boolean  @default(false)
-  priceInr      Decimal(as: string, precision: 12, scale: 2)
-  billingPeriod BillingPeriod
-  named         Boolean  @default(false)
+  storageGb     Int
+  csvExport      Boolean  @default(false)
+  priceInr       Decimal(as: string, precision: 12, scale: 2)
+  priceAnnualInr Decimal(as: string, precision: 12, scale: 2)
+  named          Boolean  @default(false)
   tenants       Tenant[]
   createdAt     DateTime @onCreate(now())
   updatedAt     DateTime @onCreate(now()) @onUpdate(now())
 
+  @@check(expression: sql`"storageGb" > 0`, name: "storageGbPositive")
   @@map("plans")
 }
 

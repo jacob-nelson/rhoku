@@ -115,6 +115,13 @@ export const staffWriteSchema = z.object({
   roleId: z.string().min(1),
   contact: z.string().optional(),
   active: z.boolean().optional(),
+  photo: z.string().optional(),
+  gender: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  address: z.string().optional(),
+  qualifications: z.array(z.string()).optional(),
+  joinedOn: isoDate.nullable().optional(),
+  relievedOn: isoDate.nullable().optional(),
 });
 export type StaffWriteDto = z.infer<typeof staffWriteSchema>;
 

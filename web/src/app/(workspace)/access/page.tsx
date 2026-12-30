@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AccessScreen } from "@/components/screens/access-screen";
+import { AccessScreen } from "./access-screen";
 
 export const metadata: Metadata = { title: "Access" };
 

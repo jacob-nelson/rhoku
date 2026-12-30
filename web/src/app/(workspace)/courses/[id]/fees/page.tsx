@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CourseFees } from "@/components/screens/course-screen";
+import { CourseFees } from "./course-fees";
 
 export const metadata: Metadata = { title: "Fee plans" };
 

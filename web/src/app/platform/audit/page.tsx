@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PlatformAuditScreen } from "@/components/screens/platform-audit-screen";
+import { PlatformAuditScreen } from "./platform-audit-screen";
 
 export const metadata: Metadata = { title: "Audit" };
 

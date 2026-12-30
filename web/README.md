@@ -1,21 +1,23 @@
-# Tech Masters Academy
+# Rhoku web
 
-Clickable prototype of the academy desk from the Tech Masters proposal: enquiries, admissions and fees, expenses, internal placements, consultancy, reports, staff access and an audit trail.
+Academy desk for enquiries, admissions and fees, expenses, internal placements, consultancy, reports, staff access, and an audit trail. The app talks to the Rhoku API and stores records in PostgreSQL.
 
-Records live in the browser tab and reset on refresh. Sign in with any demo account using the password `demo1234`.
-
-From the `front-end` directory:
+From the `web` directory:
 
 ```bash
 npm install
 npm run dev
 ```
 
+The API is expected at `http://127.0.0.1:3001`. Next.js rewrites `/backend/:path*` to that server.
+
+Local demo logins still use password `demo1234`. Tech Masters staff accounts are listed on the academy sign-in screen. The platform demo account is `platform@rhoku.app`.
+
 The app is a progressive web app. Serwist compiles the service worker and serves it at `/serwist/sw.js` in development and production.
 
 ## Colour theme
 
-Set `COLOR_THEME` in `front-end/.env.local`, then restart the dev server. If it is unset or unrecognised, the app uses `navy`.
+Set `COLOR_THEME` in `web/.env.local`, then restart the dev server. If it is unset or unrecognised, the app uses `navy`.
 
 | Value | Look |
 | --- | --- |

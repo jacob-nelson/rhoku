@@ -45,15 +45,15 @@ export function PageHeader({
       <div className="flex items-end gap-4">
         {leading}
         <div className="grid gap-1">
-        {eyebrow ? (
+          {/* {eyebrow ? (
           <p className="text-xs leading-[18px] text-muted-foreground">{eyebrow}</p>
-        ) : null}
-        <h1 className="font-heading text-[1.625rem] leading-[2.125rem] font-bold sm:text-[2rem] sm:leading-10">
-          {title}
-        </h1>
-        {description ? (
-          <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
-        ) : null}
+        ) : null} */}
+          <h1 className="font-heading text-[1.625rem] leading-[2.125rem] font-bold sm:text-[2rem] sm:leading-10">
+            {title}
+          </h1>
+          {description ? (
+            <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
+          ) : null}
         </div>
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

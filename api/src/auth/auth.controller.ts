@@ -23,7 +23,7 @@ export class AuthController {
   @Post('tenant/sign-in')
   @HttpCode(200)
   signInTenant(@Body({ schema: tenantSignInSchema }) body: TenantSignInDto) {
-    return this.auth.signInTenant(body.slug, body.email, body.password);
+    return this.auth.signInTenant(body.email, body.password, body.slug);
   }
 
   @Public()

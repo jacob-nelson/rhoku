@@ -376,6 +376,17 @@ export class AcademyController {
   }
 
   @RequireAccess('staff', 'write')
+  @Patch('staff/:id/revisions/:revisionId')
+  updateRevision(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('revisionId') revisionId: string,
+    @Body() body: { effectiveOn: string; amount: number; reason: string },
+  ) {
+    return this.desk.updateSalaryRevision(user, id, revisionId, body);
+  }
+
+  @RequireAccess('staff', 'write')
   @Delete('staff/:id/revisions/:revisionId')
   removeRevision(
     @CurrentUser() user: AuthUser,

@@ -6,7 +6,8 @@ import { nextCode } from '../database/codes.js';
 import { DatabaseService } from '../database/database.service.js';
 import { money } from '../database/money.js';
 import type { Transaction } from '../prisma/db.js';
-import { idOrCode } from './lookup.js';
+import { enquiryChanges, enquirySnapshot, enquiryStatusLabel } from './enquiry-log.js';
+import { idOrCode, idOrKey } from './lookup.js';
 import type {
   AdmissionWriteDto,
   AssessmentWriteDto,
@@ -50,6 +51,7 @@ export class AcademyService {
         assessments,
         results,
         audit,
+        enquiryLogs,
         syllabus,
         feePlans,
         feePlanParts,
@@ -104,6 +106,7 @@ export class AcademyService {
         tx.orm.public.Assessment.where({ tenantId }).all(),
         tx.orm.public.AssessmentResult.where({ tenantId }).all(),
         tx.orm.public.TenantAuditEvent.where({ tenantId }).orderBy((event) => event.at.desc()).limit(200).all(),
+        tx.orm.public.TenantAuditEvent.where({ tenantId, module: 'enquiries' }).orderBy((event) => event.at.desc()).all(),
         tx.orm.public.SyllabusTopic.where({ tenantId }).all(),
         tx.orm.public.FeePlan.where({ tenantId }).all(),
         tx.orm.public.FeePlanPart.where({ tenantId }).all(),
@@ -140,6 +143,7 @@ export class AcademyService {
         assessments,
         results,
         audit,
+        enquiryLogs,
         syllabus,
         feePlans,
         feePlanParts,
@@ -204,9 +208,28 @@ export class AcademyService {
     return this.tenant(user, async (tx, tenantId) => {
       const current = await tx.orm.public.Enquiry.where(idOrCode(tenantId, id)).first();
       if (!current) throw new NotFoundException('Enquiry not found');
+      const student = await tx.orm.public.Student.where({ tenantId, id: current.studentId }).first();
+      const currentCourse = current.courseId
+        ? await tx.orm.public.Course.where({ tenantId, id: current.courseId }).first()
+        : null;
       const course = body.courseId
         ? await tx.orm.public.Course.where(idOrCode(tenantId, body.courseId)).first()
         : null;
+      const before = enquirySnapshot({
+        code: current.code,
+        name: student?.name,
+        phone: student?.phone,
+        email: student?.email,
+        course: currentCourse?.name,
+        enquiryDate: current.enquiryDate,
+        source: current.source,
+        status: current.status,
+        remarks: current.remarks,
+        followUpDate: current.followUpDate,
+        nextActionDate: current.nextActionDate,
+        nextAction: current.nextAction,
+        groupAdded: current.groupAdded,
+      });
       const enquiry = await tx.orm.public.Enquiry.where({ tenantId, id: current.id }).updateFirst({
         branchId: body.branchId,
         courseId: body.courseId ? course?.id : undefined,
@@ -227,7 +250,33 @@ export class AcademyService {
           email: body.email,
         });
       }
-      await this.audit(tx, user, 'enquiries', 'update', `Updated enquiry ${enquiry.code}`);
+      const updatedStudent = await tx.orm.public.Student.where({ tenantId, id: enquiry.studentId }).first();
+      const updatedCourse = enquiry.courseId
+        ? await tx.orm.public.Course.where({ tenantId, id: enquiry.courseId }).first()
+        : null;
+      const after = enquirySnapshot({
+        code: enquiry.code,
+        name: updatedStudent?.name,
+        phone: updatedStudent?.phone,
+        email: updatedStudent?.email,
+        course: updatedCourse?.name,
+        enquiryDate: enquiry.enquiryDate,
+        source: enquiry.source,
+        status: enquiry.status,
+        remarks: enquiry.remarks,
+        followUpDate: enquiry.followUpDate,
+        nextActionDate: enquiry.nextActionDate,
+        nextAction: enquiry.nextAction,
+        groupAdded: enquiry.groupAdded,
+      });
+      const changes = enquiryChanges(before, after);
+      if (changes.length === 0) {
+        await this.audit(tx, user, 'enquiries', 'update', `Updated enquiry ${enquiry.code}`);
+      } else {
+        for (const change of changes) {
+          await this.audit(tx, user, 'enquiries', change.action, `${enquiry.code}: ${change.detail}`);
+        }
+      }
       return enquiry;
     });
   }
@@ -289,6 +338,15 @@ export class AcademyService {
       }
 
       await tx.orm.public.Enquiry.where({ tenantId, id: enquiry.id }).updateFirst({ status: 'joined' });
+      if (enquiry.status !== 'joined') {
+        await this.audit(
+          tx,
+          user,
+          'enquiries',
+          'status',
+          `${enquiry.code}: Status changed from ${enquiryStatusLabel(enquiry.status)} to Joined`,
+        );
+      }
       await this.audit(tx, user, 'admissions', 'create', `Admitted ${admission.code}`);
       return admission;
     });
@@ -446,20 +504,28 @@ export class AcademyService {
   createStaff(user: AuthUser, body: StaffWriteDto) {
     return this.tenant(user, async (tx, tenantId) => {
       if (!body.password) throw new ConflictException('Password is required');
-      const role =
-        (await tx.orm.public.Role.where({ tenantId, id: body.roleId }).first()) ??
-        (await tx.orm.public.Role.where({ tenantId, key: body.roleId }).first());
+      const email = body.email.trim().toLowerCase();
+      if (await tx.orm.public.Staff.where({ tenantId, email }).first()) {
+        throw new ConflictException('This email is already used by another staff member');
+      }
+      const role = await tx.orm.public.Role.where(idOrKey(tenantId, body.roleId)).first();
       if (!role) throw new NotFoundException('Role not found');
       const staff = await tx.orm.public.Staff.create({
         tenantId,
         code: await nextCode(tx, tenantId, 'staff'),
         name: body.name,
-        email: body.email.trim().toLowerCase(),
+        email,
         passwordHash: await hashPassword(body.password),
         kind: body.kind,
         roleId: role.id,
         contact: body.contact ?? '',
-        qualifications: [],
+        photoKey: body.photo ?? '',
+        gender: body.gender ?? '',
+        bloodGroup: body.bloodGroup ?? '',
+        address: body.address ?? '',
+        qualifications: body.qualifications ?? [],
+        joinedOn: body.joinedOn ?? null,
+        relievedOn: body.relievedOn ?? null,
         active: body.active ?? true,
       });
       await this.audit(tx, user, 'staff', 'create', `Added staff ${staff.code}`);
@@ -472,16 +538,26 @@ export class AcademyService {
     return this.tenant(user, async (tx, tenantId) => {
       const current = await tx.orm.public.Staff.where(idOrCode(tenantId, id)).first();
       if (!current) throw new NotFoundException('Staff not found');
-      const role = body.roleId
-        ? ((await tx.orm.public.Role.where({ tenantId, id: body.roleId }).first()) ??
-          (await tx.orm.public.Role.where({ tenantId, key: body.roleId }).first()))
-        : null;
+      const email = body.email?.trim().toLowerCase();
+      if (email && email !== current.email) {
+        const taken = await tx.orm.public.Staff.where({ tenantId, email }).first();
+        if (taken) throw new ConflictException('This email is already used by another staff member');
+      }
+      const role = body.roleId ? await tx.orm.public.Role.where(idOrKey(tenantId, body.roleId)).first() : null;
+      if (body.roleId && !role) throw new NotFoundException('Role not found');
       const staff = await tx.orm.public.Staff.where({ tenantId, id: current.id }).updateFirst({
         name: body.name,
-        email: body.email?.trim().toLowerCase(),
+        email,
         kind: body.kind,
         roleId: role?.id,
         contact: body.contact,
+        photoKey: body.photo,
+        gender: body.gender,
+        bloodGroup: body.bloodGroup,
+        address: body.address,
+        qualifications: body.qualifications,
+        joinedOn: body.joinedOn,
+        relievedOn: body.relievedOn,
         active: body.active,
         passwordHash: body.password ? await hashPassword(body.password) : undefined,
       });
@@ -494,13 +570,13 @@ export class AcademyService {
 
   updateRolePermissions(user: AuthUser, roleId: string, body: RolePermissionDto) {
     return this.tenant(user, async (tx, tenantId) => {
-      const role = await tx.orm.public.Role.where({ tenantId, id: roleId }).first();
+      const role = await tx.orm.public.Role.where(idOrKey(tenantId, roleId)).first();
       if (!role) throw new NotFoundException('Role not found');
       for (const [module, level] of Object.entries(body.permissions)) {
-        await tx.orm.public.RolePermission.where({ tenantId, roleId, module }).updateFirst({ level });
+        await tx.orm.public.RolePermission.where({ tenantId, roleId: role.id, module }).updateFirst({ level });
       }
       await this.audit(tx, user, 'staff', 'permissions', `Updated permissions for ${role.key}`);
-      return tx.orm.public.RolePermission.where({ tenantId, roleId }).all();
+      return tx.orm.public.RolePermission.where({ tenantId, roleId: role.id }).all();
     });
   }
 

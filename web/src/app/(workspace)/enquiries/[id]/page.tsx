@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EnquiryScreen } from "@/components/screens/enquiry-screen";
+import { EnquiryScreen } from "./enquiry-screen";
 
 export const metadata: Metadata = { title: "Enquiry" };
 

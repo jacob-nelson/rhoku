@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
@@ -26,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { inPeriod, isoDate, periodBounds, weekdayLabel, type Period } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { accessLevel, canManageCourses } from "@/lib/permissions";
+import { continueSetupAfter } from "@/lib/setup";
 import { scheduleSchema, type ScheduleInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
 
@@ -44,7 +46,6 @@ interface ClassRow {
 
 export function ClassesScreen({ courseId }: { courseId?: string }) {
   const data = useAcademy();
-  const router = useRouter();
   const level = data.user ? accessLevel(data.user.role, "courses", data.permissions) : "none";
   const manage = data.user ? canManageCourses(data.user.role, data.permissions) : false;
   const [query, setQuery] = useState("");
@@ -107,7 +108,22 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
         sortFn: "text",
         cell: (info) => <span className="font-medium">{String(info.getValue())}</span>,
       },
-      { accessorKey: "batch", header: "Batch", sortFn: "text" },
+      {
+        accessorKey: "batch",
+        header: "Batch",
+        sortFn: "text",
+        cell: (info) => {
+          const row = info.row.original;
+          return (
+            <Link
+              href={`/courses/${row.courseId}/batches/${row.batchId}`}
+              className="underline-offset-4 hover:underline"
+            >
+              {row.batch}
+            </Link>
+          );
+        },
+      },
     ];
     if (!courseId) columns.push({ accessorKey: "course", header: "Course", sortFn: "text" });
     if (manage && data.user) {
@@ -123,8 +139,7 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
               size="sm"
               variant="outline"
               className="w-fit"
-              onClick={async (event) => {
-                event.stopPropagation();
+              onClick={async () => {
                 await data.removeClassSlot(info.row.original.batchId, info.row.original.id, actor);
                 toast.success("Class removed");
               }}
@@ -290,7 +305,6 @@ export function ClassesScreen({ courseId }: { courseId?: string }) {
           )
         }
         initialSorting={[{ id: "when", desc: true }]}
-        onRowClick={(row) => router.push(`/courses/${row.courseId}/batches/${row.batchId}`)}
       />
     </div>
   );
@@ -340,6 +354,7 @@ function ClassForm({
   onCreated?: () => void;
 }) {
   const data = useAcademy();
+  const router = useRouter();
   const form = useForm<ScheduleInput>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: { date: isoDate(new Date()), start: "09:30", end: "12:30", topic: "" },
@@ -357,6 +372,8 @@ function ClassForm({
       noValidate
       onSubmit={form.handleSubmit(async (values) => {
         if (!batchId) return;
+        const batch = data.batches.find((item) => item.id === batchId);
+        const nextHref = continueSetupAfter(data, "classes", batch?.courseId);
         const result = await data.addClassSlot(batchId, values, data.user!.name);
         if (!result.ok) {
           toast.error(result.message);
@@ -365,6 +382,7 @@ function ClassForm({
         form.reset({ ...values, topic: "" });
         toast.success("Class added");
         onCreated?.();
+        if (nextHref) router.push(nextHref);
       })}
     >
       <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"}>

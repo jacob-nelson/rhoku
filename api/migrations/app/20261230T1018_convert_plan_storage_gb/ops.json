@@ -1,0 +1,104 @@
+[
+  {
+    "id": "data_migration.convert-plan-storage-mb-to-gb",
+    "label": "Data transform: convert-plan-storage-mb-to-gb",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check convert-plan-storage-mb-to-gb has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"plans\" WHERE \"plans\".\"storageGb\" >= $1 LIMIT 1) AS ok",
+        "params": [
+          1024
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run convert-plan-storage-mb-to-gb",
+        "sql": "UPDATE \"public\".\"plans\" SET \"storageGb\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"storageGb\" = $3",
+        "params": [
+          2,
+          "2026-12-30T10:18:11.975Z",
+          2048
+        ]
+      },
+      {
+        "description": "Run convert-plan-storage-mb-to-gb",
+        "sql": "UPDATE \"public\".\"plans\" SET \"storageGb\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"storageGb\" = $3",
+        "params": [
+          10,
+          "2026-12-30T10:18:11.976Z",
+          10240
+        ]
+      },
+      {
+        "description": "Run convert-plan-storage-mb-to-gb",
+        "sql": "UPDATE \"public\".\"plans\" SET \"storageGb\" = $1, \"updatedAt\" = $2 WHERE \"plans\".\"storageGb\" = $3",
+        "params": [
+          20,
+          "2026-12-30T10:18:11.976Z",
+          20480
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify convert-plan-storage-mb-to-gb resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"plans\" WHERE \"plans\".\"storageGb\" >= $1 LIMIT 1) AS ok",
+        "params": [
+          1024
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.plans.storageGbPositive_b1f35055",
+    "label": "Add check constraint \"storageGbPositive_b1f35055\" on \"plans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "storageGbPositive_b1f35055",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"storageGbPositive_b1f35055\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "storageGbPositive_b1f35055",
+          "public",
+          "\"public\".\"plans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"storageGbPositive_b1f35055\" on \"plans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"storageGbPositive_b1f35055\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" ADD CONSTRAINT \"storageGbPositive_b1f35055\" CHECK (\"storageGb\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"storageGbPositive_b1f35055\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "storageGbPositive_b1f35055",
+          "public",
+          "\"public\".\"plans\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

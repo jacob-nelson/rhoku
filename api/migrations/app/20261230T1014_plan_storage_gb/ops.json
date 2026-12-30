@@ -1,0 +1,78 @@
+[
+  {
+    "id": "renameColumn.plans.storageMb",
+    "label": "Rename column \"plans\".\"storageMb\" to \"storageGb\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageGb",
+        "table": "plans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageMb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "storageMb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageMb\" on \"plans\""
+        }
+      },
+      {
+        "description": "ensure column \"storageGb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "storageGb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageGb\" on \"plans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"storageMb\" to \"storageGb\"",
+        "sql": "ALTER TABLE \"public\".\"plans\" RENAME COLUMN \"storageMb\" TO \"storageGb\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageGb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "storageGb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageGb\" on \"plans\""
+        }
+      },
+      {
+        "description": "verify column \"storageMb\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "plans",
+          "storageMb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageMb\" on \"plans\""
+        }
+      }
+    ]
+  }
+]

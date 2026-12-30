@@ -327,6 +327,7 @@ export interface AuditEvent {
   module: string;
   action: string;
   detail: string;
+  enquiryCode?: string;
 }
 
 export type GoogleConnectionStatus = "connected" | "needs-reconnection" | "disconnected";
@@ -396,6 +397,7 @@ export interface AcademyData {
   staff: StaffUser[];
   tests: BatchTest[];
   audit: AuditEvent[];
+  enquiryLogs: AuditEvent[];
   googleConnection: GoogleConnection;
   googleLocations: GoogleLocation[];
   googleReviews: GoogleReview[];

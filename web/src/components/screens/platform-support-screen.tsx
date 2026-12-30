@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { toast } from "sonner";
 
-import { AuditTrail } from "@/components/screens/audit-screen";
+import { AuditTrail } from "@/components/screens/audit-trail";
 import { DataTable, type AppColumn } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState, MissingRecord } from "@/components/states";
@@ -12,7 +12,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { writesBlocked, type TenantLogin } from "@/lib/platform";
-import { DEMO_PASSWORD } from "@/lib/seed";
+import { DEMO_PASSWORD } from "@/lib/demo/accounts";
 import { useAcademy } from "@/lib/store";
 
 export function PlatformSupportScreen({ id, section }: { id: string; section: "access" | "audit" }) {

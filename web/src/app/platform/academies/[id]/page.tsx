@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PlatformAcademyScreen } from "@/components/screens/platform-academy-screen";
+import { PlatformAcademyScreen } from "./platform-academy-screen";
 
 export const metadata: Metadata = { title: "Academy" };
 

@@ -386,6 +386,29 @@ export class AcademyDeskService {
     });
   }
 
+  updateSalaryRevision(
+    user: AuthUser,
+    staffId: string,
+    revisionId: string,
+    body: { effectiveOn: string; amount: number; reason: string },
+  ) {
+    return this.tenant(user, async (tx, tenantId) => {
+      const staff = await tx.orm.public.Staff.where(idOrCode(tenantId, staffId)).first();
+      if (!staff) throw new NotFoundException('Staff not found');
+      const revision = await tx.orm.public.SalaryRevision.where({
+        tenantId,
+        id: revisionId,
+        staffId: staff.id,
+      }).updateFirst({
+        effectiveOn: body.effectiveOn,
+        amount: money(body.amount),
+        reason: body.reason,
+      });
+      if (!revision) throw new NotFoundException('Salary revision not found');
+      return revision;
+    });
+  }
+
   removeSalaryRevision(user: AuthUser, staffId: string, revisionId: string) {
     return this.tenant(user, async (tx, tenantId) => {
       const staff = await tx.orm.public.Staff.where(idOrCode(tenantId, staffId)).first();

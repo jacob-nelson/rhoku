@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PlacementScreen } from "@/components/screens/placement-screen";
+import { PlacementScreen } from "./placement-screen";
 
 export const metadata: Metadata = { title: "Placement" };
 

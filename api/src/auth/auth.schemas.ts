@@ -7,7 +7,7 @@ export const platformSignInSchema = z.object({
 export type PlatformSignInDto = z.infer<typeof platformSignInSchema>;
 
 export const tenantSignInSchema = z.object({
-  slug: z.string().trim().min(1),
+  slug: z.string().trim().min(1).optional(),
   email: z.email(),
   password: z.string().min(1),
 });

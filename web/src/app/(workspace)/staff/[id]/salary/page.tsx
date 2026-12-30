@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { StaffSalaryScreen } from "@/components/screens/staff-salary-screen";
+import { StaffSalaryScreen } from "./staff-salary-screen";
 
 export const metadata: Metadata = { title: "Salary" };
 

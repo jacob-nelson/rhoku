@@ -365,6 +365,7 @@ export function mapWorkspace(payload: Row): AcademyData {
         })),
     })),
     audit: rows(payload.audit).map(mapAudit),
+    enquiryLogs: rows(payload.enquiryLogs).map(mapAudit),
     googleConnection: mapGoogle(payload.googleConnection as Row | null, settings),
     googleLocations: rows(payload.googleLocations).map(
       (location): GoogleLocation => ({
@@ -416,10 +417,10 @@ export function mapPlans(plans: Row[]): CatalogPlan[] {
     summary: str(plan.summary),
     modules: Array.isArray(plan.modules) ? (plan.modules as CatalogPlan["modules"]) : [],
     staffSeats: num(plan.staffSeats),
-    storageMb: num(plan.storageMb),
+    storageGb: num(plan.storageGb),
     csvExport: Boolean(plan.csvExport),
     priceInr: num(plan.priceInr),
-    billingPeriod: str(plan.billingPeriod) === "year" ? "year" : "month",
+    priceAnnualInr: num(plan.priceAnnualInr),
     named: Boolean(plan.named),
   }));
 }
@@ -455,14 +456,25 @@ export function mapOperators(operators: Row[]): PlatformOperator[] {
 }
 
 export function mapAudit(event: Row): AuditEvent {
+  const detail = str(event.detail);
   return {
     id: str(event.id),
     at: typeof event.at === "string" ? event.at : new Date(String(event.at ?? "")).toISOString(),
     actor: str(event.actorName) || str(event.actor),
     module: str(event.module),
     action: str(event.action),
-    detail: str(event.detail),
+    detail,
+    enquiryCode: enquiryCodeFrom(event, detail),
   };
+}
+
+function enquiryCodeFrom(event: Row, detail: string) {
+  const after = event.after && typeof event.after === "object" ? (event.after as Row) : null;
+  const before = event.before && typeof event.before === "object" ? (event.before as Row) : null;
+  const fromJson = str(after?.enquiryCode) || str(before?.enquiryCode);
+  if (fromJson) return fromJson;
+  const match = detail.match(/ENQ-\d+/);
+  return match?.[0] ?? "";
 }
 
 function mapLedger(entry: Row, staffById: Map<string, Row>): LedgerEntry {

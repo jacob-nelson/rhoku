@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cd8faddbec77493d6ad5286d402f3639348df07b334b9397693531b4bde2b46e'>;
+  StorageHashBase<'6c9dd83c453034581d5c2167da52efd16c838bddbcb9a278cfa7dafad75b4c73'>;
 export type ExecutionHash =
   ExecutionHashBase<'ea0ba37525054cbbf8e99875a4a97e498469e86e3db1d8fea9ecf10cee50fd38'>;
 export type ProfileHash =
@@ -381,12 +381,6 @@ type FieldTypeOverrides = {
           readonly input: 'staff' | 'student';
         };
       };
-      readonly Plan: {
-        readonly billingPeriod: {
-          readonly output: 'month' | 'year';
-          readonly input: 'month' | 'year';
-        };
-      };
       readonly Receipt: {
         readonly documentType: {
           readonly output: 'taxInvoice' | 'receiptVoucher' | 'both';
@@ -576,12 +570,6 @@ type ColumnTypeOverrides = {
       readonly subject: {
         readonly output: 'staff' | 'student';
         readonly input: 'staff' | 'student';
-      };
-    };
-    readonly plans: {
-      readonly billingPeriod: {
-        readonly output: 'month' | 'year';
-        readonly input: 'month' | 'year';
       };
     };
     readonly receipts: {
@@ -1130,7 +1118,6 @@ export namespace Models {
     readonly [RelationKeys]?: 'instalment';
   };
   export type public_Plan = {
-    billingPeriod: FieldOutputTypes['public']['Plan']['billingPeriod'];
     code: FieldOutputTypes['public']['Plan']['code'];
     createdAt: FieldOutputTypes['public']['Plan']['createdAt'];
     csvExport: FieldOutputTypes['public']['Plan']['csvExport'];
@@ -1138,9 +1125,10 @@ export namespace Models {
     modules: FieldOutputTypes['public']['Plan']['modules'];
     name: FieldOutputTypes['public']['Plan']['name'];
     named: FieldOutputTypes['public']['Plan']['named'];
+    priceAnnualInr: FieldOutputTypes['public']['Plan']['priceAnnualInr'];
     priceInr: FieldOutputTypes['public']['Plan']['priceInr'];
     staffSeats: FieldOutputTypes['public']['Plan']['staffSeats'];
-    storageMb: FieldOutputTypes['public']['Plan']['storageMb'];
+    storageGb: FieldOutputTypes['public']['Plan']['storageGb'];
     summary: FieldOutputTypes['public']['Plan']['summary'];
     updatedAt: FieldOutputTypes['public']['Plan']['updatedAt'];
     tenants: public_Tenant[];
@@ -4471,12 +4459,6 @@ type ContractBase = Omit<
             };
             readonly plans: {
               columns: {
-                readonly billingPeriod: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly code: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4528,6 +4510,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly priceAnnualInr: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly priceInr: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -4541,7 +4530,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly storageMb: {
+                readonly storageGb: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -7496,10 +7485,6 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['queued', 'running', 'succeeded', 'failed'];
             };
-            readonly BillingPeriod: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['month', 'year'];
-            };
             readonly ConsultancyStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -10419,10 +10404,6 @@ type ContractBase = Omit<
           };
           readonly Plan: {
             readonly fields: {
-              readonly billingPeriod: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly code: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -10456,6 +10437,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly priceAnnualInr: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
               readonly priceInr: {
                 readonly nullable: false;
                 readonly type: {
@@ -10468,7 +10457,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly storageMb: {
+              readonly storageGb: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -10502,7 +10491,6 @@ type ContractBase = Omit<
               readonly table: 'plans';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly billingPeriod: { readonly column: 'billingPeriod' };
                 readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly csvExport: { readonly column: 'csvExport' };
@@ -10510,9 +10498,10 @@ type ContractBase = Omit<
                 readonly modules: { readonly column: 'modules' };
                 readonly name: { readonly column: 'name' };
                 readonly named: { readonly column: 'named' };
+                readonly priceAnnualInr: { readonly column: 'priceAnnualInr' };
                 readonly priceInr: { readonly column: 'priceInr' };
                 readonly staffSeats: { readonly column: 'staffSeats' };
-                readonly storageMb: { readonly column: 'storageMb' };
+                readonly storageGb: { readonly column: 'storageGb' };
                 readonly summary: { readonly column: 'summary' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -13071,13 +13060,6 @@ type ContractBase = Omit<
               { readonly name: 'failed'; readonly value: 'failed' },
             ];
           };
-          readonly BillingPeriod: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'month'; readonly value: 'month' },
-              { readonly name: 'year'; readonly value: 'year' },
-            ];
-          };
           readonly ConsultancyStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -13277,10 +13259,6 @@ type ContractBase = Omit<
             { readonly name: 'running'; readonly value: 'running' },
             { readonly name: 'succeeded'; readonly value: 'succeeded' },
             { readonly name: 'failed'; readonly value: 'failed' },
-          ];
-          readonly BillingPeriod: readonly [
-            { readonly name: 'month'; readonly value: 'month' },
-            { readonly name: 'year'; readonly value: 'year' },
           ];
           readonly ConsultancyStatus: readonly [
             { readonly name: 'sourced'; readonly value: 'sourced' },

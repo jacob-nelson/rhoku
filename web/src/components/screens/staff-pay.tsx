@@ -3,19 +3,29 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import {
+  Banknote,
+  Building2,
+  Calendar,
+  Hash,
+  IndianRupee,
+  Landmark,
+  User,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { DataTable, type AppColumn } from "@/components/data-table";
+import { StaffDetailItem, StaffPanel } from "@/components/screens/staff-detail";
 import { EmptyState } from "@/components/states";
 import { Field } from "@/components/field";
 import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatDate, formatInr, formatMonth } from "@/lib/format";
 import { isoDate } from "@/lib/dates";
-import { currentRevision, nextRevision } from "@/lib/records";
+import { currentRevision, nextRevision, offeredRevision } from "@/lib/records";
 import {
   salaryRevisionSchema,
   salaryTransferSchema,
@@ -34,11 +44,13 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
   const data = useAcademy();
   const actor = data.user?.name ?? "";
   const [editingBank, setEditingBank] = useState(false);
+  const [editingSalary, setEditingSalary] = useState(false);
   const [revising, setRevising] = useState(false);
   const today = isoDate(new Date());
   const month = today.slice(0, 7);
-  const offered = currentRevision(person.revisions, today);
-  const upcoming = nextRevision(person.revisions, today);
+  const current = currentRevision(person.revisions, today);
+  const offered = offeredRevision(person.revisions, today);
+  const upcoming = current ? nextRevision(person.revisions, today) : null;
   const monthPaid = person.transfers
     .filter((item) => item.period === month)
     .reduce((sum, item) => sum + item.amount, 0);
@@ -57,7 +69,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
     defaultValues: {
       paidOn: today,
       period: month,
-      amount: offered?.amount ?? (undefined as unknown as number),
+      amount: current?.amount ?? (undefined as unknown as number),
       mode: "Bank transfer",
       reference: "",
       note: "",
@@ -156,83 +168,151 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
     },
   ];
 
-  const monthLine = offered
-    ? monthPaid === offered.amount
+  const monthLine = current
+    ? monthPaid === current.amount
       ? `${formatInr(monthPaid)} transferred`
-      : `${formatInr(monthPaid)} of ${formatInr(offered.amount)} transferred`
+      : `${formatInr(monthPaid)} of ${formatInr(current.amount)} transferred`
     : formatInr(monthPaid);
 
-  return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Salary</CardTitle>
-          <CardDescription>The salary offered now, and how much has been transferred.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted-foreground">Offered</dt>
-              <dd className="text-sm">{offered ? `${formatInr(offered.amount)} / month` : "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Since</dt>
-              <dd className="text-sm">{offered ? formatDate(offered.effectiveOn) : "—"}</dd>
-            </div>
-            {upcoming ? (
-              <div className="sm:col-span-2">
-                <dt className="text-xs text-muted-foreground">Next revision</dt>
-                <dd className="text-sm">
-                  {formatInr(upcoming.amount)} / month from {formatDate(upcoming.effectiveOn)}
-                </dd>
-              </div>
-            ) : null}
-            <div>
-              <dt className="text-xs text-muted-foreground">{formatMonth(month)}</dt>
-              <dd className="text-sm">{monthLine}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Total transferred</dt>
-              <dd className="text-sm">{formatInr(totalPaid)}</dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+  function openSalaryEdit() {
+    revisionForm.reset({
+      effectiveOn: offered?.effectiveOn || (person.joinedOn && person.joinedOn <= today ? person.joinedOn : today),
+      amount: offered?.amount ?? (undefined as unknown as number),
+      reason: offered?.reason || "Offered salary",
+    });
+    setRevising(false);
+    setEditingSalary(true);
+  }
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Revisions</CardTitle>
-          <CardDescription>Each change to the offered salary.</CardDescription>
-          {canWrite && !revising ? (
-            <CardAction>
+  async function saveSalary(values: SalaryRevisionInput, message: string, revisionId?: string) {
+    const result = revisionId
+      ? await data.updateStaffSalary(person.id, revisionId, values, actor)
+      : await data.reviseStaffSalary(person.id, values, actor);
+    if (!result.ok) {
+      toast.error(result.message);
+      return false;
+    }
+    toast.success(message);
+    revisionForm.reset({ effectiveOn: today, amount: undefined as unknown as number, reason: "" });
+    setEditingSalary(false);
+    setRevising(false);
+    return true;
+  }
+
+  return (
+    <div className="grid gap-4">
+      <StaffPanel
+        title="Salary"
+        description="The salary offered now, and how much has been transferred."
+        action={
+          canWrite && !editingSalary ? (
+            <Button type="button" size="sm" variant="outline" onClick={openSalaryEdit}>
+              Edit
+            </Button>
+          ) : null
+        }
+      >
+        {editingSalary ? (
+          <form
+            className="grid gap-3"
+            noValidate
+            onSubmit={revisionForm.handleSubmit(async (values) => {
+              await saveSalary(values, offered ? "Salary updated" : "Offered salary saved", offered?.id);
+            })}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Offered" htmlFor="salary-offered" error={revisionForm.formState.errors.amount?.message}>
+                <Input
+                  id="salary-offered"
+                  type="number"
+                  min={1}
+                  className={plainNumber}
+                  {...revisionForm.register("amount", { valueAsNumber: true })}
+                />
+              </Field>
+              <Field label="Since" error={revisionForm.formState.errors.effectiveOn?.message}>
+                <Controller
+                  control={revisionForm.control}
+                  name="effectiveOn"
+                  render={({ field }) => <DateField label="Since" value={field.value} onChange={field.onChange} />}
+                />
+              </Field>
+            </div>
+            <Field label="Reason" htmlFor="salary-reason" error={revisionForm.formState.errors.reason?.message}>
+              <Input id="salary-reason" {...revisionForm.register("reason")} />
+            </Field>
+            <div className="flex justify-end gap-2">
               <Button
                 type="button"
-                size="sm"
                 variant="outline"
-                onClick={async () => {
+                onClick={() => {
                   revisionForm.reset({ effectiveOn: today, amount: undefined as unknown as number, reason: "" });
-                  setRevising(true);
+                  setEditingSalary(false);
                 }}
               >
-                Revise
+                Cancel
               </Button>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardContent className="grid gap-3">
+              <Button type="submit" className="w-fit">
+                Save salary
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <StaffDetailItem
+              icon={IndianRupee}
+              label="Offered"
+              value={offered ? `${formatInr(offered.amount)} / month` : "—"}
+            />
+            <StaffDetailItem
+              icon={Calendar}
+              label="Since"
+              value={offered ? formatDate(offered.effectiveOn) : "—"}
+            />
+            {upcoming ? (
+              <StaffDetailItem
+                icon={Calendar}
+                label="Next revision"
+                value={`${formatInr(upcoming.amount)} / month from ${formatDate(upcoming.effectiveOn)}`}
+              />
+            ) : null}
+            <StaffDetailItem icon={Wallet} label={formatMonth(month)} value={monthLine} />
+            <StaffDetailItem icon={Banknote} label="Total transferred" value={formatInr(totalPaid)} />
+          </div>
+        )}
+      </StaffPanel>
+
+      <StaffPanel
+        title="Revisions"
+        description="Later changes to the offered salary."
+        action={
+          canWrite && !revising ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                revisionForm.reset({
+                  effectiveOn: today,
+                  amount: offered?.amount ?? (undefined as unknown as number),
+                  reason: "",
+                });
+                setEditingSalary(false);
+                setRevising(true);
+              }}
+            >
+              Revise
+            </Button>
+          ) : null
+        }
+      >
+        <div className="grid gap-3">
           {revising ? (
             <form
               className="grid gap-3 border-b pb-4"
               noValidate
               onSubmit={revisionForm.handleSubmit(async (values) => {
-                const result = await data.reviseStaffSalary(person.id, values, actor);
-                if (!result.ok) {
-                  toast.error(result.message);
-                  return;
-                }
-                toast.success("Salary revised");
-                revisionForm.reset({ effectiveOn: today, amount: undefined as unknown as number, reason: "" });
-                setRevising(false);
+                await saveSalary(values, "Salary revised");
               })}
             >
               <div className="grid gap-3 sm:grid-cols-2">
@@ -288,15 +368,11 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               searchPlaceholder="Search revisions"
             />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </StaffPanel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Transfers</CardTitle>
-          <CardDescription>Each amount paid out.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
+      <StaffPanel title="Transfers" description="Each amount paid out.">
+        <div className="grid gap-3">
           {canWrite ? (
             <form
               className="grid gap-3 border-b pb-4"
@@ -311,7 +387,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 transferForm.reset({
                   paidOn: today,
                   period: month,
-                  amount: offered?.amount ?? (undefined as unknown as number),
+                  amount: current?.amount ?? (undefined as unknown as number),
                   mode: "Bank transfer",
                   reference: "",
                   note: "",
@@ -378,98 +454,83 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               searchPlaceholder="Search transfers"
             />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </StaffPanel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Bank</CardTitle>
-          <CardDescription>Account the salary is transferred to.</CardDescription>
-          {canWrite && !editingBank ? (
-            <CardAction>
+      <StaffPanel
+        title="Bank"
+        description="Account the salary is transferred to."
+        action={
+          canWrite && !editingBank ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                bankForm.reset(person.bank);
+                setEditingBank(true);
+              }}
+            >
+              Edit
+            </Button>
+          ) : null
+        }
+      >
+        {editingBank ? (
+          <form
+            className="grid gap-3"
+            noValidate
+            onSubmit={bankForm.handleSubmit(async (values) => {
+              const result = await data.updateStaffBank(person.id, values, actor);
+              if (!result.ok) {
+                toast.error(result.message);
+                return;
+              }
+              toast.success("Bank details updated");
+              setEditingBank(false);
+            })}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Account holder name" htmlFor="edit-account-name" error={bankForm.formState.errors.accountName?.message}>
+                <Input id="edit-account-name" {...bankForm.register("accountName")} />
+              </Field>
+              <Field label="Bank" htmlFor="edit-bank-name" error={bankForm.formState.errors.bankName?.message}>
+                <Input id="edit-bank-name" {...bankForm.register("bankName")} />
+              </Field>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Account number" htmlFor="edit-account-number" error={bankForm.formState.errors.accountNumber?.message}>
+                <Input id="edit-account-number" inputMode="numeric" {...bankForm.register("accountNumber")} />
+              </Field>
+              <Field label="IFSC" htmlFor="edit-ifsc" error={bankForm.formState.errors.ifsc?.message}>
+                <Input id="edit-ifsc" {...bankForm.register("ifsc")} />
+              </Field>
+            </div>
+            <div className="flex justify-end gap-2">
               <Button
                 type="button"
-                size="sm"
                 variant="outline"
                 onClick={async () => {
                   bankForm.reset(person.bank);
-                  setEditingBank(true);
+                  setEditingBank(false);
                 }}
               >
-                Edit
+                Cancel
               </Button>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          {editingBank ? (
-            <form
-              className="grid gap-3"
-              noValidate
-              onSubmit={bankForm.handleSubmit(async (values) => {
-                const result = await data.updateStaffBank(person.id, values, actor);
-                if (!result.ok) {
-                  toast.error(result.message);
-                  return;
-                }
-                toast.success("Bank details updated");
-                setEditingBank(false);
-              })}
-            >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Account name" htmlFor="edit-account-name" error={bankForm.formState.errors.accountName?.message}>
-                  <Input id="edit-account-name" {...bankForm.register("accountName")} />
-                </Field>
-                <Field label="Bank" htmlFor="edit-bank-name" error={bankForm.formState.errors.bankName?.message}>
-                  <Input id="edit-bank-name" {...bankForm.register("bankName")} />
-                </Field>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Account number" htmlFor="edit-account-number" error={bankForm.formState.errors.accountNumber?.message}>
-                  <Input id="edit-account-number" inputMode="numeric" {...bankForm.register("accountNumber")} />
-                </Field>
-                <Field label="IFSC" htmlFor="edit-ifsc" error={bankForm.formState.errors.ifsc?.message}>
-                  <Input id="edit-ifsc" {...bankForm.register("ifsc")} />
-                </Field>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={async () => {
-                    bankForm.reset(person.bank);
-                    setEditingBank(false);
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" className="w-fit">
-                  Save bank details
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <dl className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-muted-foreground">Account name</dt>
-                <dd className="text-sm">{person.bank.accountName}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Bank</dt>
-                <dd className="text-sm">{person.bank.bankName}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Account number</dt>
-                <dd className="text-sm">{person.bank.accountNumber}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">IFSC</dt>
-                <dd className="text-sm">{person.bank.ifsc}</dd>
-              </div>
-            </dl>
-          )}
-        </CardContent>
-      </Card>
-    </>
+              <Button type="submit" className="w-fit">
+                Save bank details
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <StaffDetailItem icon={User} label="Account holder name" value={person.bank.accountName || "—"} />
+            <StaffDetailItem icon={Landmark} label="Bank" value={person.bank.bankName || "—"} />
+            <StaffDetailItem icon={Hash} label="Account number" value={person.bank.accountNumber || "—"} />
+            <StaffDetailItem icon={Building2} label="IFSC" value={person.bank.ifsc || "—"} />
+          </div>
+        )}
+      </StaffPanel>
+    </div>
   );
 }

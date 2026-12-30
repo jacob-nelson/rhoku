@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { OrganizationScreen } from "@/components/screens/organization-screen";
+import { OrganizationScreen } from "./organization-screen";
 
 export const metadata: Metadata = { title: "Organization" };
 

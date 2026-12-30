@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { AcademyBrand, PoweredByRhoku } from "@/components/brand";
+import { SetupBar } from "@/components/setup-guide";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,6 +43,7 @@ import { formatDate } from "@/lib/format";
 import { isoDate } from "@/lib/dates";
 import { NAV_ITEMS, accessLevel } from "@/lib/permissions";
 import { statusLabel, writesBlocked } from "@/lib/platform";
+import { academySetup, setupHighlight } from "@/lib/setup";
 import { useAcademy } from "@/lib/store";
 import type { ModuleKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -78,7 +80,9 @@ function navClass(active: boolean) {
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { user, permissions } = useAcademy();
+  const academy = useAcademy();
+  const { user, permissions } = academy;
+  const setup = academySetup(academy);
   if (!user) return null;
 
   return (
@@ -98,10 +102,18 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               <Link
                 href="/courses"
                 onClick={onNavigate}
-                className={navClass(pathname.startsWith("/courses") && !onCoursePage)}
+                className={cn(
+                  navClass(pathname.startsWith("/courses") && !onCoursePage),
+                  setupHighlight(!setup.complete && setup.next?.id !== "batch", "dark"),
+                )}
               >
                 <Icon className="size-4" />
                 {item.label}
+                {!setup.complete && setup.next?.id !== "batch" ? (
+                  <span className="ml-auto text-[10px] font-semibold tracking-wide text-[color:var(--sidebar-primary)] uppercase">
+                    Setup
+                  </span>
+                ) : null}
               </Link>
               <div className="grid gap-0.5 pb-1">
                 {COURSE_MENU.map((section) => {
@@ -112,7 +124,16 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                       href={section.href}
                       onClick={onNavigate}
                       aria-current={current ? "page" : undefined}
-                      className={cn(navClass(current), "py-1.5 pl-10")}
+                      className={cn(
+                        navClass(current),
+                        "py-1.5 pl-10",
+                        setupHighlight(
+                          !setup.complete &&
+                            ((setup.next?.id === "batch" && section.href === "/courses/batches") ||
+                              (setup.next?.id === "classes" && section.href === "/courses/classes")),
+                          "dark",
+                        ),
+                      )}
                     >
                       {section.label}
                     </Link>
@@ -268,6 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             This academy is on a trial{live.trialEnds ? ` until ${formatDate(live.trialEnds)}` : ""}.
           </div>
         ) : null}
+        <SetupBar />
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
       </div>
     </div>

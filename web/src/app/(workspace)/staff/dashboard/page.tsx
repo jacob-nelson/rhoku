@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { StaffDashboardScreen } from "@/components/screens/staff-dashboard-screen";
+import { StaffDashboardScreen } from "./staff-dashboard-screen";
 import { StaffShell } from "@/components/screens/staff-shell";
 
 export const metadata: Metadata = { title: "Staff dashboard" };

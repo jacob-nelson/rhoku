@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CourseBatches } from "@/components/screens/course-screen";
+import { CourseBatches } from "./course-batches";
 
 export const metadata: Metadata = { title: "Batches" };
 

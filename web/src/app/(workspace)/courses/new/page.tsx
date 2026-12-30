@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { CourseFormScreen } from "@/components/screens/course-form-screen";
+import { CourseFormScreen } from "./course-form-screen";
 
 export const metadata: Metadata = { title: "New course" };
 

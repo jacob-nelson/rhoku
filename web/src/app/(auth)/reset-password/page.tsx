@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResetPasswordScreen } from "@/components/screens/reset-password-screen";
+import { ResetPasswordScreen } from "./reset-password-screen";
 
 export const metadata: Metadata = { title: "Reset password" };
 

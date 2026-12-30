@@ -347,19 +347,6 @@
               }
             ]
           },
-          "BillingPeriod": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "month",
-                "value": "month"
-              },
-              {
-                "name": "year",
-                "value": "year"
-              }
-            ]
-          },
           "ConsultancyStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -5125,19 +5112,6 @@
           },
           "Plan": {
             "fields": {
-              "billingPeriod": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "BillingPeriod",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
               "code": {
                 "nullable": false,
                 "type": {
@@ -5193,6 +5167,17 @@
                   "kind": "scalar"
                 }
               },
+              "priceAnnualInr": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
               "priceInr": {
                 "nullable": false,
                 "type": {
@@ -5211,7 +5196,7 @@
                   "kind": "scalar"
                 }
               },
-              "storageMb": {
+              "storageGb": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -5255,9 +5240,6 @@
             },
             "storage": {
               "fields": {
-                "billingPeriod": {
-                  "column": "billingPeriod"
-                },
                 "code": {
                   "column": "code"
                 },
@@ -5279,14 +5261,17 @@
                 "named": {
                   "column": "named"
                 },
+                "priceAnnualInr": {
+                  "column": "priceAnnualInr"
+                },
                 "priceInr": {
                   "column": "priceInr"
                 },
                 "staffSeats": {
                   "column": "staffSeats"
                 },
-                "storageMb": {
-                  "column": "storageMb"
+                "storageGb": {
+                  "column": "storageGb"
                 },
                 "summary": {
                   "column": "summary"
@@ -14141,28 +14126,17 @@
             "plans": {
               "checks": [
                 {
-                  "expression": "\"billingPeriod\" IN ('month', 'year')",
-                  "name": "plans_billingPeriod_check_bf9ccbf7",
-                  "prefix": "plans_billingPeriod_check"
-                },
-                {
                   "expression": "array_position(\"modules\", NULL) IS NULL",
                   "name": "plans_modules_elem_not_null_749d77ec",
                   "prefix": "plans_modules_elem_not_null"
+                },
+                {
+                  "expression": "\"storageGb\" > 0",
+                  "name": "storageGbPositive_b1f35055",
+                  "prefix": "storageGbPositive"
                 }
               ],
               "columns": {
-                "billingPeriod": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "BillingPeriod",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 "code": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -14212,6 +14186,15 @@
                   },
                   "nullable": false
                 },
+                "priceAnnualInr": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
                 "priceInr": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
@@ -14226,7 +14209,7 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "storageMb": {
+                "storageGb": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -17786,13 +17769,6 @@
                 "failed"
               ]
             },
-            "BillingPeriod": {
-              "kind": "valueSet",
-              "values": [
-                "month",
-                "year"
-              ]
-            },
             "ConsultancyStatus": {
               "kind": "valueSet",
               "values": [
@@ -17967,7 +17943,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cd8faddbec77493d6ad5286d402f3639348df07b334b9397693531b4bde2b46e"
+    "storageHash": "6c9dd83c453034581d5c2167da52efd16c838bddbcb9a278cfa7dafad75b4c73"
   },
   "execution": {
     "executionHash": "ea0ba37525054cbbf8e99875a4a97e498469e86e3db1d8fea9ecf10cee50fd38",

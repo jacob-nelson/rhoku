@@ -31,6 +31,13 @@ const photo = z
   .min(1, "Add a photo")
   .refine((value) => value.startsWith("data:image/") && value.length < 2_000_000, "Use a photo under 1.5 MB");
 
+const optionalPhoto = z
+  .string()
+  .refine(
+    (value) => value === "" || ((value.startsWith("data:image/") || value.startsWith("http")) && value.length < 2_000_000),
+    "Use a photo under 1.5 MB",
+  );
+
 export const studentProfileSchema = z.object({
   photo,
   dateOfBirth: z
@@ -122,11 +129,6 @@ function rupee(message: string, allowZero = false) {
 }
 
 export const signInSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Enter the academy slug"),
   email: z.email("Enter the staff email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
@@ -343,6 +345,29 @@ export const staffSchema = z
     message: "Each attendance date can be marked only once",
   });
 
+export const staffEditSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter the staff name"),
+    email: z.email("Enter a valid email"),
+    contact: optionalMobile,
+    photo: optionalPhoto,
+    gender: z.union([z.enum(GENDERS), z.literal("")]),
+    bloodGroup: z.union([z.enum(BLOOD_GROUPS), z.literal("")]),
+    address: z.string().trim(),
+    qualifications: z
+      .array(z.object({ title: z.string().trim() }))
+      .max(8, "Keep qualifications to eight"),
+    joinedOn: z.string(),
+    relievedOn: z.string(),
+    kind: z.enum(STAFF_KINDS, "Choose teaching or non-teaching"),
+    role: z.enum(ROLES, "Choose a role"),
+    active: z.boolean(),
+  })
+  .refine((value) => !value.relievedOn || !value.joinedOn || value.relievedOn >= value.joinedOn, {
+    path: ["relievedOn"],
+    message: "Relieving date cannot be before the joining date",
+  });
+
 const weeks = z.number({ error: "Enter the duration in weeks" }).int().positive("Enter the duration in weeks");
 
 export const courseSchema = z.object({
@@ -476,6 +501,7 @@ export type ExpenseInput = z.infer<typeof expenseSchema>;
 export type PlacementInput = z.infer<typeof placementSchema>;
 export type ConsultancyInput = z.infer<typeof consultancySchema>;
 export type StaffInput = z.infer<typeof staffSchema>;
+export type StaffEditInput = z.infer<typeof staffEditSchema>;
 export type StaffAttendanceInput = z.infer<typeof staffAttendanceSchema>;
 export type StaffBankInput = z.infer<typeof staffBankSchema>;
 export type SalaryRevisionInput = z.infer<typeof salaryRevisionSchema>;

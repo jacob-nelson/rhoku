@@ -7,3 +7,7 @@ export function isUuid(value: string) {
 export function idOrCode(tenantId: string, value: string) {
   return isUuid(value) ? { tenantId, id: value } : { tenantId, code: value };
 }
+
+export function idOrKey(tenantId: string, value: string) {
+  return isUuid(value) ? { tenantId, id: value } : { tenantId, key: value };
+}

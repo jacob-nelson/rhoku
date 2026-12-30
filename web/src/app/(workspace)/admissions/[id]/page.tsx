@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AdmissionStudent } from "@/components/screens/admission-screen";
+import { AdmissionStudent } from "./admission-screen";
 
 export const metadata: Metadata = { title: "Admission" };
 
