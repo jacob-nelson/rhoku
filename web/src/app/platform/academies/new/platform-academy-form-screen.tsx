@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { academyCreateSchema, type AcademyCreateInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
 
@@ -86,12 +87,7 @@ export function PlatformAcademyFormScreen() {
                 }}
               />
             </Field>
-            <Field
-              label="Slug"
-              htmlFor="slug"
-              hint="Used in the academy address."
-              error={form.formState.errors.slug?.message}
-            >
+            <Field label="Slug" htmlFor="slug" info={FIELD_INFO.academySlug} error={form.formState.errors.slug?.message}>
               <Input
                 id="slug"
                 {...form.register("slug")}
@@ -109,7 +105,7 @@ export function PlatformAcademyFormScreen() {
                 <Input id="adminEmail" type="email" {...form.register("adminEmail")} />
               </Field>
             </div>
-            <Field label="Plan" htmlFor="planId" error={form.formState.errors.planId?.message}>
+            <Field label="Plan" htmlFor="planId" info="Sets desk modules, staff seats, and storage for the new academy." error={form.formState.errors.planId?.message}>
               <OptionSelect
                 id="planId"
                 value={planId}
@@ -124,7 +120,7 @@ export function PlatformAcademyFormScreen() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Starts as" htmlFor="start" error={form.formState.errors.start?.message}>
+              <Field label="Starts as" htmlFor="start" info="Trial limits access until the end date; active is billed from the start date." error={form.formState.errors.start?.message}>
                 <OptionSelect
                   id="start"
                   value={startMode}

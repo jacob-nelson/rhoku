@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatPhone } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
 import { studentForAdmission } from "@/lib/records";
@@ -110,7 +111,7 @@ function PlacementEditor({
 
   return (
     <form className="grid gap-4 sm:grid-cols-2" noValidate onSubmit={form.handleSubmit(onSubmit)}>
-      <Field label="Mock rank" error={errors.mockRank?.message}>
+      <Field label="Mock rank" info={FIELD_INFO.placementMockRank} error={errors.mockRank?.message}>
         <Controller
           control={form.control}
           name="mockRank"
@@ -119,7 +120,7 @@ function PlacementEditor({
           )}
         />
       </Field>
-      <Field label="Status" error={errors.status?.message}>
+      <Field label="Status" info="Placement pipeline status for internal tracking." error={errors.status?.message}>
         <Controller
           control={form.control}
           name="status"

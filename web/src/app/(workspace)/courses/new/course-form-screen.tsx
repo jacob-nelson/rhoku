@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { canManageCourses } from "@/lib/permissions";
 import { courseSchema, type CourseInput } from "@/lib/schemas";
+import { FIELD_INFO } from "@/lib/field-info";
 import { academySetup } from "@/lib/setup";
 import { useAcademy } from "@/lib/store";
 
@@ -77,7 +78,12 @@ export function CourseFormScreen() {
             <Field label="Name" htmlFor="courseName" error={errors.name?.message}>
               <Input id="courseName" {...form.register("name")} />
             </Field>
-            <Field label="Duration in weeks" htmlFor="durationWeeks" error={errors.durationWeeks?.message}>
+            <Field
+              label="Duration in weeks"
+              htmlFor="durationWeeks"
+              info="Used to suggest batch end dates when you add a batch."
+              error={errors.durationWeeks?.message}
+            >
               <Input
                 id="durationWeeks"
                 type="number"
@@ -86,7 +92,7 @@ export function CourseFormScreen() {
                 {...form.register("durationWeeks", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Course fee" htmlFor="courseFee" error={errors.fee?.message}>
+            <Field label="Course fee" htmlFor="courseFee" info={FIELD_INFO.courseFee} error={errors.fee?.message}>
               <Input
                 id="courseFee"
                 type="number"
@@ -95,7 +101,12 @@ export function CourseFormScreen() {
                 {...form.register("fee", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Summary" htmlFor="summary" error={errors.summary?.message}>
+            <Field
+              label="Summary"
+              htmlFor="summary"
+              info="Short description for counsellors on enquiries and admissions."
+              error={errors.summary?.message}
+            >
               <Textarea id="summary" rows={3} {...form.register("summary")} />
             </Field>
             <Controller

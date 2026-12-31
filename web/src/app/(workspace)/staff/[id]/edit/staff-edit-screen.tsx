@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DEMO_PASSWORD } from "@/lib/demo/accounts";
+import { FIELD_INFO } from "@/lib/field-info";
 import { accessLevel } from "@/lib/permissions";
 import { writesBlocked } from "@/lib/platform";
 import { staffEditSchema, type StaffEditInput } from "@/lib/schemas";
@@ -170,7 +171,7 @@ export function StaffEditScreen({ id }: { id: string }) {
             ))}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Joining date" error={form.formState.errors.joinedOn?.message}>
+            <Field label="Joining date" info="Date they joined the organization." error={form.formState.errors.joinedOn?.message}>
               <Controller
                 control={form.control}
                 name="joinedOn"
@@ -179,7 +180,7 @@ export function StaffEditScreen({ id }: { id: string }) {
                 )}
               />
             </Field>
-            <Field label="Relieving date" error={form.formState.errors.relievedOn?.message}>
+            <Field label="Relieving date" info="When set, marks them as no longer on staff." error={form.formState.errors.relievedOn?.message}>
               <Controller
                 control={form.control}
                 name="relievedOn"
@@ -190,7 +191,7 @@ export function StaffEditScreen({ id }: { id: string }) {
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Type" error={form.formState.errors.kind?.message}>
+            <Field label="Type" info="Teaching staff usually take classes; non-teaching cover desk roles." error={form.formState.errors.kind?.message}>
               <Controller
                 control={form.control}
                 name="kind"
@@ -199,7 +200,7 @@ export function StaffEditScreen({ id }: { id: string }) {
                 )}
               />
             </Field>
-            <Field label="Desk role" error={form.formState.errors.role?.message}>
+            <Field label="Desk role" info={FIELD_INFO.staffDeskRole} error={form.formState.errors.role?.message}>
               <Controller
                 control={form.control}
                 name="role"
@@ -209,7 +210,7 @@ export function StaffEditScreen({ id }: { id: string }) {
               />
             </Field>
           </div>
-          <Field label="Email" htmlFor="edit-email" error={form.formState.errors.email?.message}>
+          <Field label="Email" htmlFor="edit-email" info="Sign-in email for the desk—must be unique in this academy." error={form.formState.errors.email?.message}>
             <Input id="edit-email" type="email" {...form.register("email")} />
           </Field>
           <Controller

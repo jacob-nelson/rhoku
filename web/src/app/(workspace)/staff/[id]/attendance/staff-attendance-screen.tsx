@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isoDate } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
+import { FIELD_INFO } from "@/lib/field-info";
 import { accessLevel } from "@/lib/permissions";
 import { attendanceTally } from "@/lib/records";
 import { staffAttendanceSchema, type StaffAttendanceInput } from "@/lib/schemas";
@@ -144,14 +145,14 @@ export function StaffAttendanceScreen({ id }: { id: string }) {
               form.reset({ date: isoDate(new Date()), status: "Present", note: "" });
             })}
           >
-            <Field label="Date" error={form.formState.errors.date?.message}>
+            <Field label="Date" info="Calendar day for this attendance mark." error={form.formState.errors.date?.message}>
               <Controller
                 control={form.control}
                 name="date"
                 render={({ field }) => <DateField label="Date" value={field.value} onChange={field.onChange} />}
               />
             </Field>
-            <Field label="Status" error={form.formState.errors.status?.message}>
+            <Field label="Status" info={FIELD_INFO.attendanceStatus} error={form.formState.errors.status?.message}>
               <Controller
                 control={form.control}
                 name="status"

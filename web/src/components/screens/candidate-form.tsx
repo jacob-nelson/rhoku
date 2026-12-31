@@ -9,6 +9,7 @@ import { OptionSelect } from "@/components/forms/option-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELD_INFO } from "@/lib/field-info";
 import { consultancySchema, type ConsultancyInput } from "@/lib/schemas";
 import { CONSULTANCY_STATUSES } from "@/lib/types";
 
@@ -38,7 +39,7 @@ export function CandidateForm({
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" {...form.register("email")} />
       </Field>
-      <Field label="Progress" error={errors.progress?.message}>
+      <Field label="Progress" info="Pipeline stage for this consultancy engagement." error={errors.progress?.message}>
         <Controller
           control={form.control}
           name="progress"
@@ -53,7 +54,7 @@ export function CandidateForm({
       <Field label="Salary" htmlFor="salary">
         <Input id="salary" placeholder="5.5 LPA" {...form.register("salary")} />
       </Field>
-      <Field label="Agreed fee" htmlFor="agreedFee" error={errors.agreedFee?.message}>
+      <Field label="Agreed fee" htmlFor="agreedFee" info="Fee for consultancy services—record payments on the candidate profile." error={errors.agreedFee?.message}>
         <Input
           id="agreedFee"
           type="number"

@@ -341,7 +341,7 @@ function ProfileForm({
         className="grid gap-1.5 sm:col-span-2"
         label="Other contact"
         htmlFor="otherContactName"
-        hint="Optional. Someone else we can reach."
+        info="Optional alternate contact if parents or emergency contacts are unavailable."
         error={errors.otherContactName?.message}
       >
         <Input id="otherContactName" {...form.register("otherContactName")} />

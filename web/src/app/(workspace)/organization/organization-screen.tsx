@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { organizationInitials } from "@/lib/academy-brand";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatPhone } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
 import { organizationSchema, type OrganizationInput } from "@/lib/schemas";
@@ -79,6 +80,7 @@ export function OrganizationScreen() {
                 render={({ field }) => (
                   <PhotoField
                     label="Logo"
+                    info={FIELD_INFO.orgLogo}
                     emptyLabel={organizationInitials(organization.name)}
                     addLabel="Add logo"
                     changeLabel="Change logo"
@@ -99,7 +101,7 @@ export function OrganizationScreen() {
                 <Field
                   label="Tagline"
                   htmlFor="tagline"
-                  hint="Shown under the name in the menu."
+                  info={FIELD_INFO.orgTagline}
                   error={form.formState.errors.tagline?.message}
                 >
                   <Input id="tagline" {...form.register("tagline")} />
@@ -119,7 +121,7 @@ export function OrganizationScreen() {
               <Field
                 label="Website"
                 htmlFor="website"
-                hint="Optional. Include https://"
+                info="Public website for your academy. Include https:// if you have one."
                 error={form.formState.errors.website?.message}
               >
                 <Input id="website" {...form.register("website")} placeholder="https://" />

@@ -14,6 +14,7 @@ import { MissingRecord } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatDate } from "@/lib/format";
 import {
   formatPlanPrices,
@@ -108,7 +109,7 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Plan" htmlFor="plan">
+            <Field label="Plan" htmlFor="plan" info="Controls modules, seats, and storage limits for this academy.">
               <OptionSelect
                 id="plan"
                 value={planId}
@@ -116,7 +117,7 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
                 options={data.plans.map((item) => ({ value: item.id, label: item.name }))}
               />
             </Field>
-            <Field label="Status" htmlFor="status">
+            <Field label="Status" htmlFor="status" info="Active, trial, past due, suspended, or cancelled— affects desk access.">
               <OptionSelect
                 id="status"
                 value={status}
@@ -124,10 +125,10 @@ export function PlatformAcademyScreen({ id }: { id: string }) {
                 options={SUBSCRIPTION_STATUSES.map((item) => ({ value: item, label: statusLabel(item) }))}
               />
             </Field>
-            <Field label="Trial ends" htmlFor="trialEnds" hint="Leave blank when the academy is not on a trial.">
+            <Field label="Trial ends" htmlFor="trialEnds" info={FIELD_INFO.trialEnds}>
               <DateField id="trialEnds" label="Pick a date" value={trialEnds} onChange={setTrialEnds} clearable />
             </Field>
-            <Field label="Grace until" htmlFor="graceUntil" hint="Past due academies keep access until this date.">
+            <Field label="Grace until" htmlFor="graceUntil" info={FIELD_INFO.graceUntil}>
               <DateField id="graceUntil" label="Pick a date" value={graceUntil} onChange={setGraceUntil} clearable />
             </Field>
           </div>

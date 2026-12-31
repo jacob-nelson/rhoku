@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { addWeeks, isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { canManageCourses } from "@/lib/permissions";
 import { onBatch, studentForAdmission } from "@/lib/records";
 import {
@@ -73,7 +74,12 @@ export function CourseEditor({ course }: { course: CourseOffering }) {
       <Field label="Name" htmlFor="editName" error={errors.name?.message}>
         <Input id="editName" {...form.register("name")} />
       </Field>
-      <Field label="Duration in weeks" htmlFor="editWeeks" error={errors.durationWeeks?.message}>
+      <Field
+        label="Duration in weeks"
+        htmlFor="editWeeks"
+        info="Used to suggest batch end dates. Classes can still be scheduled manually."
+        error={errors.durationWeeks?.message}
+      >
         <Input
           id="editWeeks"
           type="number"
@@ -82,7 +88,7 @@ export function CourseEditor({ course }: { course: CourseOffering }) {
           {...form.register("durationWeeks", { valueAsNumber: true })}
         />
       </Field>
-      <Field label="Course fee" htmlFor="editFee" error={errors.fee?.message}>
+      <Field label="Course fee" htmlFor="editFee" info={FIELD_INFO.courseFee} error={errors.fee?.message}>
         <Input
           id="editFee"
           type="number"
@@ -107,7 +113,13 @@ export function CourseEditor({ course }: { course: CourseOffering }) {
           </div>
         )}
       />
-      <Field className="grid gap-1.5 sm:col-span-2" label="Summary" htmlFor="editSummary" error={errors.summary?.message}>
+      <Field
+        className="grid gap-1.5 sm:col-span-2"
+        label="Summary"
+        htmlFor="editSummary"
+        info="Short description for counsellors on enquiries and admissions."
+        error={errors.summary?.message}
+      >
         <Textarea id="editSummary" rows={2} {...form.register("summary")} />
       </Field>
       <div className="flex justify-end sm:col-span-2">
@@ -148,15 +160,25 @@ export function FeePlanForm({ courseId }: { courseId: string }) {
       })}
     >
       <p className="text-sm font-medium">Add a plan</p>
-      <Field label="Plan name" htmlFor="planName" error={errors.name?.message}>
+      <Field label="Plan name" htmlFor="planName" info="Label when admitting a student, e.g. 50% in advance." error={errors.name?.message}>
         <Input id="planName" placeholder="50% in advance" {...form.register("name")} />
       </Field>
       {parts.fields.map((field, index) => (
         <div key={field.id} className="grid gap-3 sm:grid-cols-[1fr_7rem_11rem_auto] sm:items-end">
-          <Field label={index === 0 ? "Part" : `Part ${index + 1}`} htmlFor={`plan-label-${index}`} error={errors.parts?.[index]?.label?.message}>
+          <Field
+            label={index === 0 ? "Part" : `Part ${index + 1}`}
+            htmlFor={`plan-label-${index}`}
+            info={index === 0 ? "Label shown on the admission schedule, e.g. On joining or Before exam." : undefined}
+            error={errors.parts?.[index]?.label?.message}
+          >
             <Input id={`plan-label-${index}`} placeholder="On joining" {...form.register(`parts.${index}.label`)} />
           </Field>
-          <Field label="Percent" htmlFor={`plan-percent-${index}`} error={errors.parts?.[index]?.percent?.message}>
+          <Field
+            label="Percent"
+            htmlFor={`plan-percent-${index}`}
+            info={FIELD_INFO.feePlanPartPercent}
+            error={errors.parts?.[index]?.percent?.message}
+          >
             <Input
               id={`plan-percent-${index}`}
               type="number"
@@ -166,7 +188,7 @@ export function FeePlanForm({ courseId }: { courseId: string }) {
               {...form.register(`parts.${index}.percent`, { valueAsNumber: true })}
             />
           </Field>
-          <Field label="Due date" error={errors.parts?.[index]?.dueOn?.message}>
+          <Field label="Due date" info={FIELD_INFO.feePlanDue} error={errors.parts?.[index]?.dueOn?.message}>
             <Controller
               control={form.control}
               name={`parts.${index}.dueOn`}
@@ -237,7 +259,7 @@ export function SyllabusForm({ courseId }: { courseId: string }) {
       <Field label="Topic" htmlFor="topicTitle" error={errors.title?.message}>
         <Input id="topicTitle" {...form.register("title")} />
       </Field>
-      <Field label="Hours" htmlFor="topicHours" error={errors.hours?.message}>
+      <Field label="Hours" htmlFor="topicHours" info="Planned teaching hours for this syllabus topic." error={errors.hours?.message}>
         <Input
           id="topicHours"
           type="number"
@@ -281,22 +303,28 @@ export function ScheduleForm({ batchId }: { batchId: string }) {
       })}
     >
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Date" error={errors.date?.message}>
+        <Field label="Date" info="Calendar date for this class session." error={errors.date?.message}>
           <Controller
             control={form.control}
             name="date"
             render={({ field }) => <DateField label="Date" value={field.value} onChange={field.onChange} />}
           />
         </Field>
-        <Field label="Start" htmlFor={`slotStart-${batchId}`} error={errors.start?.message}>
+        <Field label="Start" htmlFor={`slotStart-${batchId}`} info="24-hour time, e.g. 09:30." error={errors.start?.message}>
           <Input id={`slotStart-${batchId}`} placeholder="09:30" {...form.register("start")} />
         </Field>
-        <Field label="End" htmlFor={`slotEnd-${batchId}`} error={errors.end?.message}>
+        <Field label="End" htmlFor={`slotEnd-${batchId}`} info="Must be after the start time." error={errors.end?.message}>
           <Input id={`slotEnd-${batchId}`} placeholder="12:30" {...form.register("end")} />
         </Field>
       </div>
       <div className="flex flex-wrap items-end justify-end gap-2">
-        <Field className="grid min-w-48 flex-1 gap-1.5" label="Chapter" htmlFor={`slotTopic-${batchId}`} error={errors.topic?.message}>
+        <Field
+          className="grid min-w-48 flex-1 gap-1.5"
+          label="Chapter"
+          htmlFor={`slotTopic-${batchId}`}
+          info="Topic or chapter covered in this session."
+          error={errors.topic?.message}
+        >
           <Input id={`slotTopic-${batchId}`} placeholder="What is taught" {...form.register("topic")} />
         </Field>
         <Button type="submit" className="w-fit">
@@ -349,10 +377,10 @@ export function BatchForm({
     >
       {embedded ? null : <p className="text-sm font-medium">Attach a batch</p>}
       <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-3"}>
-        <Field label="Batch name" htmlFor="batchName" error={errors.name?.message}>
+        <Field label="Batch name" htmlFor="batchName" info="Shown on admissions and timetables, e.g. ST-Jan-2027." error={errors.name?.message}>
           <Input id="batchName" placeholder="ST-Jan-2027" {...form.register("name")} />
         </Field>
-        <Field label="Starts" error={errors.startsOn?.message}>
+        <Field label="Starts" info="First day of the batch; end date is suggested from course duration." error={errors.startsOn?.message}>
           <Controller
             control={form.control}
             name="startsOn"
@@ -368,7 +396,7 @@ export function BatchForm({
             )}
           />
         </Field>
-        <Field label="Ends" error={errors.endsOn?.message}>
+        <Field label="Ends" info="Used for clear-by course-end fee rules and reporting." error={errors.endsOn?.message}>
           <Controller
             control={form.control}
             name="endsOn"

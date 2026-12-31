@@ -386,7 +386,7 @@ function ClassForm({
       })}
     >
       <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"}>
-        <Field label="Batch">
+        <Field label="Batch" info="Batch this class session belongs to.">
           <OptionSelect
             value={batchId}
             onChange={onBatchId}
@@ -394,28 +394,34 @@ function ClassForm({
             placeholder="Choose a batch"
           />
         </Field>
-        <Field label="Date" error={errors.date?.message}>
+        <Field label="Date" info="Calendar date for this class." error={errors.date?.message}>
           <Controller
             control={form.control}
             name="date"
             render={({ field }) => <DateField label="Date" value={field.value} onChange={field.onChange} />}
           />
         </Field>
-        <Field label="Start" htmlFor="classStart" error={errors.start?.message}>
+        <Field label="Start" htmlFor="classStart" info="24-hour time, e.g. 09:30." error={errors.start?.message}>
           <Input id="classStart" placeholder="09:30" {...form.register("start")} />
         </Field>
-        <Field label="End" htmlFor="classEnd" error={errors.end?.message}>
+        <Field label="End" htmlFor="classEnd" info="Must be after the start time." error={errors.end?.message}>
           <Input id="classEnd" placeholder="12:30" {...form.register("end")} />
         </Field>
         {embedded ? (
-          <Field label="Chapter" htmlFor="classTopic" error={errors.topic?.message}>
+          <Field label="Chapter" htmlFor="classTopic" info="Topic or chapter taught in this session." error={errors.topic?.message}>
             <Input id="classTopic" placeholder="What is taught" {...form.register("topic")} />
           </Field>
         ) : null}
       </div>
       {embedded ? null : (
         <div className="flex flex-wrap items-end justify-end gap-2">
-          <Field className="grid min-w-48 flex-1 gap-1.5" label="Chapter" htmlFor="classTopic" error={errors.topic?.message}>
+          <Field
+            className="grid min-w-48 flex-1 gap-1.5"
+            label="Chapter"
+            htmlFor="classTopic"
+            info="Topic or chapter taught in this session."
+            error={errors.topic?.message}
+          >
             <Input id="classTopic" placeholder="What is taught" {...form.register("topic")} />
           </Field>
           <Button type="submit" className="w-fit">

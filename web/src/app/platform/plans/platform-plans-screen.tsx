@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FIELD_INFO } from "@/lib/field-info";
 import {
   formatPlanPrices,
   formatPlanStorage,
@@ -240,7 +241,7 @@ export function PlatformPlansScreen() {
                   onChange={(event) => setDraft({ ...draft, priceAnnualInr: Number(event.target.value) })}
                 />
               </Field>
-              <Field label="Staff seats" htmlFor="plan-seats">
+              <Field label="Staff seats" htmlFor="plan-seats" info={FIELD_INFO.planStaffSeats}>
                 <Input
                   id="plan-seats"
                   type="number"
@@ -249,7 +250,7 @@ export function PlatformPlansScreen() {
                   onChange={(event) => setDraft({ ...draft, staffSeats: Number(event.target.value) })}
                 />
               </Field>
-              <Field label="Storage (GB)" htmlFor="plan-storage">
+              <Field label="Storage (GB)" htmlFor="plan-storage" info={FIELD_INFO.planStorage}>
                 <Input
                   id="plan-storage"
                   type="number"

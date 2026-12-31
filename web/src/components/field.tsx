@@ -45,7 +45,7 @@ function InfoHint({ text }: { text: string }) {
           <Info className="size-3.5" />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-56">
+      <TooltipContent side="top" className="max-w-72 text-pretty">
         {text}
       </TooltipContent>
     </Tooltip>

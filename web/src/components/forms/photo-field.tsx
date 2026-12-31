@@ -17,11 +17,13 @@ export function PhotoField({
   allowClear = false,
   invalidMessage = "Choose an image file",
   tooLargeMessage = "Use a photo under 1.5 MB",
+  info,
 }: {
   value: string;
   onChange: (value: string) => void;
   error?: string;
   onInvalid?: (message: string) => void;
+  info?: string;
   label?: string;
   emptyLabel?: string;
   addLabel?: string;
@@ -33,7 +35,7 @@ export function PhotoField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Field className="grid gap-1.5 sm:col-span-2" label={label} error={error}>
+    <Field className="grid gap-1.5 sm:col-span-2" label={label} info={info} error={error}>
       <div className="flex items-center gap-3">
         {value ? (
           <img src={value} alt="" className="size-16 rounded-lg object-cover" />

@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { accessLevel } from "@/lib/permissions";
 import { expenseSchema, type ExpenseInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -64,7 +65,7 @@ export function ExpenseFormScreen() {
             })}
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Date" error={form.formState.errors.date?.message}>
+              <Field label="Date" info="Date on the vendor bill or when the expense was paid." error={form.formState.errors.date?.message}>
                 <Controller
                   control={form.control}
                   name="date"
@@ -79,7 +80,7 @@ export function ExpenseFormScreen() {
                   )}
                 />
               </Field>
-              <Field label="Amount" htmlFor="amount" error={form.formState.errors.amount?.message}>
+              <Field label="Amount" htmlFor="amount" info="Total amount including tax, in rupees." error={form.formState.errors.amount?.message}>
                 <Input
                   id="amount"
                   type="number"
@@ -90,7 +91,12 @@ export function ExpenseFormScreen() {
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Invoice number" htmlFor="invoiceNumber" error={form.formState.errors.invoiceNumber?.message}>
+              <Field
+                label="Invoice number"
+                htmlFor="invoiceNumber"
+                info={FIELD_INFO.expenseInvoice}
+                error={form.formState.errors.invoiceNumber?.message}
+              >
                 <Input id="invoiceNumber" {...form.register("invoiceNumber")} />
               </Field>
               <Field
@@ -107,13 +113,13 @@ export function ExpenseFormScreen() {
                 />
               </Field>
             </div>
-            <Field label="Purpose" htmlFor="purpose" error={form.formState.errors.purpose?.message}>
+            <Field label="Purpose" htmlFor="purpose" info="What the spend was for, e.g. rent, ads, or materials." error={form.formState.errors.purpose?.message}>
               <Input id="purpose" {...form.register("purpose")} />
             </Field>
             <Field label="Notes" htmlFor="notes" error={form.formState.errors.notes?.message}>
               <Textarea id="notes" {...form.register("notes")} />
             </Field>
-            <Field label="Bills" error={form.formState.errors.bills?.message}>
+            <Field label="Bills" info="Upload scans or photos of invoices; they count toward academy storage." error={form.formState.errors.bills?.message}>
               <Controller
                 control={form.control}
                 name="bills"

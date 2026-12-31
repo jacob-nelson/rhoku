@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { scheduleAmounts } from "@/lib/records";
 import { formatDate, formatInr } from "@/lib/format";
 import { canManageAdmissions } from "@/lib/permissions";
@@ -129,7 +130,7 @@ export function AdmissionFormScreen() {
             <Field label="Email" htmlFor="email" error={errors.email?.message}>
               <Input id="email" type="email" {...form.register("email")} />
             </Field>
-            <Field label="Source" error={errors.source?.message}>
+            <Field label="Source" info={FIELD_INFO.enquirySource} error={errors.source?.message}>
               <Controller
                 control={form.control}
                 name="source"
@@ -215,13 +216,14 @@ export function AdmissionFormScreen() {
               className="grid gap-1.5 sm:col-span-2"
               label="Note"
               htmlFor="otherContactNote"
+              info="Context for the other contact, e.g. neighbour or relative."
               error={errors.otherContactNote?.message}
             >
               <Input id="otherContactNote" {...form.register("otherContactNote")} />
             </Field>
 
             <Section title="Course and batches" hint="Tick every batch this student will attend." />
-            <Field label="Course" error={errors.courseId?.message}>
+            <Field label="Course" info="Course the student is joining; sets default fee and fee plans." error={errors.courseId?.message}>
               <Controller
                 control={form.control}
                 name="courseId"
@@ -242,7 +244,7 @@ export function AdmissionFormScreen() {
                 )}
               />
             </Field>
-            <Field label="Joining date" error={errors.joinedOn?.message}>
+            <Field label="Joining date" info={FIELD_INFO.joiningDate} error={errors.joinedOn?.message}>
               <Controller
                 control={form.control}
                 name="joinedOn"
@@ -281,6 +283,7 @@ export function AdmissionFormScreen() {
             <Field
               className="grid gap-1.5 sm:col-span-2"
               label="Fee plan"
+              info={FIELD_INFO.feePlan}
               error={errors.feePlanId?.message}
               hint={
                 plan && Number.isFinite(agreedFee)
@@ -304,7 +307,7 @@ export function AdmissionFormScreen() {
                 )}
               />
             </Field>
-            <Field label="Agreed fee" htmlFor="agreedFee" error={errors.agreedFee?.message}>
+            <Field label="Agreed fee" htmlFor="agreedFee" info={FIELD_INFO.agreedFee} error={errors.agreedFee?.message}>
               <Input
                 id="agreedFee"
                 type="number"
@@ -313,7 +316,7 @@ export function AdmissionFormScreen() {
                 {...form.register("agreedFee", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Referral bonus" htmlFor="referralBonus" error={errors.referralBonus?.message}>
+            <Field label="Referral bonus" htmlFor="referralBonus" info={FIELD_INFO.referralBonus} error={errors.referralBonus?.message}>
               <Input
                 id="referralBonus"
                 type="number"
@@ -322,7 +325,7 @@ export function AdmissionFormScreen() {
                 {...form.register("referralBonus", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Referrer" htmlFor="referrerName" error={errors.referrerName?.message}>
+            <Field label="Referrer" htmlFor="referrerName" info={FIELD_INFO.referrerName} error={errors.referrerName?.message}>
               <Input id="referrerName" {...form.register("referrerName")} />
             </Field>
             <div className="flex justify-end sm:col-span-2">

@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { canManageAdmissions } from "@/lib/permissions";
 import { discontinueSchema, type DiscontinueInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -103,7 +104,7 @@ function DiscontinueDialog({
           </DialogDescription>
         </DialogHeader>
         <form id="discontinue-form" className="grid gap-4" noValidate onSubmit={form.handleSubmit(onConfirm)}>
-          <Field label="Date" error={errors.discontinuedOn?.message}>
+          <Field label="Date" info="Last day the student is considered active on the batch." error={errors.discontinuedOn?.message}>
             <Controller
               control={form.control}
               name="discontinuedOn"
@@ -117,7 +118,7 @@ function DiscontinueDialog({
               )}
             />
           </Field>
-          <Field label="Reason" htmlFor="discontinueReason" error={errors.discontinueReason?.message}>
+          <Field label="Reason" htmlFor="discontinueReason" info={FIELD_INFO.discontinueReason} error={errors.discontinueReason?.message}>
             <Textarea id="discontinueReason" rows={3} {...form.register("discontinueReason")} />
           </Field>
         </form>

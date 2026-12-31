@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { isoDate } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
+import { FIELD_INFO } from "@/lib/field-info";
 import { canManageAdmissions } from "@/lib/permissions";
 import { attendanceSchema, type AttendanceInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -155,14 +156,14 @@ function AttendanceForm({
         form.reset({ ...values, note: "" });
       })}
     >
-      <Field label="Date" error={errors.date?.message}>
+      <Field label="Date" info="Class date for this attendance mark." error={errors.date?.message}>
         <Controller
           control={form.control}
           name="date"
           render={({ field }) => <DateField label="Date" value={field.value} onChange={field.onChange} />}
         />
       </Field>
-      <Field label="Batch" error={errors.batchId?.message}>
+      <Field label="Batch" info="Which batch session this mark applies to." error={errors.batchId?.message}>
         <Controller
           control={form.control}
           name="batchId"
@@ -177,7 +178,7 @@ function AttendanceForm({
           )}
         />
       </Field>
-      <Field label="Status" error={errors.status?.message}>
+      <Field label="Status" info={FIELD_INFO.attendanceStatus} error={errors.status?.message}>
         <Controller
           control={form.control}
           name="status"

@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatDate } from "@/lib/format";
 import { onBatch, studentForAdmission, testMarkLabel } from "@/lib/records";
 import {
@@ -275,17 +276,17 @@ export function TestForm({
       })}
     >
       <div className={embedded ? "grid gap-4" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"}>
-        <Field label="Assessment name" htmlFor="testTitle" error={errors.title?.message}>
+        <Field label="Assessment name" htmlFor="testTitle" info="Name shown on batch and admission test lists." error={errors.title?.message}>
           <Input id="testTitle" placeholder="Week 4 mock" {...form.register("title")} />
         </Field>
-        <Field label="Date" error={errors.conductedOn?.message}>
+        <Field label="Date" info="When the assessment was or will be conducted." error={errors.conductedOn?.message}>
           <Controller
             control={form.control}
             name="conductedOn"
             render={({ field }) => <DateField label="Date" value={field.value} onChange={field.onChange} />}
           />
         </Field>
-        <Field label="Conducted by" error={errors.staffId?.message}>
+        <Field label="Conducted by" info="Faculty member who ran or owns this assessment." error={errors.staffId?.message}>
           <Controller
             control={form.control}
             name="staffId"
@@ -299,7 +300,7 @@ export function TestForm({
             )}
           />
         </Field>
-        <Field label="Maximum" htmlFor="testMax" error={errors.maxMarks?.message}>
+        <Field label="Maximum" htmlFor="testMax" info={FIELD_INFO.assessmentMax} error={errors.maxMarks?.message}>
           <Controller
             control={form.control}
             name="maxMarks"
@@ -413,7 +414,12 @@ export function AssessmentMarksForm({
                 </label>
               )}
             />
-            <Field label="Mark" htmlFor={`test-mark-${test.id}-${index}`} error={errors.results?.[index]?.marks?.message}>
+            <Field
+              label="Mark"
+              htmlFor={`test-mark-${test.id}-${index}`}
+              info="Leave blank or mark absent if the student did not sit the test."
+              error={errors.results?.[index]?.marks?.message}
+            >
               <Controller
                 control={form.control}
                 name={`results.${index}.marks`}
@@ -487,7 +493,12 @@ function RescheduleForm({
       {cancelled ? (
         <p className="text-sm text-muted-foreground">Saving a new date puts this assessment back on the schedule.</p>
       ) : null}
-      <Field label="New date" error={form.formState.errors.conductedOn?.message} className="max-w-xs">
+      <Field
+        label="New date"
+        info="Reschedule the assessment to this date."
+        error={form.formState.errors.conductedOn?.message}
+        className="max-w-xs"
+      >
         <Controller
           control={form.control}
           name="conductedOn"
@@ -527,7 +538,12 @@ function RemarksForm({ test, onClose }: { test: BatchTest; onClose: () => void }
         onClose();
       })}
     >
-      <Field label="Remarks" htmlFor={`test-note-${test.id}`} error={form.formState.errors.remarks?.message}>
+      <Field
+        label="Remarks"
+        htmlFor={`test-note-${test.id}`}
+        info="Shared notes for this assessment, e.g. difficulty or coverage."
+        error={form.formState.errors.remarks?.message}
+      >
         <Textarea
           id={`test-note-${test.id}`}
           placeholder="Why the date changed, or anything the batch should remember"

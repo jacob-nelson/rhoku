@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { accessLevel, canManageGoogleConnection, canReplyToReviews } from "@/lib/permissions";
 import { REVIEW_REPLY_LIMIT, locationFor, replyBlockedReason, replyStatus } from "@/lib/reviews";
@@ -242,7 +243,7 @@ export function ReviewScreen({ id }: { id: string }) {
             <DialogTitle>Decline this reply</DialogTitle>
             <DialogDescription>The reason is stored on the review and in the audit trail.</DialogDescription>
           </DialogHeader>
-          <Field label="Reason" htmlFor="decline-reason">
+          <Field label="Reason" htmlFor="decline-reason" info="Why this draft reply was declined—visible in audit.">
             <Textarea
               id="decline-reason"
               value={reason}
@@ -318,7 +319,12 @@ function ReplyComposer({
             onSubmit(text);
           }}
         >
-          <Field label="Reply" htmlFor="review-reply" hint={`${text.trim().length} / ${REVIEW_REPLY_LIMIT.toLocaleString("en-IN")} characters`}>
+          <Field
+            label="Reply"
+            htmlFor="review-reply"
+            info={FIELD_INFO.reviewReply}
+            hint={`${text.trim().length} / ${REVIEW_REPLY_LIMIT.toLocaleString("en-IN")} characters`}
+          >
             <Textarea
               id="review-reply"
               value={text}

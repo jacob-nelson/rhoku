@@ -8,6 +8,7 @@ import { DateField } from "@/components/forms/date-field";
 import { OptionSelect } from "@/components/forms/option-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FIELD_INFO } from "@/lib/field-info";
 import { ledgerSchema, type LedgerInput } from "@/lib/schemas";
 import { PAYMENT_MODES } from "@/lib/types";
 import { isoDate } from "@/lib/dates";
@@ -46,7 +47,7 @@ export function LedgerForm({
   return (
     <form className="grid gap-4" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Entry" error={errors.kind?.message}>
+        <Field label="Entry" info={FIELD_INFO.ledgerKind} error={errors.kind?.message}>
           <Controller
             control={form.control}
             name="kind"
@@ -62,7 +63,7 @@ export function LedgerForm({
             )}
           />
         </Field>
-        <Field label="Mode" error={errors.mode?.message}>
+        <Field label="Mode" info={FIELD_INFO.ledgerMode} error={errors.mode?.message}>
           <Controller
             control={form.control}
             name="mode"
@@ -78,7 +79,7 @@ export function LedgerForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Amount" htmlFor="amount" error={errors.amount?.message}>
+        <Field label="Amount" htmlFor="amount" info={FIELD_INFO.ledgerAmount} error={errors.amount?.message}>
           <Input
             id="amount"
             type="number"
@@ -88,7 +89,7 @@ export function LedgerForm({
             className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </Field>
-        <Field label="Date" error={errors.date?.message}>
+        <Field label="Date" info="Date the payment or refund was received, not the receipt print date." error={errors.date?.message}>
           <Controller
             control={form.control}
             name="date"
@@ -104,10 +105,10 @@ export function LedgerForm({
           />
         </Field>
       </div>
-      <Field label="Reference" htmlFor="reference" error={errors.reference?.message}>
+      <Field label="Reference" htmlFor="reference" info={FIELD_INFO.ledgerReference} error={errors.reference?.message}>
         <Input id="reference" placeholder="UPI ref, cheque no., transaction id" {...form.register("reference")} />
       </Field>
-      <Field label="Note" htmlFor="note" error={errors.note?.message}>
+      <Field label="Note" htmlFor="note" info={FIELD_INFO.ledgerNote} error={errors.note?.message}>
         <Input id="note" {...form.register("note")} />
       </Field>
       <div className="flex justify-end">

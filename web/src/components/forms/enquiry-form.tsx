@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELD_INFO } from "@/lib/field-info";
 import { canManageCourses } from "@/lib/permissions";
 import { enquirySchema, type EnquiryInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -46,7 +47,7 @@ export function EnquiryForm({
       noValidate
       onSubmit={form.handleSubmit(onSubmit)}
     >
-      <Field label="Enquiry date" error={errors.enquiryDate?.message}>
+      <Field label="Enquiry date" info={FIELD_INFO.enquiryDate} error={errors.enquiryDate?.message}>
         <Controller
           control={form.control}
           name="enquiryDate"
@@ -70,7 +71,7 @@ export function EnquiryForm({
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" {...form.register("email")} aria-invalid={!!errors.email} />
       </Field>
-      <Field label="Source" error={errors.source?.message}>
+      <Field label="Source" info={FIELD_INFO.enquirySource} error={errors.source?.message}>
         <Controller
           control={form.control}
           name="source"
@@ -87,6 +88,7 @@ export function EnquiryForm({
       </Field>
       <Field
         label="Course"
+        info="Interested course—used on the enquiry board and when admitting."
         error={errors.course?.message}
         hint={
           courseNames.length === 0 && !canCreateCourse
@@ -120,11 +122,7 @@ export function EnquiryForm({
           )}
         />
       </Field>
-      <Field
-        label="Status"
-        error={errors.status?.message}
-        hint="Joined is set from the enquiry itself, so the admission is created with it."
-      >
+      <Field label="Status" info={FIELD_INFO.enquiryStatus} error={errors.status?.message}>
         <Controller
           control={form.control}
           name="status"
@@ -155,11 +153,7 @@ export function EnquiryForm({
           )}
         />
       </div>
-      <Field
-        label="Follow-up date"
-        hint="When someone will contact the student again."
-        error={errors.followUpDate?.message}
-      >
+      <Field label="Follow-up date" info={FIELD_INFO.followUpDate} error={errors.followUpDate?.message}>
         <Controller
           control={form.control}
           name="followUpDate"
@@ -174,11 +168,7 @@ export function EnquiryForm({
           )}
         />
       </Field>
-      <Field
-        label="Next-action date"
-        hint="When the planned step should happen, such as a visit or document handover."
-        error={errors.nextActionDate?.message}
-      >
+      <Field label="Next-action date" info={FIELD_INFO.nextActionDate} error={errors.nextActionDate?.message}>
         <Controller
           control={form.control}
           name="nextActionDate"
@@ -197,6 +187,7 @@ export function EnquiryForm({
         className="grid gap-1.5 sm:col-span-2"
         label="Next action"
         htmlFor="nextAction"
+        info={FIELD_INFO.nextAction}
         error={errors.nextAction?.message}
       >
         <Input id="nextAction" {...form.register("nextAction")} />
@@ -205,6 +196,7 @@ export function EnquiryForm({
         className="grid gap-1.5 sm:col-span-2"
         label="Remarks"
         htmlFor="remarks"
+        info="Free-form notes visible on the enquiry profile and activity."
         error={errors.remarks?.message}
       >
         <Textarea id="remarks" rows={4} {...form.register("remarks")} />

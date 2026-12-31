@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate, formatInr, formatMonth } from "@/lib/format";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { currentRevision, nextRevision, offeredRevision } from "@/lib/records";
 import {
   salaryRevisionSchema,
@@ -221,7 +222,12 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
             })}
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Offered" htmlFor="salary-offered" error={revisionForm.formState.errors.amount?.message}>
+              <Field
+                label="Offered"
+                htmlFor="salary-offered"
+                info="Starting salary offer before revisions or payouts."
+                error={revisionForm.formState.errors.amount?.message}
+              >
                 <Input
                   id="salary-offered"
                   type="number"
@@ -230,7 +236,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                   {...revisionForm.register("amount", { valueAsNumber: true })}
                 />
               </Field>
-              <Field label="Since" error={revisionForm.formState.errors.effectiveOn?.message}>
+              <Field label="Since" info="Date this offered amount applies from." error={revisionForm.formState.errors.effectiveOn?.message}>
                 <Controller
                   control={revisionForm.control}
                   name="effectiveOn"
@@ -238,7 +244,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 />
               </Field>
             </div>
-            <Field label="Reason" htmlFor="salary-reason" error={revisionForm.formState.errors.reason?.message}>
+            <Field label="Reason" htmlFor="salary-reason" info={FIELD_INFO.salaryRevision} error={revisionForm.formState.errors.reason?.message}>
               <Input id="salary-reason" {...revisionForm.register("reason")} />
             </Field>
             <div className="flex justify-end gap-2">
@@ -316,7 +322,12 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               })}
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="New salary" htmlFor="revision-amount" error={revisionForm.formState.errors.amount?.message}>
+                <Field
+                  label="New salary"
+                  htmlFor="revision-amount"
+                  info="Revised monthly gross; future payouts use the effective revision."
+                  error={revisionForm.formState.errors.amount?.message}
+                >
                   <Input
                     id="revision-amount"
                     type="number"
@@ -325,7 +336,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                     {...revisionForm.register("amount", { valueAsNumber: true })}
                   />
                 </Field>
-                <Field label="Effective from" error={revisionForm.formState.errors.effectiveOn?.message}>
+                <Field label="Effective from" info="First day the new salary applies." error={revisionForm.formState.errors.effectiveOn?.message}>
                   <Controller
                     control={revisionForm.control}
                     name="effectiveOn"
@@ -335,7 +346,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                   />
                 </Field>
               </div>
-              <Field label="Reason" htmlFor="revision-reason" error={revisionForm.formState.errors.reason?.message}>
+              <Field label="Reason" htmlFor="revision-reason" info="Why the salary changed—shown in revision history." error={revisionForm.formState.errors.reason?.message}>
                 <Input id="revision-reason" {...revisionForm.register("reason")} />
               </Field>
               <div className="flex justify-end gap-2">
@@ -395,19 +406,19 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               })}
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Paid on" error={transferForm.formState.errors.paidOn?.message}>
+                <Field label="Paid on" info="Date salary was transferred or handed over." error={transferForm.formState.errors.paidOn?.message}>
                   <Controller
                     control={transferForm.control}
                     name="paidOn"
                     render={({ field }) => <DateField label="Paid on" value={field.value} onChange={field.onChange} />}
                   />
                 </Field>
-                <Field label="Salary for" htmlFor="salary-period" error={transferForm.formState.errors.period?.message}>
+                <Field label="Salary for" htmlFor="salary-period" info={FIELD_INFO.salaryTransferPeriod} error={transferForm.formState.errors.period?.message}>
                   <Input id="salary-period" type="month" {...transferForm.register("period")} />
                 </Field>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Amount" htmlFor="transfer-amount" error={transferForm.formState.errors.amount?.message}>
+                <Field label="Amount" htmlFor="transfer-amount" info="Net amount paid for this period." error={transferForm.formState.errors.amount?.message}>
                   <Input
                     id="transfer-amount"
                     type="number"
@@ -416,7 +427,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                     {...transferForm.register("amount", { valueAsNumber: true })}
                   />
                 </Field>
-                <Field label="Paid by" error={transferForm.formState.errors.mode?.message}>
+                <Field label="Paid by" info="How salary was disbursed—cash, bank transfer, or UPI." error={transferForm.formState.errors.mode?.message}>
                   <Controller
                     control={transferForm.control}
                     name="mode"
@@ -427,7 +438,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
                 </Field>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Reference" htmlFor="transfer-reference" error={transferForm.formState.errors.reference?.message}>
+                <Field label="Reference" htmlFor="transfer-reference" info="Bank UTR or cheque number for this payout." error={transferForm.formState.errors.reference?.message}>
                   <Input id="transfer-reference" {...transferForm.register("reference")} />
                 </Field>
                 <Field label="Note" htmlFor="transfer-note" error={transferForm.formState.errors.note?.message}>
@@ -502,7 +513,7 @@ export function StaffPay({ person, canWrite }: { person: StaffUser; canWrite: bo
               <Field label="Account number" htmlFor="edit-account-number" error={bankForm.formState.errors.accountNumber?.message}>
                 <Input id="edit-account-number" inputMode="numeric" {...bankForm.register("accountNumber")} />
               </Field>
-              <Field label="IFSC" htmlFor="edit-ifsc" error={bankForm.formState.errors.ifsc?.message}>
+              <Field label="IFSC" htmlFor="edit-ifsc" info={FIELD_INFO.ifsc} error={bankForm.formState.errors.ifsc?.message}>
                 <Input id="edit-ifsc" {...bankForm.register("ifsc")} />
               </Field>
             </div>

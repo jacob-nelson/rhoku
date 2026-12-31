@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { accessLevel } from "@/lib/permissions";
 import { staffSchema, type StaffInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -182,7 +183,7 @@ export function StaffFormScreen() {
               ) : null}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Joining date" error={form.formState.errors.joinedOn?.message}>
+              <Field label="Joining date" info="Date they join the organization." error={form.formState.errors.joinedOn?.message}>
                 <Controller
                   control={form.control}
                   name="joinedOn"
@@ -231,13 +232,13 @@ export function StaffFormScreen() {
                 <Field label="Account number" htmlFor="account-number" error={form.formState.errors.bank?.accountNumber?.message}>
                   <Input id="account-number" inputMode="numeric" {...form.register("bank.accountNumber")} />
                 </Field>
-                <Field label="IFSC" htmlFor="ifsc" error={form.formState.errors.bank?.ifsc?.message}>
+                <Field label="IFSC" htmlFor="ifsc" info={FIELD_INFO.ifsc} error={form.formState.errors.bank?.ifsc?.message}>
                   <Input id="ifsc" {...form.register("bank.ifsc")} />
                 </Field>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Type" error={form.formState.errors.kind?.message}>
+              <Field label="Type" info="Teaching staff usually take classes; non-teaching cover desk roles." error={form.formState.errors.kind?.message}>
                 <Controller
                   control={form.control}
                   name="kind"
@@ -246,7 +247,7 @@ export function StaffFormScreen() {
                   )}
                 />
               </Field>
-              <Field label="Desk role" error={form.formState.errors.role?.message}>
+              <Field label="Desk role" info={FIELD_INFO.staffDeskRole} error={form.formState.errors.role?.message}>
                 <Controller
                   control={form.control}
                   name="role"
@@ -257,10 +258,10 @@ export function StaffFormScreen() {
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
+              <Field label="Email" htmlFor="email" info="Desk sign-in email—must be unique in this academy." error={form.formState.errors.email?.message}>
                 <Input id="email" type="email" {...form.register("email")} />
               </Field>
-              <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+              <Field label="Password" htmlFor="password" info={FIELD_INFO.staffPassword} error={form.formState.errors.password?.message}>
                 <Input id="password" type="password" {...form.register("password")} />
               </Field>
             </div>

@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDate } from "@/lib/dates";
+import { FIELD_INFO } from "@/lib/field-info";
 import { formatDate, formatInr } from "@/lib/format";
 import { scheduleAmounts } from "@/lib/records";
 import { followUpSchema, joinSchema, type FollowUpInput, type JoinInput } from "@/lib/schemas";
@@ -58,7 +59,7 @@ export function FollowUpForm({
 
   return (
     <form className="grid gap-4" noValidate onSubmit={form.handleSubmit(onSubmit)}>
-      <Field label="Lead temperature" hint="Separate from status — how likely they are to join.">
+      <Field label="Lead temperature" info={FIELD_INFO.leadTemperature}>
         <Controller
           control={form.control}
           name="temperature"
@@ -72,7 +73,7 @@ export function FollowUpForm({
           )}
         />
       </Field>
-      <Field label="Temperature note" htmlFor="temperatureNote">
+      <Field label="Temperature note" htmlFor="temperatureNote" info={FIELD_INFO.temperatureNote}>
         <Textarea id="temperatureNote" rows={2} {...form.register("temperatureNote")} />
       </Field>
       <Controller
@@ -90,7 +91,7 @@ export function FollowUpForm({
         )}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Follow-up date" hint="When someone will contact the student again.">
+        <Field label="Follow-up date" info={FIELD_INFO.followUpDate}>
           <Controller
             control={form.control}
             name="followUpDate"
@@ -104,7 +105,7 @@ export function FollowUpForm({
             )}
           />
         </Field>
-        <Field label="Next-action date" hint="When the planned step should happen.">
+        <Field label="Next-action date" info={FIELD_INFO.nextActionDate}>
           <Controller
             control={form.control}
             name="nextActionDate"
@@ -119,10 +120,10 @@ export function FollowUpForm({
           />
         </Field>
       </div>
-      <Field label="Next action" htmlFor="nextAction">
+      <Field label="Next action" htmlFor="nextAction" info={FIELD_INFO.nextAction}>
         <Input id="nextAction" {...form.register("nextAction")} />
       </Field>
-      <Field label="Remarks" htmlFor="remarks">
+      <Field label="Remarks" htmlFor="remarks" info="Updates saved here appear on the enquiry activity log.">
         <Textarea id="remarks" rows={4} {...form.register("remarks")} />
       </Field>
       <div className="flex justify-end">
@@ -175,7 +176,7 @@ export function JoinDialog({
           </DialogDescription>
         </DialogHeader>
         <form id="join-form" className="grid gap-4" noValidate onSubmit={form.handleSubmit(onConfirm)}>
-          <Field label="Joining date" error={errors.joinedOn?.message}>
+          <Field label="Joining date" info={FIELD_INFO.joiningDate} error={errors.joinedOn?.message}>
             <Controller
               control={form.control}
               name="joinedOn"
@@ -190,7 +191,7 @@ export function JoinDialog({
               )}
             />
           </Field>
-          <Field label="Batch" error={errors.batch?.message}>
+          <Field label="Batch" info="Batch(es) the student will attend for classes and attendance." error={errors.batch?.message}>
             <Controller
               control={form.control}
               name="batch"
@@ -207,6 +208,7 @@ export function JoinDialog({
           </Field>
           <Field
             label="Fee plan"
+            info={FIELD_INFO.feePlan}
             error={errors.feePlanId?.message}
             hint={
               plan && Number.isFinite(agreedFee)
@@ -233,7 +235,7 @@ export function JoinDialog({
               )}
             />
           </Field>
-          <Field label="Agreed course fee" htmlFor="agreedFee" error={errors.agreedFee?.message}>
+          <Field label="Agreed course fee" htmlFor="agreedFee" info={FIELD_INFO.agreedFee} error={errors.agreedFee?.message}>
             <Input
               id="agreedFee"
               type="number"
@@ -242,7 +244,7 @@ export function JoinDialog({
               className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </Field>
-          <Field label="Referral bonus" htmlFor="referralBonus" error={errors.referralBonus?.message}>
+          <Field label="Referral bonus" htmlFor="referralBonus" info={FIELD_INFO.referralBonus} error={errors.referralBonus?.message}>
             <Input
               id="referralBonus"
               type="number"
@@ -251,7 +253,7 @@ export function JoinDialog({
               className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </Field>
-          <Field label="Referrer" htmlFor="referrerName" error={errors.referrerName?.message}>
+          <Field label="Referrer" htmlFor="referrerName" info={FIELD_INFO.referrerName} error={errors.referrerName?.message}>
             <Input id="referrerName" {...form.register("referrerName")} />
           </Field>
         </form>

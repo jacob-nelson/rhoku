@@ -10,6 +10,7 @@ import { AccessDenied } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { FIELD_INFO } from "@/lib/field-info";
 import { accessLevel } from "@/lib/permissions";
 import { leadTemperatureSettingsSchema, type LeadTemperatureSettingsInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
@@ -49,10 +50,10 @@ export function LeadTemperatureSettingsScreen() {
           return (
             <section key={key} className="grid gap-4 rounded-xl border p-4">
               <h2 className="text-lg font-medium">{label}</h2>
-              <Field label="Description for counsellors">
+              <Field label="Description for counsellors" info={FIELD_INFO.temperatureDescription}>
                 <Textarea rows={2} {...form.register(`${key}.description`)} />
               </Field>
-              <Field label="Days until next follow-up" hint="Rhoku picks this when temperature is set.">
+              <Field label="Days until next follow-up" info={FIELD_INFO.temperatureFollowUpDays}>
                 <Input
                   type="number"
                   min={1}
@@ -65,10 +66,7 @@ export function LeadTemperatureSettingsScreen() {
 
         <section className="grid gap-4 rounded-xl border p-4">
           <h2 className="text-lg font-medium">Automatic cooling suggestion</h2>
-          <Field
-            label="Hot inactivity days"
-            hint="After this many days without activity on a hot lead, Rhoku flags it to move to warm (counsellor applies manually)."
-          >
+          <Field label="Hot inactivity days" info={FIELD_INFO.hotInactivityDays}>
             <Input type="number" min={1} {...form.register("hotInactivityDays", { valueAsNumber: true })} />
           </Field>
         </section>
@@ -79,7 +77,11 @@ export function LeadTemperatureSettingsScreen() {
             Use {"{{name}}"}, {"{{course}}"}, {"{{academy}}"}, and {"{{batchDate}}"} in each template.
           </p>
           {(["hot", "warm", "cold"] as const).map((key) => (
-            <Field key={key} label={`${key.charAt(0).toUpperCase()}${key.slice(1)} template`}>
+            <Field
+              key={key}
+              label={`${key.charAt(0).toUpperCase()}${key.slice(1)} template`}
+              info={FIELD_INFO.whatsappTemplate}
+            >
               <Controller
                 control={form.control}
                 name={`whatsappTemplates.${key}`}
