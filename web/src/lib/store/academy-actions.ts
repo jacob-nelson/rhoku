@@ -12,7 +12,7 @@ import {
 } from "@/lib/api-map";
 import { DEMO_PASSWORD } from "@/lib/demo/accounts";
 import { temperatureToApi } from "@/lib/lead-temperature";
-import type { LeadTemperatureSettingsInput } from "@/lib/schemas";
+import type { FeeCollectionRulesInput, LeadTemperatureSettingsInput } from "@/lib/schemas";
 import type { AcademyData, EnquiryTemperature } from "@/lib/types";
 import { fail } from "./helpers";
 import type { AcademyContextValue, Run } from "./types";
@@ -37,6 +37,7 @@ export function createAcademyActions({
   | "updateEnquiry"
   | "setEnquiryTemperature"
   | "updateLeadTemperatureSettings"
+  | "updateFeeCollectionRules"
   | "saveFollowUp"
   | "markJoined"
   | "recordAdmissionPayment"
@@ -148,6 +149,14 @@ export function createAcademyActions({
           }),
         }),
       ),
+    updateFeeCollectionRules: async (input) =>
+      run(async () => {
+        await api("/academy/settings/fee-collection", {
+          method: "PATCH",
+          body: JSON.stringify(input),
+        });
+        await refreshAcademy();
+      }),
     updateEnquiry: async (enquiry) => {
       const course = academy.courses.find((item) => item.name === enquiry.course);
       await api(`/academy/enquiries/${enquiry.id}`, {
@@ -217,8 +226,8 @@ export function createAcademyActions({
       }
     },
     recordAdmissionPayment: async (admissionId, input) =>
-      run(() =>
-        api(`/academy/admissions/${admissionId}/payments`, {
+      run(async () => {
+        await api(`/academy/admissions/${admissionId}/payments`, {
           method: "POST",
           body: JSON.stringify({
             amount: input.amount,
@@ -226,9 +235,11 @@ export function createAcademyActions({
             mode: MODE_TO_API[input.mode],
             kind: input.kind,
             note: input.note,
+            reference: input.reference,
           }),
-        }),
-      ),
+        });
+        await refreshAcademy();
+      }),
     addExpense: async (input) => {
       const created = await api<{ code: string }>("/academy/expenses", {
         method: "POST",

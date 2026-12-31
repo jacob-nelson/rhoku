@@ -230,21 +230,55 @@ export const joinSchema = z
     message: "Name the referrer when a bonus is recorded",
   });
 
-export function ledgerSchema(balance: number, paid: number) {
+export function ledgerSchema(
+  balance: number,
+  paid: number,
+  options?: {
+    overpaymentPolicy?: "block" | "advance";
+    minPaymentAmount?: number | null;
+    admissionMinimumAmount?: number | null;
+    isFirstPayment?: boolean;
+  },
+) {
+  const overpaymentPolicy = options?.overpaymentPolicy ?? "block";
   return z
     .object({
       kind: z.enum(["payment", "refund"]),
       amount: rupee("Enter an amount"),
       date: z.string().min(1, "Enter the date"),
       mode: z.enum(PAYMENT_MODES, "Choose how it was received"),
+      reference: z.string().trim().max(80, "Keep the reference within 80 characters"),
       note: z.string().trim().max(200, "Keep the note within 200 characters"),
     })
     .superRefine((value, ctx) => {
-      if (value.kind === "payment" && value.amount > balance) {
+      if (value.kind === "payment" && overpaymentPolicy === "block" && value.amount > balance) {
         ctx.addIssue({
           code: "custom",
           path: ["amount"],
           message: "Amount is higher than the balance",
+        });
+      }
+      if (
+        value.kind === "payment" &&
+        options?.minPaymentAmount != null &&
+        value.amount < options.minPaymentAmount
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["amount"],
+          message: `Minimum payment is ₹${options.minPaymentAmount}`,
+        });
+      }
+      if (
+        value.kind === "payment" &&
+        options?.isFirstPayment &&
+        options.admissionMinimumAmount != null &&
+        value.amount < options.admissionMinimumAmount
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["amount"],
+          message: `At least ₹${options.admissionMinimumAmount} is required at admission`,
         });
       }
       if (value.kind === "refund" && value.amount > paid) {
@@ -256,6 +290,17 @@ export function ledgerSchema(balance: number, paid: number) {
       }
     });
 }
+
+const feeRuleToggle = z.union([z.number().int().positive(), z.literal(null)]);
+
+export const feeCollectionRulesSchema = z.object({
+  minPaymentAmount: feeRuleToggle,
+  admissionMinimumAmount: feeRuleToggle,
+  clearByMode: z.enum(["off", "courseEnd", "fixedDate"]),
+  overpaymentPolicy: z.enum(["block", "advance"]),
+  reminderInactiveDays: feeRuleToggle,
+  reminderBeforeClearByDays: feeRuleToggle,
+});
 
 const billFile = z.object({
   name: z.string().min(1),
@@ -519,6 +564,7 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 export type FollowUpInput = z.infer<typeof followUpSchema>;
 export type LeadTemperatureSettingsInput = z.infer<typeof leadTemperatureSettingsSchema>;
+export type FeeCollectionRulesInput = z.infer<typeof feeCollectionRulesSchema>;
 export type JoinInput = z.infer<typeof joinSchema>;
 export type LedgerInput = z.infer<ReturnType<typeof ledgerSchema>>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

@@ -1,3 +1,4 @@
+import { DEFAULT_FEE_COLLECTION_RULES } from "@/lib/fee-ledger";
 import { DEFAULT_LEAD_TEMPERATURE_SETTINGS } from "@/lib/lead-temperature";
 import { copyPermissions, DEFAULT_EXPORT_ROLES } from "@/lib/permissions";
 import type { AcademyData } from "@/lib/types";
@@ -19,6 +20,7 @@ export function emptyAcademy(): AcademyData {
     enquiryLogs: [],
     enquiryTemperatureHistory: [],
     leadTemperatureSettings: DEFAULT_LEAD_TEMPERATURE_SETTINGS,
+    feeCollectionRules: DEFAULT_FEE_COLLECTION_RULES,
     googleConnection: {
       status: "disconnected",
       accountEmail: "",

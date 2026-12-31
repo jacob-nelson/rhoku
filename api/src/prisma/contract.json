@@ -266,6 +266,23 @@
               }
             ]
           },
+          "AdmissionFeePlanType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "oneTime",
+                "value": "oneTime"
+              },
+              {
+                "name": "fixedInstalments",
+                "value": "fixedInstalments"
+              },
+              {
+                "name": "flexible",
+                "value": "flexible"
+              }
+            ]
+          },
           "AdmissionStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -484,12 +501,24 @@
             "codecId": "pg/text@1",
             "members": [
               {
+                "name": "charge",
+                "value": "charge"
+              },
+              {
+                "name": "discount",
+                "value": "discount"
+              },
+              {
                 "name": "payment",
                 "value": "payment"
               },
               {
                 "name": "refund",
                 "value": "refund"
+              },
+              {
+                "name": "adjustment",
+                "value": "adjustment"
               }
             ]
           },
@@ -777,6 +806,13 @@
                   "kind": "scalar"
                 }
               },
+              "clearByDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
               "code": {
                 "nullable": false,
                 "type": {
@@ -824,6 +860,26 @@
                 }
               },
               "feePlanName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "feePlanType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AdmissionFeePlanType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "feeStatementToken": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1121,6 +1177,9 @@
                 "branchId": {
                   "column": "branchId"
                 },
+                "clearByDate": {
+                  "column": "clearByDate"
+                },
                 "code": {
                   "column": "code"
                 },
@@ -1141,6 +1200,12 @@
                 },
                 "feePlanName": {
                   "column": "feePlanName"
+                },
+                "feePlanType": {
+                  "column": "feePlanType"
+                },
+                "feeStatementToken": {
+                  "column": "feeStatementToken"
                 },
                 "id": {
                   "column": "id"
@@ -4906,6 +4971,13 @@
                   "kind": "scalar"
                 }
               },
+              "reference": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "reversesEntryId": {
                 "nullable": true,
                 "type": {
@@ -5091,6 +5163,9 @@
                 },
                 "receivedByStaffId": {
                   "column": "receivedByStaffId"
+                },
+                "reference": {
+                  "column": "reference"
                 },
                 "reversesEntryId": {
                   "column": "reversesEntryId"
@@ -10813,6 +10888,11 @@
             "admissions": {
               "checks": [
                 {
+                  "expression": "\"feePlanType\" IN ('oneTime', 'fixedInstalments', 'flexible')",
+                  "name": "admissions_feePlanType_check_80f90ca3",
+                  "prefix": "admissions_feePlanType_check"
+                },
+                {
                   "expression": "\"source\" IN ('walkIn', 'phone', 'website', 'referral', 'instagram', 'google', 'whatsapp')",
                   "name": "admissions_source_check_38f8b06e",
                   "prefix": "admissions_source_check"
@@ -10837,6 +10917,11 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "clearByDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
                 },
                 "code": {
                   "codecId": "pg/text@1",
@@ -10887,6 +10972,26 @@
                     "kind": "literal",
                     "value": ""
                   },
+                  "nullable": false
+                },
+                "feePlanType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "fixedInstalments"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AdmissionFeePlanType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "feeStatementToken": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "id": {
@@ -11115,6 +11220,11 @@
                 ]
               },
               "uniques": [
+                {
+                  "columns": [
+                    "feeStatementToken"
+                  ]
+                },
                 {
                   "columns": [
                     "tenantId",
@@ -14025,8 +14135,8 @@
             "ledger_entries": {
               "checks": [
                 {
-                  "expression": "\"kind\" IN ('payment', 'refund')",
-                  "name": "ledger_entries_kind_check_37ce4c72",
+                  "expression": "\"kind\" IN ('charge', 'discount', 'payment', 'refund', 'adjustment')",
+                  "name": "ledger_entries_kind_check_1f1df56c",
                   "prefix": "ledger_entries_kind_check"
                 },
                 {
@@ -14125,6 +14235,15 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
+                },
+                "reference": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
                 },
                 "reversesEntryId": {
                   "codecId": "pg/uuid@1",
@@ -18143,6 +18262,14 @@
                 "write"
               ]
             },
+            "AdmissionFeePlanType": {
+              "kind": "valueSet",
+              "values": [
+                "oneTime",
+                "fixedInstalments",
+                "flexible"
+              ]
+            },
             "AdmissionStatus": {
               "kind": "valueSet",
               "values": [
@@ -18237,8 +18364,11 @@
             "LedgerKind": {
               "kind": "valueSet",
               "values": [
+                "charge",
+                "discount",
                 "payment",
-                "refund"
+                "refund",
+                "adjustment"
               ]
             },
             "MessageDirection": {
@@ -18365,7 +18495,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "909c02d75552d331704d032dfefee21a46b119be6d959bbd390a3ca446492fd0"
+    "storageHash": "b860c64c2f1a541077464b9086e37e99679e6f149e304fe086d28b83c136ac6e"
   },
   "execution": {
     "executionHash": "4a02443f32e1b5214b7fca4cedf69ee6f53df55ee4983a7d578f83c5b2d86176",

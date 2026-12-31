@@ -18,7 +18,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DEMO_PASSWORD } from "@/lib/demo/accounts";
 import { accessLevel } from "@/lib/permissions";
+import { writesBlocked } from "@/lib/platform";
 import { staffEditSchema, type StaffEditInput } from "@/lib/schemas";
 import { useAcademy } from "@/lib/store";
 import { BLOOD_GROUPS, GENDERS, ROLES, STAFF_KINDS } from "@/lib/types";
@@ -54,6 +56,9 @@ export function StaffEditScreen({ id }: { id: string }) {
 
   if (level !== "write" || !data.user) return <AccessDenied />;
   if (!person) return <MissingRecord href="/staff" label="Back to staff" />;
+
+  const tenant = data.tenants.find((item) => item.kind === "live");
+  const loginLocked = tenant ? writesBlocked(tenant.status) : false;
 
   return (
     <Card>
@@ -221,13 +226,28 @@ export function StaffEditScreen({ id }: { id: string }) {
               </div>
             )}
           />
-          <div className="flex justify-end gap-2">
-            <Button asChild variant="outline" className="w-fit">
-              <Link href={`/staff/${person.id}`}>Cancel</Link>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-fit"
+              disabled={loginLocked}
+              onClick={async () => {
+                const result = await data.resetStaffAccess(person.id, data.user!.name);
+                if (!result.ok) toast.error(result.message);
+                else toast.success(`Password set to ${DEMO_PASSWORD}`);
+              }}
+            >
+              Reset login password
             </Button>
-            <Button type="submit" className="w-fit">
-              Save
-            </Button>
+            <div className="flex gap-2">
+              <Button asChild variant="outline" className="w-fit">
+                <Link href={`/staff/${person.id}`}>Cancel</Link>
+              </Button>
+              <Button type="submit" className="w-fit">
+                Save
+              </Button>
+            </div>
           </div>
         </form>
       </CardContent>

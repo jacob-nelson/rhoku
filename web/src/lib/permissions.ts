@@ -140,7 +140,7 @@ export const NAV_ITEMS: { href: string; label: string; module: ModuleKey; roles?
   { href: "/reports", label: "Reports", module: "reports" },
   { href: "/reviews", label: "Google reviews", module: "reviews" },
   { href: "/staff", label: "Staff", module: "staff" },
-  { href: "/access", label: "Access", module: "staff" },
+  { href: "/staff/roles", label: "Access", module: "staff" },
   { href: "/organization", label: "Organization", module: "organization" },
   { href: "/audit", label: "Audit trail", module: "audit" },
 ];

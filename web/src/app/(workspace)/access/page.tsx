@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { AccessScreen } from "./access-screen";
-
-export const metadata: Metadata = { title: "Access" };
-
-export default function Page() {
-  return <AccessScreen />;
+export default function AccessRedirectPage() {
+  redirect("/staff/roles");
 }

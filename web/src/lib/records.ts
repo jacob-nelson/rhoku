@@ -1,4 +1,5 @@
 import { daysUntil, isoDate } from "@/lib/dates";
+import { summarizeFeeLedger } from "@/lib/fee-ledger";
 import type {
   AcademyData,
   Admission,
@@ -89,15 +90,23 @@ export function isOpenEnquiry(status: EnquiryStatus) {
   return status !== "Joined" && status !== "Not interested" && status !== "Closed";
 }
 
-export function paidAmount(entries: LedgerEntry[]) {
-  return entries.reduce(
-    (sum, entry) => sum + (entry.kind === "payment" ? entry.amount : -entry.amount),
-    0,
-  );
+export function admissionLedger(admission: Admission) {
+  return admission.ledger.length > 0 ? admission.ledger : admission.instalments;
 }
 
-export function balanceAmount(agreedFee: number, entries: LedgerEntry[]) {
-  return agreedFee - paidAmount(entries);
+export function admissionFeeSummary(admission: Admission) {
+  return summarizeFeeLedger(admissionLedger(admission), {
+    agreedFee: admission.agreedFee,
+    discountAmount: admission.discountAmount,
+  });
+}
+
+export function paidAmount(entries: LedgerEntry[]) {
+  return summarizeFeeLedger(entries).paid;
+}
+
+export function balanceAmount(agreedFee: number, entries: LedgerEntry[], discountAmount = 0) {
+  return summarizeFeeLedger(entries, { agreedFee, discountAmount }).balance;
 }
 
 export function scheduleAmounts(fee: number, parts: FeePart[]) {
@@ -214,6 +223,24 @@ export function paymentRows(data: AcademyData): PaymentRow[] {
     }
   }
   return rows.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+
+export type FeeAgeBucket = "30" | "60" | "90" | "current";
+
+export function lastPaymentDate(admission: Admission) {
+  const dates = admission.instalments.filter((e) => e.kind === "payment").map((e) => e.date);
+  return dates.sort().at(-1) ?? "";
+}
+
+export function feeAgeBucket(admission: Admission, now = new Date()): FeeAgeBucket | null {
+  if (admissionFeeSummary(admission).balance <= 0) return null;
+  const last = lastPaymentDate(admission);
+  if (!last) return "90";
+  const days = -(daysUntil(last, now) ?? 0);
+  if (days >= 90) return "90";
+  if (days >= 60) return "60";
+  if (days >= 30) return "30";
+  return "current";
 }
 
 export function paymentIds(data: AcademyData) {

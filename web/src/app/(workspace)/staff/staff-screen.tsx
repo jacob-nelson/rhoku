@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { accessLevel } from "@/lib/permissions";
+import { writesBlocked } from "@/lib/platform";
 import { useAcademy } from "@/lib/store";
 import { useStaffSearch } from "@/components/screens/staff-shell";
 import type { StaffUser } from "@/lib/types";
@@ -18,6 +19,8 @@ export function StaffScreen() {
   const { query } = useStaffSearch();
   const router = useRouter();
   const level = data.user ? accessLevel(data.user.role, "staff", data.permissions) : "none";
+  const tenant = data.tenants.find((item) => item.kind === "live");
+  const loginLocked = tenant ? writesBlocked(tenant.status) : false;
 
   const columns = useMemo<AppColumn<StaffUser>[]>(
     () => [
@@ -49,6 +52,7 @@ export function StaffScreen() {
               type="button"
               size="sm"
               variant="outline"
+              disabled={loginLocked}
               onClick={async (event) => {
                 event.stopPropagation();
                 const result = await data.setStaffActive(person.id, !person.active, data.user!.name);
@@ -62,7 +66,7 @@ export function StaffScreen() {
         },
       },
     ],
-    [data, level],
+    [data, level, loginLocked],
   );
 
   if (level === "none" || !data.user) return null;

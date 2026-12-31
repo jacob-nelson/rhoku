@@ -12,7 +12,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatInr } from "@/lib/format";
 import { accessLevel, canManageAdmissions, canRecordFees } from "@/lib/permissions";
-import { balanceAmount, paidAmount, studentForAdmission } from "@/lib/records";
+import { admissionFeeSummary, studentForAdmission } from "@/lib/records";
 import { useAcademy } from "@/lib/store";
 import type { Admission } from "@/lib/types";
 
@@ -49,8 +49,8 @@ export function AdmissionsScreen() {
           course: student.course,
           source: student.source,
           agreed: admission.agreedFee,
-          paid: paidAmount(admission.instalments),
-          balance: balanceAmount(admission.agreedFee, admission.instalments),
+          paid: admissionFeeSummary(admission).paid,
+          balance: admissionFeeSummary(admission).balance,
           joinedOn: admission.joinedOn,
           status: admission.status,
           admission,

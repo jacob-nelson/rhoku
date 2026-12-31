@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -40,6 +41,19 @@ export function OrganizationScreen() {
         title={organization.name}
         description="Name, contact details, and logo shown on the desk and the sign-in page."
       />
+      <Card>
+        <CardHeader>
+          <CardTitle>Fee collection</CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-between gap-3 text-sm">
+          <p className="text-muted-foreground">
+            Partial payments, minimum amounts, clear-by dates, and reminder timing.
+          </p>
+          <Button variant="outline" asChild>
+            <Link href="/organization/fee-collection">Configure</Link>
+          </Button>
+        </CardContent>
+      </Card>
       {editable ? (
         <Card>
           <CardHeader>

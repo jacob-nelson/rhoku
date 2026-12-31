@@ -15,13 +15,21 @@ import { isoDate } from "@/lib/dates";
 export function LedgerForm({
   balance,
   paid,
+  rules,
+  isFirstPayment,
   onSubmit,
 }: {
   balance: number;
   paid: number;
+  rules?: {
+    overpaymentPolicy?: "block" | "advance";
+    minPaymentAmount?: number | null;
+    admissionMinimumAmount?: number | null;
+  };
+  isFirstPayment?: boolean;
   onSubmit: (values: LedgerInput) => void;
 }) {
-  const schema = ledgerSchema(balance, paid);
+  const schema = ledgerSchema(balance, paid, { ...rules, isFirstPayment });
   const form = useForm<LedgerInput>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -29,6 +37,7 @@ export function LedgerForm({
       amount: undefined,
       date: isoDate(new Date()),
       mode: "UPI",
+      reference: "",
       note: "",
     },
   });
@@ -95,6 +104,9 @@ export function LedgerForm({
           />
         </Field>
       </div>
+      <Field label="Reference" htmlFor="reference" error={errors.reference?.message}>
+        <Input id="reference" placeholder="UPI ref, cheque no., transaction id" {...form.register("reference")} />
+      </Field>
       <Field label="Note" htmlFor="note" error={errors.note?.message}>
         <Input id="note" {...form.register("note")} />
       </Field>

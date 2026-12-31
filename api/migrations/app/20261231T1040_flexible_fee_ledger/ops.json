@@ -1,0 +1,477 @@
+[
+  {
+    "id": "dropCheckConstraint.ledger_entries.ledger_entries_kind_check_37ce4c72",
+    "label": "Drop check constraint \"ledger_entries_kind_check_37ce4c72\" on \"ledger_entries\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ledger_entries_kind_check_37ce4c72",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ledger_entries_kind_check_37ce4c72\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_entries_kind_check_37ce4c72",
+          "public",
+          "\"public\".\"ledger_entries\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ledger_entries_kind_check_37ce4c72\" on \"ledger_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ledger_entries_kind_check_37ce4c72\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_entries\" DROP CONSTRAINT \"ledger_entries_kind_check_37ce4c72\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ledger_entries_kind_check_37ce4c72\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_entries_kind_check_37ce4c72",
+          "public",
+          "\"public\".\"ledger_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ledger_entries_kind_check_37ce4c72\" on \"ledger_entries\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.admissions.clearByDate",
+    "label": "Add column \"clearByDate\" to \"admissions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "clearByDate",
+        "table": "admissions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"clearByDate\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "clearByDate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"clearByDate\" on \"admissions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"clearByDate\"",
+        "sql": "ALTER TABLE \"public\".\"admissions\" ADD COLUMN \"clearByDate\" date"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"clearByDate\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "clearByDate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"clearByDate\" on \"admissions\""
+        }
+      },
+      {
+        "description": "verify column \"clearByDate\" has type \"date\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "clearByDate",
+          "date"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.admissions.feePlanType",
+    "label": "Add column \"feePlanType\" to \"admissions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "feePlanType",
+        "table": "admissions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"feePlanType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feePlanType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"feePlanType\" on \"admissions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"feePlanType\"",
+        "sql": "ALTER TABLE \"public\".\"admissions\" ADD COLUMN \"feePlanType\" text DEFAULT 'fixedInstalments' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"feePlanType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feePlanType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"feePlanType\" on \"admissions\""
+        }
+      },
+      {
+        "description": "verify column \"feePlanType\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feePlanType",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"feePlanType\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feePlanType",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ledger_entries.reference",
+    "label": "Add column \"reference\" to \"ledger_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reference",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reference\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_entries",
+          "reference"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reference\" on \"ledger_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reference\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_entries\" ADD COLUMN \"reference\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reference\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_entries",
+          "reference"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reference\" on \"ledger_entries\""
+        }
+      },
+      {
+        "description": "verify column \"reference\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_entries",
+          "reference",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"reference\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ledger_entries",
+          "reference",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.admissions.feeStatementToken",
+    "label": "Add column feeStatementToken to admissions",
+    "summary": "Adds column feeStatementToken to table admissions",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "feeStatementToken",
+        "table": "admissions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"feeStatementToken\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feeStatementToken"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"feeStatementToken\" on \"admissions\""
+        }
+      },
+      {
+        "description": "ensure table \"admissions\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"admissions\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "admissions",
+            "column": "feeStatementToken",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"feeStatementToken\"",
+        "sql": "ALTER TABLE \"public\".\"admissions\" ADD COLUMN \"feeStatementToken\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"feeStatementToken\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feeStatementToken"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"feeStatementToken\" on \"admissions\""
+        }
+      },
+      {
+        "description": "verify column \"feeStatementToken\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feeStatementToken",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"feeStatementToken\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "admissions",
+          "feeStatementToken",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.admissions.admissions_feePlanType_check_80f90ca3",
+    "label": "Add check constraint \"admissions_feePlanType_check_80f90ca3\" on \"admissions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "admissions_feePlanType_check_80f90ca3",
+        "table": "admissions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"admissions_feePlanType_check_80f90ca3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "admissions_feePlanType_check_80f90ca3",
+          "public",
+          "\"public\".\"admissions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"admissions_feePlanType_check_80f90ca3\" on \"admissions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"admissions_feePlanType_check_80f90ca3\"",
+        "sql": "ALTER TABLE \"public\".\"admissions\" ADD CONSTRAINT \"admissions_feePlanType_check_80f90ca3\" CHECK (\"feePlanType\" IN ('oneTime', 'fixedInstalments', 'flexible'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"admissions_feePlanType_check_80f90ca3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "admissions_feePlanType_check_80f90ca3",
+          "public",
+          "\"public\".\"admissions\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.admissions.admissions_feeStatementToken_key",
+    "label": "Add unique constraint on \"admissions\" (feeStatementToken)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "admissions_feeStatementToken_key",
+        "table": "admissions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"admissions_feeStatementToken_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "admissions_feeStatementToken_key",
+          "public",
+          "\"public\".\"admissions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"admissions_feeStatementToken_key\" on \"admissions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"admissions_feeStatementToken_key\"",
+        "sql": "ALTER TABLE \"public\".\"admissions\" ADD CONSTRAINT \"admissions_feeStatementToken_key\" UNIQUE (\"feeStatementToken\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"admissions_feeStatementToken_key\" exists on (feeStatementToken)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "admissions_feeStatementToken_key",
+          "public",
+          "\"public\".\"admissions\"",
+          "u",
+          "[\"feeStatementToken\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ledger_entries.ledger_entries_kind_check_1f1df56c",
+    "label": "Add check constraint \"ledger_entries_kind_check_1f1df56c\" on \"ledger_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ledger_entries_kind_check_1f1df56c",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ledger_entries_kind_check_1f1df56c\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_entries_kind_check_1f1df56c",
+          "public",
+          "\"public\".\"ledger_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ledger_entries_kind_check_1f1df56c\" on \"ledger_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ledger_entries_kind_check_1f1df56c\"",
+        "sql": "ALTER TABLE \"public\".\"ledger_entries\" ADD CONSTRAINT \"ledger_entries_kind_check_1f1df56c\" CHECK (\"kind\" IN ('charge', 'discount', 'payment', 'refund', 'adjustment'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ledger_entries_kind_check_1f1df56c\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ledger_entries_kind_check_1f1df56c",
+          "public",
+          "\"public\".\"ledger_entries\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

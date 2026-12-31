@@ -11,6 +11,7 @@ import type {
   ExpenseInput,
   FeePlanInput,
   FollowUpInput,
+  FeeCollectionRulesInput,
   LeadTemperatureSettingsInput,
   JoinInput,
   LedgerInput,
@@ -60,6 +61,7 @@ export type AuthMe = {
 };
 
 export interface AcademyState extends AcademyData {
+  tenantSlug: string;
   sessionUserId: string | null;
   platformUserId: string | null;
   operators: PlatformOperator[];
@@ -89,6 +91,10 @@ export interface AcademyContextValue extends AcademyState {
   ) => Promise<void>;
   updateLeadTemperatureSettings: (
     input: LeadTemperatureSettingsInput,
+    actor: string,
+  ) => Promise<Success | Failure>;
+  updateFeeCollectionRules: (
+    input: FeeCollectionRulesInput,
     actor: string,
   ) => Promise<Success | Failure>;
   saveFollowUp: (enquiry: Enquiry, input: FollowUpInput, actor: string) => Promise<void>;

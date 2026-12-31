@@ -1,3 +1,4 @@
+import { parseFeeCollectionRules } from "@/lib/fee-ledger";
 import { copyPermissions, DEFAULT_EXPORT_ROLES } from "@/lib/permissions";
 import type { CatalogPlan, PlatformOperator, SubscriptionStatus, TenantAccount } from "@/lib/platform";
 import type {
@@ -169,6 +170,7 @@ export function mapWorkspace(payload: Row): AcademyData {
   }));
 
   const leadTemperatureSettings = parseLeadTemperatureSettings(settings.leadTemperatureSettings);
+  const feeCollectionRules = parseFeeCollectionRules(settings.feeRules);
   const enquiryCodeByUuid = new Map(enquiries.map((item) => [str(item.id), str(item.code)]));
 
   const mappedEnquiries: Enquiry[] = enquiries.map((enquiry) => {
@@ -239,14 +241,21 @@ export function mapWorkspace(payload: Row): AcademyData {
       referralBonus: num(admission.referralBonus),
       referrerName: str(admission.referrerName),
       agreedFee: num(admission.agreedFee),
+      discountAmount: num(admission.discountAmount),
       joinedOn: str(admission.joinedOn),
       feePlanName: str(admission.feePlanName),
+      feePlanType: feePlanTypeFromApi(str(admission.feePlanType)),
+      clearByDate: str(admission.clearByDate),
+      feeStatementToken: str(admission.feeStatementToken),
       feeSchedule: instalments
         .filter((part) => part.admissionId === admission.id)
         .sort((a, b) => num(a.position) - num(b.position))
         .map((part) => ({ label: str(part.label), percent: num(part.percent), dueOn: str(part.dueOn) })),
-      instalments: ledger
+      ledger: ledger
         .filter((entry) => entry.admissionId === admission.id)
+        .map((entry) => mapLedger(entry, staffById)),
+      instalments: ledger
+        .filter((entry) => entry.admissionId === admission.id && (str(entry.kind) === "payment" || str(entry.kind) === "refund"))
         .map((entry) => mapLedger(entry, staffById)),
       attendance: attendance
         .filter((entry) => entry.admissionId === admission.id)
@@ -401,6 +410,7 @@ export function mapWorkspace(payload: Row): AcademyData {
       };
     }),
     leadTemperatureSettings,
+    feeCollectionRules,
     googleConnection: mapGoogle(payload.googleConnection as Row | null, settings),
     googleLocations: rows(payload.googleLocations).map(
       (location): GoogleLocation => ({
@@ -513,15 +523,24 @@ function enquiryCodeFrom(event: Row, detail: string) {
 }
 
 function mapLedger(entry: Row, staffById: Map<string, Row>): LedgerEntry {
+  const kind = str(entry.kind);
+  const ledgerKind: LedgerEntry["kind"] =
+    kind === "charge" || kind === "discount" || kind === "adjustment" || kind === "refund" ? kind : "payment";
   return {
     id: str(entry.code) || str(entry.id),
-    kind: str(entry.kind) === "refund" ? "refund" : "payment",
+    kind: ledgerKind,
     amount: num(entry.amount),
     date: str(entry.date),
     mode: MODE_TO_UI[str(entry.mode)] ?? "Cash",
     receivedBy: str(staffById.get(str(entry.receivedByStaffId))?.name),
     note: str(entry.note),
+    reference: str(entry.reference),
   };
+}
+
+function feePlanTypeFromApi(value: string): Admission["feePlanType"] {
+  if (value === "oneTime" || value === "flexible") return value;
+  return "fixedInstalments";
 }
 
 function mapGoogle(connection: Row | null, settings: Row): GoogleConnection {

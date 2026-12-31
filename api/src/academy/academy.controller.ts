@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import { CurrentUser } from '@nestjs/authentication';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { CurrentUser, Public } from '@nestjs/authentication';
 import { z } from 'zod';
 
 import { RequireAccess } from '../auth/access.js';
@@ -14,6 +14,7 @@ import {
   enquiryTemperatureSchema,
   enquiryWriteSchema,
   expenseWriteSchema,
+  feeCollectionRulesSchema,
   leadTemperatureSettingsSchema,
   organizationWriteSchema,
   paymentWriteSchema,
@@ -29,6 +30,7 @@ import {
   type EnquiryTemperatureDto,
   type EnquiryWriteDto,
   type ExpenseWriteDto,
+  type FeeCollectionRulesDto,
   type LeadTemperatureSettingsDto,
   type OrganizationWriteDto,
   type PaymentWriteDto,
@@ -47,6 +49,21 @@ export class AcademyController {
     private readonly academy: AcademyService,
     private readonly desk: AcademyDeskService,
   ) {}
+
+  @Public()
+  @Get('public/fees')
+  publicFeeStatement(@Query('slug') slug: string, @Query('token') token: string) {
+    return this.academy.publicFeeStatement(slug, token);
+  }
+
+  @RequireAccess('organization', 'write')
+  @Patch('settings/fee-collection')
+  updateFeeCollectionRules(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: feeCollectionRulesSchema }) body: FeeCollectionRulesDto,
+  ) {
+    return this.academy.updateFeeCollectionRules(user, body);
+  }
 
   @RequireAccess('dashboard', 'read')
   @Get('workspace')

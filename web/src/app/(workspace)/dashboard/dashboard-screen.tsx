@@ -12,7 +12,7 @@ import { inPeriod, isoDate, periodBounds, type Period } from "@/lib/dates";
 import { formatDate, formatInr } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
 import { enquiryFollowUpDue } from "@/lib/lead-temperature";
-import { balanceAmount, isOpenEnquiry, paymentRows } from "@/lib/records";
+import { admissionFeeSummary, isOpenEnquiry, paymentRows } from "@/lib/records";
 import { averageRating, formatRating, replyStatus, visibleReviews } from "@/lib/reviews";
 import { useAcademy } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ export function DashboardScreen() {
     .filter((item) => inPeriod(item.date, bounds.from, bounds.to))
     .reduce((sum, item) => sum + item.amount, 0);
   const outstanding = data.admissions.reduce(
-    (sum, item) => sum + balanceAmount(item.agreedFee, item.instalments),
+    (sum, item) => sum + admissionFeeSummary(item).balance,
     0,
   );
   const openEnquiries = data.enquiries.filter((item) => isOpenEnquiry(item.status));

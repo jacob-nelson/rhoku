@@ -18,6 +18,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [academy, setAcademy] = useState<AcademyData>(emptyAcademy());
   const [branches, setBranches] = useState<Array<{ id: string; name: string }>>([]);
+  const [tenantSlug, setTenantSlug] = useState("");
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [platformUserId, setPlatformUserId] = useState<string | null>(null);
   const [operators, setOperators] = useState<PlatformOperator[]>([]);
@@ -55,6 +56,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
   const applyMe = useCallback(
     async (me: AuthMe | null) => {
       if (!me) {
+        setTenantSlug("");
         setSessionUserId(null);
         setPlatformUserId(null);
         setSupport(null);
@@ -62,6 +64,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       if (me.kind === "platform") {
+        setTenantSlug("");
         setPlatformUserId(me.email);
         setSessionUserId(null);
         setSupport(null);
@@ -82,6 +85,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       }
       setPlatformUserId(null);
       setSupport(null);
+      setTenantSlug(me.tenantSlug ?? "");
       const workspace = await api<Record<string, unknown>>("/academy/workspace");
       const mapped = mapWorkspace(workspace);
       setAcademy(mapped);
@@ -159,6 +163,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
 
     return {
       ...academy,
+      tenantSlug,
       sessionUserId,
       platformUserId,
       operators,
@@ -201,6 +206,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
     };
   }, [
     academy,
+    tenantSlug,
     applyMe,
     branchId,
     loadPlatform,

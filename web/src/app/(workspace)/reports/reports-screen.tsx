@@ -14,7 +14,7 @@ import { downloadCsv } from "@/lib/csv";
 import { inPeriod, periodBounds, type Period } from "@/lib/dates";
 import { formatDate, formatInr } from "@/lib/format";
 import { accessLevel, canExport } from "@/lib/permissions";
-import { paymentRows, studentForAdmission } from "@/lib/records";
+import { admissionFeeSummary, feeAgeBucket, lastPaymentDate, paymentRows, studentForAdmission } from "@/lib/records";
 import { useAcademy } from "@/lib/store";
 
 export function ReportsScreen() {
@@ -28,19 +28,25 @@ export function ReportsScreen() {
   const searchPlaceholder =
     tab === "collections"
       ? "Search payments"
-      : tab === "admissions"
-        ? "Search admissions"
-        : tab === "enquiries"
-          ? "Search enquiry rows"
-          : "Search placements";
+      : tab === "outstanding"
+        ? "Search outstanding"
+        : tab === "ageing"
+          ? "Search ageing rows"
+          : tab === "admissions"
+            ? "Search admissions"
+            : tab === "enquiries"
+              ? "Search enquiry rows"
+              : "Search placements";
   const tabHasRecords =
     tab === "collections"
       ? paymentRows(data).length > 0
-      : tab === "admissions"
+      : tab === "outstanding" || tab === "ageing"
         ? data.admissions.length > 0
-        : tab === "enquiries"
-          ? data.enquiries.length > 0
-          : data.placements.length > 0;
+        : tab === "admissions"
+          ? data.admissions.length > 0
+          : tab === "enquiries"
+            ? data.enquiries.length > 0
+            : data.placements.length > 0;
   const bounds = periodBounds(period, from, to);
   const livePlan = data.plans.find((plan) => plan.id === data.tenants.find((tenant) => tenant.kind === "live")?.planId);
   const planAllowsExport = livePlan?.csvExport !== false;
@@ -92,6 +98,45 @@ export function ReportsScreen() {
       return { source, total, joined, rate };
     });
   }, [enquiriesInPeriod]);
+  const outstanding = useMemo(
+    () =>
+      data.admissions
+        .map((item) => {
+          const balance = admissionFeeSummary(item).balance;
+          const student = studentForAdmission(data, item);
+          return {
+            id: item.id,
+            name: student.name,
+            batch: item.batch || "—",
+            course: student.course,
+            balance,
+            balanceLabel: formatInr(balance),
+          };
+        })
+        .filter((row) => row.balance > 0)
+        .sort((a, b) => b.balance - a.balance),
+    [data],
+  );
+  const ageing = useMemo(
+    () =>
+      data.admissions
+        .map((item) => {
+          const bucket = feeAgeBucket(item);
+          if (!bucket || bucket === "current") return null;
+          const student = studentForAdmission(data, item);
+          const balance = admissionFeeSummary(item).balance;
+          return {
+            id: item.id,
+            name: student.name,
+            batch: item.batch || "—",
+            bucket: `${bucket}+ days`,
+            lastPayment: lastPaymentDate(item) || "Never",
+            balanceLabel: formatInr(balance),
+          };
+        })
+        .filter((row): row is NonNullable<typeof row> => row !== null),
+    [data],
+  );
   const placements = useMemo(
     () =>
       data.placements
@@ -146,6 +191,25 @@ export function ReportsScreen() {
     ],
     [],
   );
+  const outstandingColumns = useMemo<AppColumn<(typeof outstanding)[number]>[]>(
+    () => [
+      { accessorKey: "name", header: "Student", sortFn: "text" },
+      { accessorKey: "course", header: "Course", sortFn: "text" },
+      { accessorKey: "batch", header: "Batch", sortFn: "text" },
+      { accessorKey: "balanceLabel", header: "Balance", enableSorting: false },
+    ],
+    [],
+  );
+  const ageingColumns = useMemo<AppColumn<(typeof ageing)[number]>[]>(
+    () => [
+      { accessorKey: "name", header: "Student", sortFn: "text" },
+      { accessorKey: "batch", header: "Batch", sortFn: "text" },
+      { accessorKey: "bucket", header: "Inactive", sortFn: "text" },
+      { accessorKey: "lastPayment", header: "Last payment", sortFn: "alphanumeric" },
+      { accessorKey: "balanceLabel", header: "Balance", enableSorting: false },
+    ],
+    [],
+  );
   const placementColumns = useMemo<AppColumn<(typeof placements)[number]>[]>(
     () => [
       { accessorKey: "name", header: "Student", sortFn: "text" },
@@ -188,6 +252,16 @@ export function ReportsScreen() {
       downloadCsv("admissions.csv", [
         ["Student", "Course", "Batch", "Joined"],
         ...admissions.map((row) => [row.name, row.course, row.batch, row.joinedOn]),
+      ]);
+    } else if (tab === "outstanding") {
+      downloadCsv("outstanding-fees.csv", [
+        ["Student", "Course", "Batch", "Balance"],
+        ...outstanding.map((row) => [row.name, row.course, row.batch, String(row.balance)]),
+      ]);
+    } else if (tab === "ageing") {
+      downloadCsv("fee-ageing.csv", [
+        ["Student", "Batch", "Inactive", "Last payment", "Balance"],
+        ...ageing.map((row) => [row.name, row.batch, row.bucket, row.lastPayment, row.balanceLabel]),
       ]);
     } else if (tab === "enquiries") {
       downloadCsv("enquiry-conversion.csv", [
@@ -242,6 +316,8 @@ export function ReportsScreen() {
           ) : null}
           <TabsList>
             <TabsTrigger value="collections">Collections</TabsTrigger>
+            <TabsTrigger value="outstanding">Outstanding</TabsTrigger>
+            <TabsTrigger value="ageing">Ageing</TabsTrigger>
             <TabsTrigger value="admissions">Admissions</TabsTrigger>
             <TabsTrigger value="enquiries">Enquiries</TabsTrigger>
             <TabsTrigger value="placements">Placements</TabsTrigger>
@@ -255,6 +331,23 @@ export function ReportsScreen() {
             />
           ) : (
             <DataTable data={collections} columns={collectionColumns} hideSearch filter={query} />
+          )}
+        </TabsContent>
+        <TabsContent value="outstanding">
+          {outstanding.length === 0 ? (
+            <EmptyState title="No outstanding balance" description="Students with a positive fee balance appear here." />
+          ) : (
+            <DataTable data={outstanding} columns={outstandingColumns} hideSearch filter={query} />
+          )}
+        </TabsContent>
+        <TabsContent value="ageing">
+          {ageing.length === 0 ? (
+            <EmptyState
+              title="No ageing rows"
+              description="Students with balance and no payment in 30, 60, or 90 days appear here."
+            />
+          ) : (
+            <DataTable data={ageing} columns={ageingColumns} hideSearch filter={query} />
           )}
         </TabsContent>
         <TabsContent value="admissions">

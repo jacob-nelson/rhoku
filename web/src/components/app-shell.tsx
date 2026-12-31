@@ -92,7 +92,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           (!item.roles || item.roles.includes(user.role)) &&
           accessLevel(user.role, item.module, permissions) !== "none",
       ).map((item) => {
-        const Icon = item.href === "/access" ? KeyRound : ICONS[item.module];
+        const Icon = item.label === "Access" ? KeyRound : ICONS[item.module];
         if (item.href === "/courses") {
           const onCoursePage = COURSE_MENU.some((section) =>
             section.exact ? pathname === section.href : pathname.startsWith(section.href),
@@ -143,7 +143,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           );
         }
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active =
+          item.label === "Access"
+            ? pathname.startsWith("/staff/roles")
+            : item.href === "/staff"
+              ? pathname === "/staff" ||
+                (pathname.startsWith("/staff/") && !pathname.startsWith("/staff/roles"))
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link key={item.href} href={item.href} onClick={onNavigate} className={navClass(active)}>
             <Icon className="size-4" />

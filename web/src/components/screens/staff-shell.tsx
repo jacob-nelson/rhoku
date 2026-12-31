@@ -22,10 +22,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const level = data.user ? accessLevel(data.user.role, "staff", data.permissions) : "none";
-  const searchLabel = pathname.startsWith("/staff/roles") ? "Search permissions" : "Search staff";
-  const hideSearch = pathname.startsWith("/staff/roles")
-    ? false
-    : data.staff.length === 0;
+  const onRoles = pathname.startsWith("/staff/roles");
+  const searchLabel = onRoles ? "Search permissions" : "Search staff";
+  const hideSearch = onRoles ? false : data.staff.length === 0;
 
   if (level === "none") return <AccessDenied />;
 
@@ -38,9 +37,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       <PageHeader
-        eyebrow="People"
-        title="Staff"
-        description="See who is in, who is on leave, and open a person for their attendance and leave history."
+        eyebrow={onRoles ? "Access" : "People"}
+        title={onRoles ? "Desk access" : "Staff"}
+        description={
+          onRoles
+            ? "Role permissions, export rules, and subscription limits for this academy."
+            : "See who is in, who is on leave, and open a person for their attendance and leave history."
+        }
         actions={
           hideSearch ? (
             level === "write" ? (

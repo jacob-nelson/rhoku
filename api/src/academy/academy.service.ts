@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { AuthUser } from '../auth/auth-user.js';
 import { hashPassword } from '../auth/passwords.js';
@@ -7,6 +7,14 @@ import { DatabaseService } from '../database/database.service.js';
 import { money } from '../database/money.js';
 import type { Transaction } from '../prisma/db.js';
 import { enquiryChanges, enquirySnapshot, enquiryStatusLabel } from './enquiry-log.js';
+import {
+  ensureAdmissionLedger,
+  inferFeePlanType,
+  newFeeStatementToken,
+  parseFeeCollectionRules,
+  summarizeFeeLedger,
+  validatePayment,
+} from './fee-ledger.js';
 import {
   type LeadTemperature,
   nextFollowUpFromTemperature,
@@ -23,6 +31,7 @@ import type {
   EnquiryTemperatureDto,
   EnquiryWriteDto,
   ExpenseWriteDto,
+  FeeCollectionRulesDto,
   LeadTemperatureSettingsDto,
   OrganizationWriteDto,
   PaymentWriteDto,
@@ -353,6 +362,7 @@ export class AcademyService {
       const branch = await tx.orm.public.Branch.where(idOrCode(tenantId, body.branchId)).first();
       if (!course) throw new NotFoundException('Course not found');
       if (!branch) throw new NotFoundException('Branch not found');
+      const feePlanType = inferFeePlanType(body.instalments.length, body.feePlanType);
       const admission = await tx.orm.public.Admission.create({
         tenantId,
         code: await nextCode(tx, tenantId, 'admission'),
@@ -366,6 +376,9 @@ export class AcademyService {
         agreedFee: money(body.agreedFee),
         discountAmount: money(body.discountAmount ?? 0),
         feePlanName: body.feePlanName ?? '',
+        feePlanType,
+        clearByDate: body.clearByDate ?? null,
+        feeStatementToken: newFeeStatementToken(),
       });
 
       for (const [index, part] of body.instalments.entries()) {
@@ -408,6 +421,7 @@ export class AcademyService {
           `${enquiry.code}: Status changed from ${enquiryStatusLabel(enquiry.status)} to Joined`,
         );
       }
+      await ensureAdmissionLedger(tx, tenantId, admission);
       await this.audit(tx, user, 'admissions', 'create', `Admitted ${admission.code}`);
       return admission;
     });
@@ -417,34 +431,113 @@ export class AcademyService {
     return this.tenant(user, async (tx, tenantId) => {
       const admission = await tx.orm.public.Admission.where(idOrCode(tenantId, admissionId)).first();
       if (!admission) throw new NotFoundException('Admission not found');
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).first();
+      const rules = parseFeeCollectionRules(settings?.feeRules);
+      await ensureAdmissionLedger(tx, tenantId, admission);
+      const ledger = await tx.orm.public.LedgerEntry.where({ tenantId, admissionId: admission.id }).all();
+      const summary = summarizeFeeLedger(ledger, {
+        agreedFee: Number(admission.agreedFee),
+        discountAmount: Number(admission.discountAmount),
+      });
+      const kind = body.kind ?? 'payment';
+      const paymentError = validatePayment({
+        amount: body.amount,
+        balance: summary.balance,
+        paidSoFar: summary.paid,
+        rules,
+        isFirstPayment: summary.payments === 0,
+        kind,
+      });
+      if (paymentError) throw new BadRequestException(paymentError);
+
       const entry = await tx.orm.public.LedgerEntry.create({
         tenantId,
         code: await nextCode(tx, tenantId, 'ledger'),
         branchId: admission.branchId,
         admissionId: admission.id,
         instalmentId: body.instalmentId ?? null,
-        kind: body.kind ?? 'payment',
+        kind,
         amount: money(body.amount),
         date: body.date,
         mode: body.mode,
         receivedByStaffId: user.staffId ?? null,
         note: body.note ?? '',
+        reference: body.reference ?? '',
+      });
+      const after = summarizeFeeLedger([...ledger, entry], {
+        agreedFee: Number(admission.agreedFee),
+        discountAmount: Number(admission.discountAmount),
       });
       const receipt =
-        (body.kind ?? 'payment') === 'payment'
+        kind === 'payment'
           ? await tx.orm.public.Receipt.create({
               tenantId,
               ledgerEntryId: entry.id,
-              gstin: '',
+              gstin: settings?.gstin ?? '',
               financialYear: financialYear(body.date),
               number: await nextCode(tx, tenantId, 'receipt'),
-              documentType: 'receiptVoucher',
+              documentType: settings?.receiptDocumentType ?? 'receiptVoucher',
               status: 'issued',
               issuedOn: body.date,
             })
           : null;
-      await this.audit(tx, user, 'admissions', body.kind ?? 'payment', `Recorded ${body.kind ?? 'payment'} ${entry.code}`);
-      return { entry, receipt };
+      await this.audit(
+        tx,
+        user,
+        'admissions',
+        kind,
+        `Recorded ${kind} ${entry.code}. Balance ${after.balance}`,
+      );
+      return { entry, receipt, balance: after.balance, paid: after.paid };
+    });
+  }
+
+  publicFeeStatement(slug: string, token: string) {
+    return this.database.client.transaction(async (tx) => {
+      const tenant = await tx.orm.public.Tenant.where({ slug }).first();
+      if (!tenant) throw new NotFoundException('Academy not found');
+      await tx.query(
+        tx.raw.sql`SELECT set_config('app.tenant_id', ${tenant.id}, true) AS tenant_id`
+          .returnsRow({ tenant_id: 'pg/text@1' })
+          .build(),
+      );
+      const admission = await tx.orm.public.Admission.where({ tenantId: tenant.id, feeStatementToken: token }).first();
+      if (!admission) throw new NotFoundException('Fee statement not found');
+      const student = await tx.orm.public.Student.where({ tenantId: tenant.id, id: admission.studentId }).first();
+      const course = await tx.orm.public.Course.where({ tenantId: tenant.id, id: admission.courseId }).first();
+      await ensureAdmissionLedger(tx, tenant.id, admission);
+      const ledger = await tx.orm.public.LedgerEntry.where({ tenantId: tenant.id, admissionId: admission.id }).all();
+      const summary = summarizeFeeLedger(ledger, {
+        agreedFee: Number(admission.agreedFee),
+        discountAmount: Number(admission.discountAmount),
+      });
+      return {
+        academy: tenant.name,
+        studentName: student?.name ?? '',
+        courseName: course?.name ?? '',
+        admissionCode: admission.code,
+        feePlanType: admission.feePlanType,
+        ...summary,
+        history: ledger
+          .filter((row) => row.kind === 'payment' || row.kind === 'refund')
+          .map((row) => ({
+            id: row.code,
+            kind: row.kind,
+            amount: Number(row.amount),
+            date: row.date,
+            mode: row.mode,
+            reference: row.reference,
+          })),
+      };
+    });
+  }
+
+  updateFeeCollectionRules(user: AuthUser, body: FeeCollectionRulesDto) {
+    return this.tenant(user, async (tx, tenantId) => {
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).updateFirst({ feeRules: body });
+      if (!settings) throw new NotFoundException('Organization settings not found');
+      await this.audit(tx, user, 'organization', 'fee-rules', 'Updated fee collection rules');
+      return settings;
     });
   }
 

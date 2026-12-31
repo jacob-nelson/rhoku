@@ -95,7 +95,7 @@ export function PlatformSupportScreen({ id, section }: { id: string; section: "a
         />
         <div className="flex gap-2">
           <Button asChild>
-            <Link href="/access">Open access</Link>
+            <Link href="/staff/roles">Open access</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/audit">Open audit</Link>

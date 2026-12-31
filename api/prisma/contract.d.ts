@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'909c02d75552d331704d032dfefee21a46b119be6d959bbd390a3ca446492fd0'>;
+  StorageHashBase<'b860c64c2f1a541077464b9086e37e99679e6f149e304fe086d28b83c136ac6e'>;
 export type ExecutionHash =
   ExecutionHashBase<'4a02443f32e1b5214b7fca4cedf69ee6f53df55ee4983a7d578f83c5b2d86176'>;
 export type ProfileHash =
@@ -294,6 +294,10 @@ type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
       readonly Admission: {
+        readonly feePlanType: {
+          readonly output: 'oneTime' | 'fixedInstalments' | 'flexible';
+          readonly input: 'oneTime' | 'fixedInstalments' | 'flexible';
+        };
         readonly source: {
           readonly output:
             'walkIn' | 'phone' | 'website' | 'referral' | 'instagram' | 'google' | 'whatsapp';
@@ -377,8 +381,8 @@ type FieldTypeOverrides = {
       };
       readonly LedgerEntry: {
         readonly kind: {
-          readonly output: 'payment' | 'refund';
-          readonly input: 'payment' | 'refund';
+          readonly output: 'charge' | 'discount' | 'payment' | 'refund' | 'adjustment';
+          readonly input: 'charge' | 'discount' | 'payment' | 'refund' | 'adjustment';
         };
         readonly mode: {
           readonly output: 'cash' | 'upi' | 'bankTransfer' | 'card' | 'cheque' | 'online';
@@ -495,6 +499,10 @@ export type FieldInputTypes = FieldTypesFromDomain<
 type ColumnTypeOverrides = {
   readonly public: {
     readonly admissions: {
+      readonly feePlanType: {
+        readonly output: 'oneTime' | 'fixedInstalments' | 'flexible';
+        readonly input: 'oneTime' | 'fixedInstalments' | 'flexible';
+      };
       readonly source: {
         readonly output:
           'walkIn' | 'phone' | 'website' | 'referral' | 'instagram' | 'google' | 'whatsapp';
@@ -578,8 +586,8 @@ type ColumnTypeOverrides = {
     };
     readonly ledger_entries: {
       readonly kind: {
-        readonly output: 'payment' | 'refund';
-        readonly input: 'payment' | 'refund';
+        readonly output: 'charge' | 'discount' | 'payment' | 'refund' | 'adjustment';
+        readonly input: 'charge' | 'discount' | 'payment' | 'refund' | 'adjustment';
       };
       readonly mode: {
         readonly output: 'cash' | 'upi' | 'bankTransfer' | 'card' | 'cheque' | 'online';
@@ -692,6 +700,7 @@ export namespace Models {
   export type public_Admission = {
     agreedFee: FieldOutputTypes['public']['Admission']['agreedFee'];
     branchId: FieldOutputTypes['public']['Admission']['branchId'];
+    clearByDate: FieldOutputTypes['public']['Admission']['clearByDate'];
     code: FieldOutputTypes['public']['Admission']['code'];
     courseId: FieldOutputTypes['public']['Admission']['courseId'];
     discontinueReason: FieldOutputTypes['public']['Admission']['discontinueReason'];
@@ -699,6 +708,8 @@ export namespace Models {
     discountAmount: FieldOutputTypes['public']['Admission']['discountAmount'];
     enquiryId: FieldOutputTypes['public']['Admission']['enquiryId'];
     feePlanName: FieldOutputTypes['public']['Admission']['feePlanName'];
+    feePlanType: FieldOutputTypes['public']['Admission']['feePlanType'];
+    feeStatementToken: FieldOutputTypes['public']['Admission']['feeStatementToken'];
     id: FieldOutputTypes['public']['Admission']['id'];
     joinedOn: FieldOutputTypes['public']['Admission']['joinedOn'];
     referralBonus: FieldOutputTypes['public']['Admission']['referralBonus'];
@@ -1121,6 +1132,7 @@ export namespace Models {
     razorpayPaymentId: FieldOutputTypes['public']['LedgerEntry']['razorpayPaymentId'];
     razorpayRefundId: FieldOutputTypes['public']['LedgerEntry']['razorpayRefundId'];
     receivedByStaffId: FieldOutputTypes['public']['LedgerEntry']['receivedByStaffId'];
+    reference: FieldOutputTypes['public']['LedgerEntry']['reference'];
     reversesEntryId: FieldOutputTypes['public']['LedgerEntry']['reversesEntryId'];
     tenantId: FieldOutputTypes['public']['LedgerEntry']['tenantId'];
     admission: public_Admission | null;
@@ -1796,6 +1808,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly clearByDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly code: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1849,6 +1867,22 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', ''>;
                   };
+                  readonly many: false;
+                };
+                readonly feePlanType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'fixedInstalments'>;
+                  };
+                  readonly many: false;
+                };
+                readonly feeStatementToken: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly id: {
@@ -1911,6 +1945,7 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['tenantId', 'id'] };
               uniques: readonly [
+                { readonly columns: readonly ['feeStatementToken'] },
                 { readonly columns: readonly ['tenantId', 'code'] },
                 { readonly columns: readonly ['tenantId', 'enquiryId'] },
               ];
@@ -4364,6 +4399,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
                   readonly many: false;
                 };
                 readonly reversesEntryId: {
@@ -7651,6 +7696,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['none', 'read', 'write'];
             };
+            readonly AdmissionFeePlanType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['oneTime', 'fixedInstalments', 'flexible'];
+            };
             readonly AdmissionStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['active', 'completed', 'discontinued'];
@@ -7716,7 +7765,7 @@ type ContractBase = Omit<
             };
             readonly LedgerKind: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['payment', 'refund'];
+              readonly values: readonly ['charge', 'discount', 'payment', 'refund', 'adjustment'];
             };
             readonly MessageDirection: {
               readonly kind: 'valueSet';
@@ -8014,6 +8063,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly clearByDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
               readonly code: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -8043,6 +8096,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly feePlanName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly feePlanType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly feeStatementToken: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -8229,6 +8290,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly agreedFee: { readonly column: 'agreedFee' };
                 readonly branchId: { readonly column: 'branchId' };
+                readonly clearByDate: { readonly column: 'clearByDate' };
                 readonly code: { readonly column: 'code' };
                 readonly courseId: { readonly column: 'courseId' };
                 readonly discontinueReason: { readonly column: 'discontinueReason' };
@@ -8236,6 +8298,8 @@ type ContractBase = Omit<
                 readonly discountAmount: { readonly column: 'discountAmount' };
                 readonly enquiryId: { readonly column: 'enquiryId' };
                 readonly feePlanName: { readonly column: 'feePlanName' };
+                readonly feePlanType: { readonly column: 'feePlanType' };
+                readonly feeStatementToken: { readonly column: 'feeStatementToken' };
                 readonly id: { readonly column: 'id' };
                 readonly joinedOn: { readonly column: 'joinedOn' };
                 readonly referralBonus: { readonly column: 'referralBonus' };
@@ -10452,6 +10516,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly reference: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly reversesEntryId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -10564,6 +10632,7 @@ type ContractBase = Omit<
                 readonly razorpayPaymentId: { readonly column: 'razorpayPaymentId' };
                 readonly razorpayRefundId: { readonly column: 'razorpayRefundId' };
                 readonly receivedByStaffId: { readonly column: 'receivedByStaffId' };
+                readonly reference: { readonly column: 'reference' };
                 readonly reversesEntryId: { readonly column: 'reversesEntryId' };
                 readonly tenantId: { readonly column: 'tenantId' };
               };
@@ -13331,6 +13400,14 @@ type ContractBase = Omit<
               { readonly name: 'write'; readonly value: 'write' },
             ];
           };
+          readonly AdmissionFeePlanType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'oneTime'; readonly value: 'oneTime' },
+              { readonly name: 'fixedInstalments'; readonly value: 'fixedInstalments' },
+              { readonly name: 'flexible'; readonly value: 'flexible' },
+            ];
+          };
           readonly AdmissionStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -13425,8 +13502,11 @@ type ContractBase = Omit<
           readonly LedgerKind: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
+              { readonly name: 'charge'; readonly value: 'charge' },
+              { readonly name: 'discount'; readonly value: 'discount' },
               { readonly name: 'payment'; readonly value: 'payment' },
               { readonly name: 'refund'; readonly value: 'refund' },
+              { readonly name: 'adjustment'; readonly value: 'adjustment' },
             ];
           };
           readonly MessageDirection: {
@@ -13554,6 +13634,11 @@ type ContractBase = Omit<
             { readonly name: 'read'; readonly value: 'read' },
             { readonly name: 'write'; readonly value: 'write' },
           ];
+          readonly AdmissionFeePlanType: readonly [
+            { readonly name: 'oneTime'; readonly value: 'oneTime' },
+            { readonly name: 'fixedInstalments'; readonly value: 'fixedInstalments' },
+            { readonly name: 'flexible'; readonly value: 'flexible' },
+          ];
           readonly AdmissionStatus: readonly [
             { readonly name: 'active'; readonly value: 'active' },
             { readonly name: 'completed'; readonly value: 'completed' },
@@ -13616,8 +13701,11 @@ type ContractBase = Omit<
             { readonly name: 'disconnected'; readonly value: 'disconnected' },
           ];
           readonly LedgerKind: readonly [
+            { readonly name: 'charge'; readonly value: 'charge' },
+            { readonly name: 'discount'; readonly value: 'discount' },
             { readonly name: 'payment'; readonly value: 'payment' },
             { readonly name: 'refund'; readonly value: 'refund' },
+            { readonly name: 'adjustment'; readonly value: 'adjustment' },
           ];
           readonly MessageDirection: readonly [
             { readonly name: 'inbound'; readonly value: 'inbound' },

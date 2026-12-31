@@ -85,8 +85,17 @@ enum PaymentMode {
 }
 
 enum LedgerKind {
+  charge
+  discount
   payment
   refund
+  adjustment
+}
+
+enum AdmissionFeePlanType {
+  oneTime
+  fixedInstalments
+  flexible
 }
 
 enum ReceiptStatus {
@@ -751,6 +760,9 @@ model Admission {
   agreedFee         Decimal(as: string, precision: 12, scale: 2)
   discountAmount    Decimal(as: string, precision: 12, scale: 2) @default(0)
   feePlanName       String             @default("")
+  feePlanType       AdmissionFeePlanType @default(fixedInstalments)
+  clearByDate       Date?
+  feeStatementToken String
   batches           AdmissionBatch[]
   instalments       FeeInstalment[]
   ledger            LedgerEntry[]
@@ -762,6 +774,7 @@ model Admission {
   @@id([tenantId, id])
   @@unique([tenantId, code])
   @@unique([tenantId, enquiryId])
+  @@unique([feeStatementToken])
   @@index([tenantId, joinedOn])
   @@map("admissions")
 }
@@ -814,6 +827,7 @@ model LedgerEntry {
   receivedByStaffId      Uuid?
   receivedBy             Staff?                  @relation(fields: [tenantId, receivedByStaffId], references: [tenantId, id])
   note                   String                  @default("")
+  reference              String                  @default("")
   razorpayPaymentId      String?
   razorpayRefundId       String?
   reversesEntryId        Uuid?

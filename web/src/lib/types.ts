@@ -179,14 +179,28 @@ export interface LeadTemperatureSettings {
   whatsappTemplates: Record<"hot" | "warm" | "cold", string>;
 }
 
+export type LedgerKind = "charge" | "discount" | "payment" | "refund" | "adjustment";
+
+export type AdmissionFeePlanType = "oneTime" | "fixedInstalments" | "flexible";
+
 export interface LedgerEntry {
   id: string;
-  kind: "payment" | "refund";
+  kind: LedgerKind;
   amount: number;
   date: string;
   mode: PaymentMode;
   receivedBy: string;
   note: string;
+  reference: string;
+}
+
+export interface FeeCollectionRules {
+  minPaymentAmount: number | null;
+  admissionMinimumAmount: number | null;
+  clearByMode: "off" | "courseEnd" | "fixedDate";
+  overpaymentPolicy: "block" | "advance";
+  reminderInactiveDays: number | null;
+  reminderBeforeClearByDays: number | null;
 }
 
 export interface SyllabusTopic {
@@ -249,9 +263,14 @@ export interface Admission {
   referralBonus: number;
   referrerName: string;
   agreedFee: number;
+  discountAmount: number;
   joinedOn: string;
   feePlanName: string;
+  feePlanType: AdmissionFeePlanType;
+  clearByDate: string;
+  feeStatementToken: string;
   feeSchedule: FeePart[];
+  ledger: LedgerEntry[];
   instalments: LedgerEntry[];
   attendance: AttendanceEntry[];
 }
@@ -431,6 +450,7 @@ export interface AcademyData {
   enquiryLogs: AuditEvent[];
   enquiryTemperatureHistory: EnquiryTemperatureHistoryEntry[];
   leadTemperatureSettings: LeadTemperatureSettings;
+  feeCollectionRules: FeeCollectionRules;
   googleConnection: GoogleConnection;
   googleLocations: GoogleLocation[];
   googleReviews: GoogleReview[];

@@ -55,6 +55,8 @@ export const admissionWriteSchema = z.object({
   agreedFee: money,
   discountAmount: money.optional(),
   feePlanName: z.string().optional(),
+  feePlanType: z.enum(['oneTime', 'fixedInstalments', 'flexible']).optional(),
+  clearByDate: isoDate.optional(),
   batchIds: z.array(z.string().min(1)).optional(),
   instalments: z
     .array(
@@ -65,8 +67,25 @@ export const admissionWriteSchema = z.object({
         dueOn: isoDate,
       }),
     )
-    .min(1),
-});
+    .default([]),
+})
+  .superRefine((value, ctx) => {
+    const mode = value.feePlanType ?? (value.instalments.length <= 0 ? 'flexible' : value.instalments.length === 1 ? 'oneTime' : 'fixedInstalments');
+    if (mode === 'fixedInstalments' && value.instalments.length < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['instalments'],
+        message: 'Fixed instalments need at least two parts',
+      });
+    }
+    if (mode !== 'flexible' && value.instalments.length < 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['instalments'],
+        message: 'Add an instalment schedule or choose flexible fees',
+      });
+    }
+  });
 export type AdmissionWriteDto = z.infer<typeof admissionWriteSchema>;
 
 export const paymentWriteSchema = z.object({
@@ -75,9 +94,20 @@ export const paymentWriteSchema = z.object({
   mode: z.enum(['cash', 'upi', 'bankTransfer', 'card', 'cheque', 'online']),
   instalmentId: z.string().min(1).optional(),
   kind: z.enum(['payment', 'refund']).optional(),
+  reference: z.string().trim().max(80).optional(),
   note: z.string().optional(),
 });
 export type PaymentWriteDto = z.infer<typeof paymentWriteSchema>;
+
+export const feeCollectionRulesSchema = z.object({
+  minPaymentAmount: z.number().int().positive().nullable(),
+  admissionMinimumAmount: z.number().int().positive().nullable(),
+  clearByMode: z.enum(['off', 'courseEnd', 'fixedDate']),
+  overpaymentPolicy: z.enum(['block', 'advance']),
+  reminderInactiveDays: z.number().int().positive().nullable(),
+  reminderBeforeClearByDays: z.number().int().positive().nullable(),
+});
+export type FeeCollectionRulesDto = z.infer<typeof feeCollectionRulesSchema>;
 
 export const expenseWriteSchema = z.object({
   branchId: z.string().min(1),

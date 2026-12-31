@@ -31,7 +31,7 @@ export async function handlePaymentLink(data: PaymentLinkJob, config: ConfigServ
     body: JSON.stringify({
       amount: job.amountPaise,
       currency: 'INR',
-      accept_partial: false,
+      accept_partial: true,
       reference_id: job.instalmentId,
       description: job.description,
       expire_by: job.expireBy,
