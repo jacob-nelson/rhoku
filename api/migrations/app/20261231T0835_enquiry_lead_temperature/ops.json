@@ -1,0 +1,729 @@
+[
+  {
+    "id": "table.enquiry_temp_history",
+    "label": "Create table \"enquiry_temp_history\"",
+    "summary": "Creates table \"enquiry_temp_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "enquiry_temp_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"enquiry_temp_history\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"enquiry_temp_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"enquiry_temp_history\"",
+        "sql": "CREATE TABLE \"public\".\"enquiry_temp_history\" (\n  \"actorName\" text DEFAULT '' NOT NULL,\n  \"actorStaffId\" uuid,\n  \"changedAt\" timestamptz(3) NOT NULL,\n  \"enquiryId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"note\" text DEFAULT '' NOT NULL,\n  \"temperature\" text NOT NULL,\n  \"tenantId\" uuid NOT NULL,\n  PRIMARY KEY (\"tenantId\", \"id\"),\n  CONSTRAINT \"enquiry_temp_history_temperature_check_b6b92d95\" CHECK (\"temperature\" IN ('hot', 'warm', 'cold'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"enquiry_temp_history\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"enquiry_temp_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.enquiries.lastActivityAt",
+    "label": "Add column \"lastActivityAt\" to \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "lastActivityAt",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lastActivityAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "lastActivityAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lastActivityAt\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lastActivityAt\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD COLUMN \"lastActivityAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lastActivityAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "lastActivityAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lastActivityAt\" on \"enquiries\""
+        }
+      },
+      {
+        "description": "verify column \"lastActivityAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "lastActivityAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.enquiries.nextFollowUpAt",
+    "label": "Add column \"nextFollowUpAt\" to \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nextFollowUpAt",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nextFollowUpAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "nextFollowUpAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nextFollowUpAt\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nextFollowUpAt\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD COLUMN \"nextFollowUpAt\" date"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nextFollowUpAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "nextFollowUpAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nextFollowUpAt\" on \"enquiries\""
+        }
+      },
+      {
+        "description": "verify column \"nextFollowUpAt\" has type \"date\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "nextFollowUpAt",
+          "date"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.enquiries.temperature",
+    "label": "Add column \"temperature\" to \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "temperature",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"temperature\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperature"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"temperature\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"temperature\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD COLUMN \"temperature\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"temperature\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperature"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"temperature\" on \"enquiries\""
+        }
+      },
+      {
+        "description": "verify column \"temperature\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperature",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.enquiries.temperatureNote",
+    "label": "Add column \"temperatureNote\" to \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "temperatureNote",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"temperatureNote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"temperatureNote\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"temperatureNote\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD COLUMN \"temperatureNote\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"temperatureNote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"temperatureNote\" on \"enquiries\""
+        }
+      },
+      {
+        "description": "verify column \"temperatureNote\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureNote",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"temperatureNote\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureNote",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.enquiries.temperatureUpdatedAt",
+    "label": "Add column \"temperatureUpdatedAt\" to \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "temperatureUpdatedAt",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"temperatureUpdatedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureUpdatedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"temperatureUpdatedAt\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"temperatureUpdatedAt\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD COLUMN \"temperatureUpdatedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"temperatureUpdatedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureUpdatedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"temperatureUpdatedAt\" on \"enquiries\""
+        }
+      },
+      {
+        "description": "verify column \"temperatureUpdatedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiries",
+          "temperatureUpdatedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.tenant_settings.leadTemperatureSettings",
+    "label": "Add column leadTemperatureSettings to tenant_settings",
+    "summary": "Adds column leadTemperatureSettings to table tenant_settings",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tenant_settings"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"leadTemperatureSettings\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "tenant_settings",
+          "leadTemperatureSettings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"leadTemperatureSettings\" on \"tenant_settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"leadTemperatureSettings\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_settings\" ADD COLUMN \"leadTemperatureSettings\" jsonb DEFAULT ('{}'::jsonb) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"leadTemperatureSettings\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_settings\" ALTER COLUMN \"leadTemperatureSettings\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"leadTemperatureSettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "tenant_settings",
+          "leadTemperatureSettings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"leadTemperatureSettings\" on \"tenant_settings\""
+        }
+      },
+      {
+        "description": "verify column \"leadTemperatureSettings\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "tenant_settings",
+          "leadTemperatureSettings",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"leadTemperatureSettings\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "tenant_settings",
+          "leadTemperatureSettings"
+        ]
+      },
+      {
+        "description": "verify column \"leadTemperatureSettings\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "tenant_settings",
+          "leadTemperatureSettings",
+          "jsonb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.enquiries.enquiries_temperature_check_b6b92d95",
+    "label": "Add check constraint \"enquiries_temperature_check_b6b92d95\" on \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "enquiries_temperature_check_b6b92d95",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"enquiries_temperature_check_b6b92d95\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "enquiries_temperature_check_b6b92d95",
+          "public",
+          "\"public\".\"enquiries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"enquiries_temperature_check_b6b92d95\" on \"enquiries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"enquiries_temperature_check_b6b92d95\"",
+        "sql": "ALTER TABLE \"public\".\"enquiries\" ADD CONSTRAINT \"enquiries_temperature_check_b6b92d95\" CHECK (\"temperature\" IN ('hot', 'warm', 'cold'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"enquiries_temperature_check_b6b92d95\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "enquiries_temperature_check_b6b92d95",
+          "public",
+          "\"public\".\"enquiries\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.enquiries.enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f",
+    "label": "Create index \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\" on \"enquiries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f",
+        "table": "enquiries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\"",
+        "sql": "CREATE INDEX \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\" ON \"public\".\"enquiries\" (\"tenantId\", \"temperature\", \"nextFollowUpAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\" exists on \"enquiries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f\"",
+          "i",
+          "I",
+          "\"public\".\"enquiries\"",
+          "btree",
+          "[\"tenantId\",\"temperature\",\"nextFollowUpAt\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.enquiry_temp_history.enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc",
+    "label": "Create index \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\" on \"enquiry_temp_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc",
+        "table": "enquiry_temp_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\"",
+        "sql": "CREATE INDEX \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\" ON \"public\".\"enquiry_temp_history\" (\"tenantId\", \"enquiryId\", \"changedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\" exists on \"enquiry_temp_history\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc\"",
+          "i",
+          "I",
+          "\"public\".\"enquiry_temp_history\"",
+          "btree",
+          "[\"tenantId\",\"enquiryId\",\"changedAt\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.enquiry_temp_history.enquiry_temp_history_tenantId_enquiryId_idx_974b46fe",
+    "label": "Create index \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\" on \"enquiry_temp_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "enquiry_temp_history_tenantId_enquiryId_idx_974b46fe",
+        "table": "enquiry_temp_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\"",
+        "sql": "CREATE INDEX \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\" ON \"public\".\"enquiry_temp_history\" (\"tenantId\", \"enquiryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\" exists on \"enquiry_temp_history\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"enquiry_temp_history_tenantId_enquiryId_idx_974b46fe\"",
+          "i",
+          "I",
+          "\"public\".\"enquiry_temp_history\"",
+          "btree",
+          "[\"tenantId\",\"enquiryId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.enquiry_temp_history.enquiry_temp_history_tenantId_enquiryId_fkey",
+    "label": "Add foreign key \"enquiry_temp_history_tenantId_enquiryId_fkey\" on \"enquiry_temp_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "enquiry_temp_history_tenantId_enquiryId_fkey",
+        "table": "enquiry_temp_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"enquiry_temp_history_tenantId_enquiryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "enquiry_temp_history_tenantId_enquiryId_fkey",
+          "public",
+          "\"public\".\"enquiry_temp_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"enquiry_temp_history_tenantId_enquiryId_fkey\" on \"enquiry_temp_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"enquiry_temp_history_tenantId_enquiryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"enquiry_temp_history\"\nADD CONSTRAINT \"enquiry_temp_history_tenantId_enquiryId_fkey\"\nFOREIGN KEY (\"tenantId\", \"enquiryId\")\nREFERENCES \"public\".\"enquiries\" (\"tenantId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"enquiry_temp_history_tenantId_enquiryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "enquiry_temp_history_tenantId_enquiryId_fkey",
+          "public",
+          "\"public\".\"enquiry_temp_history\"",
+          "f",
+          "[\"tenantId\",\"enquiryId\"]",
+          "\"public\".\"enquiries\"",
+          "[\"tenantId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.enquiry_temp_history",
+    "label": "Enable row-level security on \"enquiry_temp_history\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "enquiry_temp_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"enquiry_temp_history\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "enquiry_temp_history"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"enquiry_temp_history\"",
+        "sql": "ALTER TABLE \"public\".\"enquiry_temp_history\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"enquiry_temp_history\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "enquiry_temp_history"
+        ]
+      }
+    ]
+  }
+]

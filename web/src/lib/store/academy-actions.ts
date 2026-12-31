@@ -11,7 +11,9 @@ import {
   STATUS_TO_API,
 } from "@/lib/api-map";
 import { DEMO_PASSWORD } from "@/lib/demo/accounts";
-import type { AcademyData } from "@/lib/types";
+import { temperatureToApi } from "@/lib/lead-temperature";
+import type { LeadTemperatureSettingsInput } from "@/lib/schemas";
+import type { AcademyData, EnquiryTemperature } from "@/lib/types";
 import { fail } from "./helpers";
 import type { AcademyContextValue, Run } from "./types";
 
@@ -33,6 +35,8 @@ export function createAcademyActions({
   AcademyContextValue,
   | "addEnquiry"
   | "updateEnquiry"
+  | "setEnquiryTemperature"
+  | "updateLeadTemperatureSettings"
   | "saveFollowUp"
   | "markJoined"
   | "recordAdmissionPayment"
@@ -120,6 +124,30 @@ export function createAcademyActions({
         return fail(error);
       }
     },
+    setEnquiryTemperature: async (enquiryId, temperature, note) => {
+      await api(`/academy/enquiries/${enquiryId}/temperature`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          temperature: temperatureToApi(temperature),
+          note,
+        }),
+      });
+      await refreshAcademy();
+    },
+    updateLeadTemperatureSettings: async (input) =>
+      run(() =>
+        api("/academy/settings/lead-temperature", {
+          method: "PATCH",
+          body: JSON.stringify({
+            ...input,
+            whatsappTemplates: {
+              hot: input.whatsappTemplates.hot,
+              warm: input.whatsappTemplates.warm,
+              cold: input.whatsappTemplates.cold,
+            },
+          }),
+        }),
+      ),
     updateEnquiry: async (enquiry) => {
       const course = academy.courses.find((item) => item.name === enquiry.course);
       await api(`/academy/enquiries/${enquiry.id}`, {
@@ -149,6 +177,8 @@ export function createAcademyActions({
           nextActionDate: input.nextActionDate || undefined,
           nextAction: input.nextAction,
           groupAdded: input.groupAdded,
+          temperature: temperatureToApi(input.temperature),
+          temperatureNote: input.temperatureNote || undefined,
         }),
       });
       await refreshAcademy();

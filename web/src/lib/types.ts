@@ -32,6 +32,9 @@ export const ENQUIRY_STATUSES = [
 ] as const;
 export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 
+export const ENQUIRY_TEMPERATURES = ["Hot", "Warm", "Cold"] as const;
+export type EnquiryTemperature = (typeof ENQUIRY_TEMPERATURES)[number];
+
 export const PAYMENT_MODES = ["Cash", "UPI", "Bank transfer", "Card"] as const;
 export type PaymentMode = (typeof PAYMENT_MODES)[number];
 
@@ -144,8 +147,36 @@ export interface Enquiry extends StudentProfile {
   status: EnquiryStatus;
   remarks: string;
   followUpDate: string;
+  nextFollowUpAt: string;
   nextActionDate: string;
   nextAction: string;
+  temperature: EnquiryTemperature | "";
+  temperatureNote: string;
+  temperatureUpdatedAt: string;
+  lastActivityAt: string;
+  suggestCooling: boolean;
+}
+
+export interface EnquiryTemperatureHistoryEntry {
+  id: string;
+  enquiryId: string;
+  temperature: EnquiryTemperature;
+  note: string;
+  changedAt: string;
+  actorName: string;
+}
+
+export interface LeadTemperatureLevelSettings {
+  description: string;
+  followUpDays: number;
+}
+
+export interface LeadTemperatureSettings {
+  hot: LeadTemperatureLevelSettings;
+  warm: LeadTemperatureLevelSettings;
+  cold: LeadTemperatureLevelSettings;
+  hotInactivityDays: number;
+  whatsappTemplates: Record<"hot" | "warm" | "cold", string>;
 }
 
 export interface LedgerEntry {
@@ -398,6 +429,8 @@ export interface AcademyData {
   tests: BatchTest[];
   audit: AuditEvent[];
   enquiryLogs: AuditEvent[];
+  enquiryTemperatureHistory: EnquiryTemperatureHistoryEntry[];
+  leadTemperatureSettings: LeadTemperatureSettings;
   googleConnection: GoogleConnection;
   googleLocations: GoogleLocation[];
   googleReviews: GoogleReview[];

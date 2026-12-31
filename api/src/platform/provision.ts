@@ -1,4 +1,5 @@
 import type { Transaction } from '../prisma/db.js';
+import { DEFAULT_LEAD_TEMPERATURE_SETTINGS } from '../academy/lead-temperature.js';
 import { DEFAULT_MATRIX, MODULES, ROLE_KEYS } from '../academy/permissions.js';
 import { hashPassword } from '../auth/passwords.js';
 
@@ -19,6 +20,7 @@ export async function provisionTenantDesk(
     colours: {},
     reminderDays: [7, 3, 1],
     messageTemplates: {},
+    leadTemperatureSettings: DEFAULT_LEAD_TEMPERATURE_SETTINGS,
     exportRoleKeys: ['Administrator', 'Finance', 'Management'],
     feeRules: {},
   });

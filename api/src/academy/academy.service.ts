@@ -7,6 +7,11 @@ import { DatabaseService } from '../database/database.service.js';
 import { money } from '../database/money.js';
 import type { Transaction } from '../prisma/db.js';
 import { enquiryChanges, enquirySnapshot, enquiryStatusLabel } from './enquiry-log.js';
+import {
+  type LeadTemperature,
+  nextFollowUpFromTemperature,
+  parseLeadTemperatureSettings,
+} from './lead-temperature.js';
 import { idOrCode, idOrKey } from './lookup.js';
 import type {
   AdmissionWriteDto,
@@ -15,8 +20,10 @@ import type {
   BatchWriteDto,
   ConsultancyWriteDto,
   CourseWriteDto,
+  EnquiryTemperatureDto,
   EnquiryWriteDto,
   ExpenseWriteDto,
+  LeadTemperatureSettingsDto,
   OrganizationWriteDto,
   PaymentWriteDto,
   PlacementWriteDto,
@@ -65,6 +72,7 @@ export class AcademyService {
         googleConnection,
         googleLocations,
         googleReviews,
+        enquiryTemperatureHistory,
       ] = await Promise.all([
         tx.orm.public.TenantSettings.where({ tenantId }).first(),
         tx.orm.public.Branch.where({ tenantId }).all(),
@@ -120,6 +128,9 @@ export class AcademyService {
         tx.orm.public.GoogleConnection.where({ tenantId }).first(),
         tx.orm.public.GoogleLocation.where({ tenantId }).all(),
         tx.orm.public.GoogleReview.where({ tenantId }).all(),
+        tx.orm.public.EnquiryTemperatureHistory.where({ tenantId })
+          .orderBy((row) => row.changedAt.desc())
+          .all(),
       ]);
 
       return {
@@ -157,6 +168,7 @@ export class AcademyService {
         googleConnection,
         googleLocations,
         googleReviews,
+        enquiryTemperatureHistory,
       };
     });
   }
@@ -183,6 +195,15 @@ export class AcademyService {
         phone: body.phone,
         email: body.email ?? '',
       });
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).first();
+      const leadSettings = parseLeadTemperatureSettings(settings?.leadTemperatureSettings);
+      const now = new Date();
+      const initialTemperature = body.temperature ?? null;
+      const nextFollowUpAt =
+        initialTemperature != null
+          ? nextFollowUpFromTemperature(initialTemperature, leadSettings, body.enquiryDate)
+          : body.followUpDate ?? null;
+
       const enquiry = await tx.orm.public.Enquiry.create({
         tenantId,
         code: await nextCode(tx, tenantId, 'enquiry'),
@@ -195,10 +216,25 @@ export class AcademyService {
         source: body.source,
         status: body.status ?? 'new',
         remarks: body.remarks ?? '',
-        followUpDate: body.followUpDate ?? null,
+        followUpDate: body.followUpDate ?? nextFollowUpAt,
+        nextFollowUpAt,
         nextActionDate: body.nextActionDate ?? null,
         nextAction: body.nextAction ?? '',
+        temperature: initialTemperature,
+        temperatureUpdatedAt: initialTemperature ? now : null,
+        temperatureNote: body.temperatureNote ?? '',
+        lastActivityAt: now,
       });
+      if (initialTemperature) {
+        await tx.orm.public.EnquiryTemperatureHistory.create({
+          tenantId,
+          enquiryId: enquiry.id,
+          temperature: initialTemperature,
+          note: body.temperatureNote ?? '',
+          actorStaffId: user.staffId ?? null,
+          actorName: user.name,
+        });
+      }
       await this.audit(tx, user, 'enquiries', 'create', `Created enquiry ${enquiry.code}`);
       return enquiry;
     });
@@ -215,6 +251,8 @@ export class AcademyService {
       const course = body.courseId
         ? await tx.orm.public.Course.where(idOrCode(tenantId, body.courseId)).first()
         : null;
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).first();
+      const leadSettings = parseLeadTemperatureSettings(settings?.leadTemperatureSettings);
       const before = enquirySnapshot({
         code: current.code,
         name: student?.name,
@@ -226,10 +264,27 @@ export class AcademyService {
         status: current.status,
         remarks: current.remarks,
         followUpDate: current.followUpDate,
+        nextFollowUpAt: current.nextFollowUpAt,
         nextActionDate: current.nextActionDate,
         nextAction: current.nextAction,
         groupAdded: current.groupAdded,
+        temperature: current.temperature,
+        temperatureNote: current.temperatureNote,
       });
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const nextFollowUpAt = body.temperature
+        ? nextFollowUpFromTemperature(body.temperature, leadSettings, todayIso)
+        : body.followUpDate !== undefined
+          ? body.followUpDate || null
+          : undefined;
+      const followUpDate =
+        body.followUpDate !== undefined
+          ? body.followUpDate || null
+          : nextFollowUpAt !== undefined
+            ? nextFollowUpAt
+            : undefined;
+      const temperaturePatch = await temperaturePatchForEnquiry(tx, tenantId, user, current, body);
       const enquiry = await tx.orm.public.Enquiry.where({ tenantId, id: current.id }).updateFirst({
         branchId: body.branchId,
         courseId: body.courseId ? course?.id : undefined,
@@ -237,10 +292,13 @@ export class AcademyService {
         source: body.source,
         status: body.status,
         remarks: body.remarks,
-        followUpDate: body.followUpDate,
+        followUpDate,
+        nextFollowUpAt,
         nextActionDate: body.nextActionDate,
         nextAction: body.nextAction,
         groupAdded: body.groupAdded,
+        lastActivityAt: now,
+        ...temperaturePatch,
       });
       if (!enquiry) throw new NotFoundException('Enquiry not found');
       if (body.name || body.phone || body.email) {
@@ -265,9 +323,12 @@ export class AcademyService {
         status: enquiry.status,
         remarks: enquiry.remarks,
         followUpDate: enquiry.followUpDate,
+        nextFollowUpAt: enquiry.nextFollowUpAt,
         nextActionDate: enquiry.nextActionDate,
         nextAction: enquiry.nextAction,
         groupAdded: enquiry.groupAdded,
+        temperature: enquiry.temperature,
+        temperatureNote: enquiry.temperatureNote,
       });
       const changes = enquiryChanges(before, after);
       if (changes.length === 0) {
@@ -580,6 +641,47 @@ export class AcademyService {
     });
   }
 
+  setEnquiryTemperature(user: AuthUser, id: string, body: EnquiryTemperatureDto) {
+    return this.tenant(user, async (tx, tenantId) => {
+      const current = await tx.orm.public.Enquiry.where(idOrCode(tenantId, id)).first();
+      if (!current) throw new NotFoundException('Enquiry not found');
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).first();
+      const leadSettings = parseLeadTemperatureSettings(settings?.leadTemperatureSettings);
+      const now = new Date();
+      const patch = await temperaturePatchForEnquiry(tx, tenantId, user, current, {
+        temperature: body.temperature,
+        temperatureNote: body.note,
+      });
+      const nextFollowUpAt = nextFollowUpFromTemperature(body.temperature, leadSettings);
+      const enquiry = await tx.orm.public.Enquiry.where({ tenantId, id: current.id }).updateFirst({
+        ...patch,
+        nextFollowUpAt,
+        followUpDate: nextFollowUpAt,
+        lastActivityAt: now,
+      });
+      if (!enquiry) throw new NotFoundException('Enquiry not found');
+      await this.audit(
+        tx,
+        user,
+        'enquiries',
+        'temperature',
+        `${enquiry.code}: Temperature set to ${body.temperature}`,
+      );
+      return enquiry;
+    });
+  }
+
+  updateLeadTemperatureSettings(user: AuthUser, body: LeadTemperatureSettingsDto) {
+    return this.tenant(user, async (tx, tenantId) => {
+      const settings = await tx.orm.public.TenantSettings.where({ tenantId }).updateFirst({
+        leadTemperatureSettings: body,
+      });
+      if (!settings) throw new NotFoundException('Organization settings not found');
+      await this.audit(tx, user, 'enquiries', 'settings', 'Updated lead temperature settings');
+      return settings;
+    });
+  }
+
   updateOrganization(user: AuthUser, body: OrganizationWriteDto) {
     return this.tenant(user, async (tx, tenantId) => {
       const settings = await tx.orm.public.TenantSettings.where({ tenantId }).updateFirst(body);
@@ -663,6 +765,35 @@ export class AcademyService {
       detail,
     });
   }
+}
+
+async function temperaturePatchForEnquiry(
+  tx: Transaction,
+  tenantId: string,
+  user: AuthUser,
+  current: { id: string; temperature: LeadTemperature | null; temperatureNote?: string },
+  body: { temperature?: LeadTemperature; temperatureNote?: string },
+) {
+  if (!body.temperature || body.temperature === current.temperature) {
+    if (body.temperatureNote !== undefined && body.temperature) {
+      return { temperatureNote: body.temperatureNote };
+    }
+    return {};
+  }
+  const now = new Date();
+  await tx.orm.public.EnquiryTemperatureHistory.create({
+    tenantId,
+    enquiryId: current.id,
+    temperature: body.temperature,
+    note: body.temperatureNote ?? '',
+    actorStaffId: user.staffId ?? null,
+    actorName: user.name,
+  });
+  return {
+    temperature: body.temperature,
+    temperatureUpdatedAt: now,
+    temperatureNote: body.temperatureNote ?? current.temperatureNote ?? '',
+  };
 }
 
 function financialYear(date: string) {

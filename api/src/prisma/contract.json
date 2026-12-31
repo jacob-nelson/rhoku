@@ -60,6 +60,10 @@
       "model": "Enquiry",
       "namespace": "public"
     },
+    "enquiry_temp_history": {
+      "model": "EnquiryTemperatureHistory",
+      "namespace": "public"
+    },
     "expense_bills": {
       "model": "ExpenseBill",
       "namespace": "public"
@@ -439,6 +443,23 @@
               {
                 "name": "closed",
                 "value": "closed"
+              }
+            ]
+          },
+          "EnquiryTemperature": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "hot",
+                "value": "hot"
+              },
+              {
+                "name": "warm",
+                "value": "warm"
+              },
+              {
+                "name": "cold",
+                "value": "cold"
               }
             ]
           },
@@ -2966,6 +2987,16 @@
                   "kind": "scalar"
                 }
               },
+              "lastActivityAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "nextAction": {
                 "nullable": false,
                 "type": {
@@ -2974,6 +3005,13 @@
                 }
               },
               "nextActionDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "nextFollowUpAt": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/date-string@1",
@@ -3018,6 +3056,36 @@
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
+                }
+              },
+              "temperature": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EnquiryTemperature",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "temperatureNote": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "temperatureUpdatedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "tenantId": {
@@ -3136,6 +3204,23 @@
                   "namespace": "public"
                 }
               },
+              "temperatureHistory": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenantId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenantId",
+                    "enquiryId"
+                  ]
+                },
+                "to": {
+                  "model": "EnquiryTemperatureHistory",
+                  "namespace": "public"
+                }
+              },
               "tenant": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -3179,11 +3264,17 @@
                 "id": {
                   "column": "id"
                 },
+                "lastActivityAt": {
+                  "column": "lastActivityAt"
+                },
                 "nextAction": {
                   "column": "nextAction"
                 },
                 "nextActionDate": {
                   "column": "nextActionDate"
+                },
+                "nextFollowUpAt": {
+                  "column": "nextFollowUpAt"
                 },
                 "remarks": {
                   "column": "remarks"
@@ -3197,12 +3288,140 @@
                 "studentId": {
                   "column": "studentId"
                 },
+                "temperature": {
+                  "column": "temperature"
+                },
+                "temperatureNote": {
+                  "column": "temperatureNote"
+                },
+                "temperatureUpdatedAt": {
+                  "column": "temperatureUpdatedAt"
+                },
                 "tenantId": {
                   "column": "tenantId"
                 }
               },
               "namespaceId": "public",
               "table": "enquiries"
+            }
+          },
+          "EnquiryTemperatureHistory": {
+            "fields": {
+              "actorName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorStaffId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "enquiryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "note": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "temperature": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EnquiryTemperature",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "tenantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "enquiry": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenantId",
+                    "enquiryId"
+                  ],
+                  "targetFields": [
+                    "tenantId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Enquiry",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorName": {
+                  "column": "actorName"
+                },
+                "actorStaffId": {
+                  "column": "actorStaffId"
+                },
+                "changedAt": {
+                  "column": "changedAt"
+                },
+                "enquiryId": {
+                  "column": "enquiryId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "note": {
+                  "column": "note"
+                },
+                "temperature": {
+                  "column": "temperature"
+                },
+                "tenantId": {
+                  "column": "tenantId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "enquiry_temp_history"
             }
           },
           "Expense": {
@@ -8814,6 +9033,13 @@
                   "kind": "scalar"
                 }
               },
+              "leadTemperatureSettings": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "legalName": {
                 "nullable": false,
                 "type": {
@@ -9065,6 +9291,9 @@
                 },
                 "gstin": {
                   "column": "gstin"
+                },
+                "leadTemperatureSettings": {
+                  "column": "leadTemperatureSettings"
                 },
                 "legalName": {
                   "column": "legalName"
@@ -10287,6 +10516,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "enquiries"
+            },
+            "enquiry_temp_history": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "enquiry_temp_history"
             },
             "expense_bills": {
               "kind": "rls",
@@ -12186,6 +12420,11 @@
                   "expression": "\"status\" IN ('new', 'contacted', 'followUp', 'interested', 'joined', 'notInterested', 'closed')",
                   "name": "enquiries_status_check_22c299ea",
                   "prefix": "enquiries_status_check"
+                },
+                {
+                  "expression": "\"temperature\" IN ('hot', 'warm', 'cold')",
+                  "name": "enquiries_temperature_check_b6b92d95",
+                  "prefix": "enquiries_temperature_check"
                 }
               ],
               "columns": {
@@ -12233,6 +12472,14 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "lastActivityAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "nextAction": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -12243,6 +12490,11 @@
                   "nullable": false
                 },
                 "nextActionDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "nextFollowUpAt": {
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": true
@@ -12282,6 +12534,34 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "temperature": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EnquiryTemperature",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "temperatureNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "temperatureUpdatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "tenantId": {
                   "codecId": "pg/uuid@1",
@@ -12448,6 +12728,16 @@
                   "name": "enquiries_tenantId_studentId_idx_f961f81f",
                   "prefix": "enquiries_tenantId_studentId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "tenantId",
+                    "temperature",
+                    "nextFollowUpAt"
+                  ],
+                  "name": "enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f",
+                  "prefix": "enquiries_tenantId_temperature_nextFollowUpAt_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -12464,6 +12754,125 @@
                   ]
                 }
               ]
+            },
+            "enquiry_temp_history": {
+              "checks": [
+                {
+                  "expression": "\"temperature\" IN ('hot', 'warm', 'cold')",
+                  "name": "enquiry_temp_history_temperature_check_b6b92d95",
+                  "prefix": "enquiry_temp_history_temperature_check"
+                }
+              ],
+              "columns": {
+                "actorName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "actorStaffId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "changedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "enquiryId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "temperature": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EnquiryTemperature",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "tenantId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "enquiry_temp_history_tenantId_enquiryId_idx_974b46fe"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenantId",
+                      "enquiryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enquiry_temp_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenantId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enquiries"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenantId",
+                    "enquiryId",
+                    "changedAt"
+                  ],
+                  "name": "enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc",
+                  "prefix": "enquiry_temp_history_tenantId_enquiryId_changedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenantId",
+                    "enquiryId"
+                  ],
+                  "name": "enquiry_temp_history_tenantId_enquiryId_idx_974b46fe",
+                  "prefix": "enquiry_temp_history_tenantId_enquiryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "tenantId",
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "expense_bills": {
               "columns": {
@@ -16930,6 +17339,11 @@
                   },
                   "nullable": false
                 },
+                "leadTemperatureSettings": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
                 "legalName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -17804,6 +18218,14 @@
                 "closed"
               ]
             },
+            "EnquiryTemperature": {
+              "kind": "valueSet",
+              "values": [
+                "hot",
+                "warm",
+                "cold"
+              ]
+            },
             "GoogleConnectionStatus": {
               "kind": "valueSet",
               "values": [
@@ -17943,10 +18365,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6c9dd83c453034581d5c2167da52efd16c838bddbcb9a278cfa7dafad75b4c73"
+    "storageHash": "909c02d75552d331704d032dfefee21a46b119be6d959bbd390a3ca446492fd0"
   },
   "execution": {
-    "executionHash": "ea0ba37525054cbbf8e99875a4a97e498469e86e3db1d8fea9ecf10cee50fd38",
+    "executionHash": "4a02443f32e1b5214b7fca4cedf69ee6f53df55ee4983a7d578f83c5b2d86176",
     "mutations": {
       "defaults": [
         {
@@ -18080,6 +18502,31 @@
           },
           "ref": {
             "entry": "enquiries",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "enquiry_temp_history",
+            "field": "changedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "enquiry_temp_history",
             "field": "id",
             "namespace": "public"
           }

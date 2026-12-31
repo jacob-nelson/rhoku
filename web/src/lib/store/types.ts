@@ -11,6 +11,7 @@ import type {
   ExpenseInput,
   FeePlanInput,
   FollowUpInput,
+  LeadTemperatureSettingsInput,
   JoinInput,
   LedgerInput,
   OperatorInput,
@@ -37,6 +38,7 @@ import type {
   ConsultancyCandidate,
   CourseOffering,
   Enquiry,
+  EnquiryTemperature,
   InternalPlacement,
   ModuleKey,
   Role,
@@ -79,6 +81,16 @@ export interface AcademyContextValue extends AcademyState {
   resetPassword: (email: string, password: string) => Promise<Success<{ active: boolean }> | Failure>;
   addEnquiry: (input: EnquiryInput, actor: string) => Promise<Success<{ id: string }> | Failure>;
   updateEnquiry: (enquiry: Enquiry, actor: string) => Promise<void>;
+  setEnquiryTemperature: (
+    enquiryId: string,
+    temperature: EnquiryTemperature,
+    note: string | undefined,
+    actor: string,
+  ) => Promise<void>;
+  updateLeadTemperatureSettings: (
+    input: LeadTemperatureSettingsInput,
+    actor: string,
+  ) => Promise<Success | Failure>;
   saveFollowUp: (enquiry: Enquiry, input: FollowUpInput, actor: string) => Promise<void>;
   markJoined: (enquiryId: string, input: JoinInput, actor: string) => Promise<Success<{ admissionId: string }> | Failure>;
   recordAdmissionPayment: (admissionId: string, input: LedgerInput, actor: string) => Promise<Success | Failure>;

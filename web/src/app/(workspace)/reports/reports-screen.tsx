@@ -26,13 +26,21 @@ export function ReportsScreen() {
   const [tab, setTab] = useState("collections");
   const [query, setQuery] = useState("");
   const searchPlaceholder =
-    tab === "collections" ? "Search payments" : tab === "admissions" ? "Search admissions" : "Search placements";
+    tab === "collections"
+      ? "Search payments"
+      : tab === "admissions"
+        ? "Search admissions"
+        : tab === "enquiries"
+          ? "Search enquiry rows"
+          : "Search placements";
   const tabHasRecords =
     tab === "collections"
       ? paymentRows(data).length > 0
       : tab === "admissions"
         ? data.admissions.length > 0
-        : data.placements.length > 0;
+        : tab === "enquiries"
+          ? data.enquiries.length > 0
+          : data.placements.length > 0;
   const bounds = periodBounds(period, from, to);
   const livePlan = data.plans.find((plan) => plan.id === data.tenants.find((tenant) => tenant.kind === "live")?.planId);
   const planAllowsExport = livePlan?.csvExport !== false;
@@ -58,6 +66,32 @@ export function ReportsScreen() {
         })),
     [data, bounds.from, bounds.to],
   );
+  const enquiriesInPeriod = useMemo(
+    () => data.enquiries.filter((item) => inPeriod(item.enquiryDate, bounds.from, bounds.to)),
+    [data.enquiries, bounds.from, bounds.to],
+  );
+  const enquiryConversion = useMemo(() => {
+    const temperatures = ["Hot", "Warm", "Cold", "Not set"] as const;
+    return temperatures.map((label) => {
+      const rows = enquiriesInPeriod.filter((item) =>
+        label === "Not set" ? !item.temperature : item.temperature === label,
+      );
+      const joined = rows.filter((item) => item.status === "Joined").length;
+      const total = rows.length;
+      const rate = total === 0 ? 0 : Math.round((joined / total) * 100);
+      return { label, total, joined, rate };
+    });
+  }, [enquiriesInPeriod]);
+  const enquiryBySource = useMemo(() => {
+    const sources = [...new Set(enquiriesInPeriod.map((item) => item.source))];
+    return sources.map((source) => {
+      const rows = enquiriesInPeriod.filter((item) => item.source === source);
+      const joined = rows.filter((item) => item.status === "Joined").length;
+      const total = rows.length;
+      const rate = total === 0 ? 0 : Math.round((joined / total) * 100);
+      return { source, total, joined, rate };
+    });
+  }, [enquiriesInPeriod]);
   const placements = useMemo(
     () =>
       data.placements
@@ -155,6 +189,14 @@ export function ReportsScreen() {
         ["Student", "Course", "Batch", "Joined"],
         ...admissions.map((row) => [row.name, row.course, row.batch, row.joinedOn]),
       ]);
+    } else if (tab === "enquiries") {
+      downloadCsv("enquiry-conversion.csv", [
+        ["Segment", "Enquiries", "Joined", "Conversion %"],
+        ...enquiryConversion.map((row) => [row.label, String(row.total), String(row.joined), String(row.rate)]),
+        [],
+        ["Source", "Enquiries", "Joined", "Conversion %"],
+        ...enquiryBySource.map((row) => [row.source, String(row.total), String(row.joined), String(row.rate)]),
+      ]);
     } else {
       downloadCsv("placements.csv", [
         ["Student", "Status", "Company", "Salary", "Updated"],
@@ -201,6 +243,7 @@ export function ReportsScreen() {
           <TabsList>
             <TabsTrigger value="collections">Collections</TabsTrigger>
             <TabsTrigger value="admissions">Admissions</TabsTrigger>
+            <TabsTrigger value="enquiries">Enquiries</TabsTrigger>
             <TabsTrigger value="placements">Placements</TabsTrigger>
           </TabsList>
         </div>
@@ -222,6 +265,58 @@ export function ReportsScreen() {
             />
           ) : (
             <DataTable data={admissions} columns={admissionColumns} hideSearch filter={query} />
+          )}
+        </TabsContent>
+        <TabsContent value="enquiries">
+          {data.enquiries.length === 0 ? (
+            <EmptyState title="No enquiries yet" description="Conversion by temperature and source appears here." />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="overflow-x-auto rounded-xl border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50 text-left">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Temperature</th>
+                      <th className="px-3 py-2 font-medium">Enquiries</th>
+                      <th className="px-3 py-2 font-medium">Joined</th>
+                      <th className="px-3 py-2 font-medium">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {enquiryConversion.map((row) => (
+                      <tr key={row.label} className="border-t">
+                        <td className="px-3 py-2">{row.label}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.total}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.joined}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.rate}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="overflow-x-auto rounded-xl border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50 text-left">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Source</th>
+                      <th className="px-3 py-2 font-medium">Enquiries</th>
+                      <th className="px-3 py-2 font-medium">Joined</th>
+                      <th className="px-3 py-2 font-medium">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {enquiryBySource.map((row) => (
+                      <tr key={row.source} className="border-t">
+                        <td className="px-3 py-2">{row.source}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.total}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.joined}</td>
+                        <td className="px-3 py-2 tabular-nums">{row.rate}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
         </TabsContent>
         <TabsContent value="placements">

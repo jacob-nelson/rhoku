@@ -57,6 +57,12 @@ enum EnquiryStatus {
   closed
 }
 
+enum EnquiryTemperature {
+  hot
+  warm
+  cold
+}
+
 enum AdmissionStatus {
   active
   completed
@@ -327,6 +333,7 @@ model TenantSettings {
   sessionIdleMinutes    Int     @default(480)
   reminderDays          Json(storage: jsonb)
   messageTemplates      Json(storage: jsonb)
+  leadTemperatureSettings Json(storage: jsonb)
   exportRoleKeys        String[]
   feeRules              Json(storage: jsonb)
   whatsappWabaId        String  @default("")
@@ -688,16 +695,38 @@ model Enquiry {
   source         EnquirySource
   status         EnquiryStatus
   remarks        String        @default("")
-  followUpDate   Date?
-  nextActionDate Date?
-  nextAction     String        @default("")
-  admission      Admission?
-  messages       WhatsAppMessage[]
+  followUpDate          Date?
+  nextFollowUpAt        Date?
+  nextActionDate        Date?
+  nextAction            String        @default("")
+  temperature           EnquiryTemperature?
+  temperatureUpdatedAt  DateTime?
+  temperatureNote       String        @default("")
+  lastActivityAt        DateTime?
+  admission             Admission?
+  messages              WhatsAppMessage[]
+  temperatureHistory    EnquiryTemperatureHistory[]
 
   @@id([tenantId, id])
   @@unique([tenantId, code])
   @@index([tenantId, status, followUpDate])
+  @@index([tenantId, temperature, nextFollowUpAt])
   @@map("enquiries")
+}
+
+model EnquiryTemperatureHistory {
+  +TenantOwned
+  enquiryId    Uuid
+  enquiry      Enquiry             @relation(fields: [tenantId, enquiryId], references: [tenantId, id])
+  temperature  EnquiryTemperature
+  note         String              @default("")
+  changedAt    DateTime            @onCreate(now())
+  actorStaffId Uuid?
+  actorName    String              @default("")
+
+  @@id([tenantId, id])
+  @@index([tenantId, enquiryId, changedAt])
+  @@map("enquiry_temp_history")
 }
 
 model Admission {

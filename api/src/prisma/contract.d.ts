@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6c9dd83c453034581d5c2167da52efd16c838bddbcb9a278cfa7dafad75b4c73'>;
+  StorageHashBase<'909c02d75552d331704d032dfefee21a46b119be6d959bbd390a3ca446492fd0'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ea0ba37525054cbbf8e99875a4a97e498469e86e3db1d8fea9ecf10cee50fd38'>;
+  ExecutionHashBase<'4a02443f32e1b5214b7fca4cedf69ee6f53df55ee4983a7d578f83c5b2d86176'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -342,6 +342,16 @@ type FieldTypeOverrides = {
           readonly input:
             'new' | 'contacted' | 'followUp' | 'interested' | 'joined' | 'notInterested' | 'closed';
         };
+        readonly temperature: {
+          readonly output: 'hot' | 'warm' | 'cold';
+          readonly input: 'hot' | 'warm' | 'cold';
+        };
+      };
+      readonly EnquiryTemperatureHistory: {
+        readonly temperature: {
+          readonly output: 'hot' | 'warm' | 'cold';
+          readonly input: 'hot' | 'warm' | 'cold';
+        };
       };
       readonly GoogleConnection: {
         readonly status: {
@@ -532,6 +542,16 @@ type ColumnTypeOverrides = {
           'new' | 'contacted' | 'followUp' | 'interested' | 'joined' | 'notInterested' | 'closed';
         readonly input:
           'new' | 'contacted' | 'followUp' | 'interested' | 'joined' | 'notInterested' | 'closed';
+      };
+      readonly temperature: {
+        readonly output: 'hot' | 'warm' | 'cold';
+        readonly input: 'hot' | 'warm' | 'cold';
+      };
+    };
+    readonly enquiry_temp_history: {
+      readonly temperature: {
+        readonly output: 'hot' | 'warm' | 'cold';
+        readonly input: 'hot' | 'warm' | 'cold';
       };
     };
     readonly google_connections: {
@@ -906,12 +926,17 @@ export namespace Models {
     followUpDate: FieldOutputTypes['public']['Enquiry']['followUpDate'];
     groupAdded: FieldOutputTypes['public']['Enquiry']['groupAdded'];
     id: FieldOutputTypes['public']['Enquiry']['id'];
+    lastActivityAt: FieldOutputTypes['public']['Enquiry']['lastActivityAt'];
     nextAction: FieldOutputTypes['public']['Enquiry']['nextAction'];
     nextActionDate: FieldOutputTypes['public']['Enquiry']['nextActionDate'];
+    nextFollowUpAt: FieldOutputTypes['public']['Enquiry']['nextFollowUpAt'];
     remarks: FieldOutputTypes['public']['Enquiry']['remarks'];
     source: FieldOutputTypes['public']['Enquiry']['source'];
     status: FieldOutputTypes['public']['Enquiry']['status'];
     studentId: FieldOutputTypes['public']['Enquiry']['studentId'];
+    temperature: FieldOutputTypes['public']['Enquiry']['temperature'];
+    temperatureNote: FieldOutputTypes['public']['Enquiry']['temperatureNote'];
+    temperatureUpdatedAt: FieldOutputTypes['public']['Enquiry']['temperatureUpdatedAt'];
     tenantId: FieldOutputTypes['public']['Enquiry']['tenantId'];
     admission: public_Admission | null;
     branch: public_Branch;
@@ -919,9 +944,29 @@ export namespace Models {
     course: public_Course | null;
     messages: public_WhatsAppMessage[];
     student: public_Student;
+    temperatureHistory: public_EnquiryTemperatureHistory[];
     tenant: public_Tenant;
     readonly [RelationKeys]?:
-      'admission' | 'branch' | 'counsellor' | 'course' | 'messages' | 'student' | 'tenant';
+      | 'admission'
+      | 'branch'
+      | 'counsellor'
+      | 'course'
+      | 'messages'
+      | 'student'
+      | 'temperatureHistory'
+      | 'tenant';
+  };
+  export type public_EnquiryTemperatureHistory = {
+    actorName: FieldOutputTypes['public']['EnquiryTemperatureHistory']['actorName'];
+    actorStaffId: FieldOutputTypes['public']['EnquiryTemperatureHistory']['actorStaffId'];
+    changedAt: FieldOutputTypes['public']['EnquiryTemperatureHistory']['changedAt'];
+    enquiryId: FieldOutputTypes['public']['EnquiryTemperatureHistory']['enquiryId'];
+    id: FieldOutputTypes['public']['EnquiryTemperatureHistory']['id'];
+    note: FieldOutputTypes['public']['EnquiryTemperatureHistory']['note'];
+    temperature: FieldOutputTypes['public']['EnquiryTemperatureHistory']['temperature'];
+    tenantId: FieldOutputTypes['public']['EnquiryTemperatureHistory']['tenantId'];
+    enquiry: public_Enquiry;
+    readonly [RelationKeys]?: 'enquiry';
   };
   export type public_Expense = {
     amount: FieldOutputTypes['public']['Expense']['amount'];
@@ -1511,6 +1556,7 @@ export namespace Models {
     gstRate: FieldOutputTypes['public']['TenantSettings']['gstRate'];
     gstState: FieldOutputTypes['public']['TenantSettings']['gstState'];
     gstin: FieldOutputTypes['public']['TenantSettings']['gstin'];
+    leadTemperatureSettings: FieldOutputTypes['public']['TenantSettings']['leadTemperatureSettings'];
     legalName: FieldOutputTypes['public']['TenantSettings']['legalName'];
     logoKey: FieldOutputTypes['public']['TenantSettings']['logoKey'];
     messageTemplates: FieldOutputTypes['public']['TenantSettings']['messageTemplates'];
@@ -1604,6 +1650,7 @@ export declare const models: {
     ConsultancyCandidate: Models.public_ConsultancyCandidate;
     Course: Models.public_Course;
     Enquiry: Models.public_Enquiry;
+    EnquiryTemperatureHistory: Models.public_EnquiryTemperatureHistory;
     Expense: Models.public_Expense;
     ExpenseBill: Models.public_ExpenseBill;
     FeeInstalment: Models.public_FeeInstalment;
@@ -3022,6 +3069,13 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly lastActivityAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly nextAction: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -3033,6 +3087,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly nextActionDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nextFollowUpAt: {
                   readonly dataType: 'pg/date';
                   readonly codecId: 'pg/date-string@1';
                   readonly nullable: true;
@@ -3064,6 +3124,29 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly temperature: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly temperatureNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly temperatureUpdatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly tenantId: {
@@ -3110,6 +3193,12 @@ type ContractBase = Omit<
                   readonly name: 'enquiries_tenantId_studentId_idx_f961f81f';
                   readonly prefix: 'enquiries_tenantId_studentId_idx';
                   readonly columns: readonly ['tenantId', 'studentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'enquiries_tenantId_temperature_nextFollowUpAt_idx_1df2630f';
+                  readonly prefix: 'enquiries_tenantId_temperature_nextFollowUpAt_idx';
+                  readonly columns: readonly ['tenantId', 'temperature', 'nextFollowUpAt'];
                   readonly unique: false;
                 },
               ];
@@ -3171,6 +3260,97 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'students';
+                    readonly columns: readonly ['tenantId', 'id'];
+                  };
+                },
+              ];
+            };
+            readonly enquiry_temp_history: {
+              columns: {
+                readonly actorName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly actorStaffId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly changedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly enquiryId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly temperature: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tenantId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['tenantId', 'id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'enquiry_temp_history_tenantId_enquiryId_changedAt_idx_0b972bfc';
+                  readonly prefix: 'enquiry_temp_history_tenantId_enquiryId_changedAt_idx';
+                  readonly columns: readonly ['tenantId', 'enquiryId', 'changedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'enquiry_temp_history_tenantId_enquiryId_idx_974b46fe';
+                  readonly prefix: 'enquiry_temp_history_tenantId_enquiryId_idx';
+                  readonly columns: readonly ['tenantId', 'enquiryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enquiry_temp_history';
+                    readonly columns: readonly ['tenantId', 'enquiryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enquiries';
                     readonly columns: readonly ['tenantId', 'id'];
                   };
                 },
@@ -6767,6 +6947,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly leadTemperatureSettings: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly legalName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -7520,6 +7706,10 @@ type ContractBase = Omit<
                 'closed',
               ];
             };
+            readonly EnquiryTemperature: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['hot', 'warm', 'cold'];
+            };
             readonly GoogleConnectionStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['connected', 'needsReconnection', 'disconnected'];
@@ -7645,6 +7835,10 @@ type ContractBase = Omit<
     };
     readonly courses: { readonly namespace: 'public' & NamespaceId; readonly model: 'Course' };
     readonly enquiries: { readonly namespace: 'public' & NamespaceId; readonly model: 'Enquiry' };
+    readonly enquiry_temp_history: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'EnquiryTemperatureHistory';
+    };
     readonly expense_bills: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExpenseBill';
@@ -9145,11 +9339,23 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly lastActivityAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly nextAction: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly nextActionDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly nextFollowUpAt: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
@@ -9168,6 +9374,22 @@ type ContractBase = Omit<
               readonly studentId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly temperature: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly temperatureNote: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly temperatureUpdatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly tenantId: {
                 readonly nullable: false;
@@ -9246,6 +9468,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['tenantId', 'id'];
                 };
               };
+              readonly temperatureHistory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EnquiryTemperatureHistory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['tenantId', 'id'];
+                  readonly targetFields: readonly ['tenantId', 'enquiryId'];
+                };
+              };
               readonly tenant: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -9271,12 +9504,85 @@ type ContractBase = Omit<
                 readonly followUpDate: { readonly column: 'followUpDate' };
                 readonly groupAdded: { readonly column: 'groupAdded' };
                 readonly id: { readonly column: 'id' };
+                readonly lastActivityAt: { readonly column: 'lastActivityAt' };
                 readonly nextAction: { readonly column: 'nextAction' };
                 readonly nextActionDate: { readonly column: 'nextActionDate' };
+                readonly nextFollowUpAt: { readonly column: 'nextFollowUpAt' };
                 readonly remarks: { readonly column: 'remarks' };
                 readonly source: { readonly column: 'source' };
                 readonly status: { readonly column: 'status' };
                 readonly studentId: { readonly column: 'studentId' };
+                readonly temperature: { readonly column: 'temperature' };
+                readonly temperatureNote: { readonly column: 'temperatureNote' };
+                readonly temperatureUpdatedAt: { readonly column: 'temperatureUpdatedAt' };
+                readonly tenantId: { readonly column: 'tenantId' };
+              };
+            };
+          };
+          readonly EnquiryTemperatureHistory: {
+            readonly fields: {
+              readonly actorName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actorStaffId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly changedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly enquiryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly temperature: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tenantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly enquiry: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enquiry';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tenantId', 'enquiryId'];
+                  readonly targetFields: readonly ['tenantId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'enquiry_temp_history';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorName: { readonly column: 'actorName' };
+                readonly actorStaffId: { readonly column: 'actorStaffId' };
+                readonly changedAt: { readonly column: 'changedAt' };
+                readonly enquiryId: { readonly column: 'enquiryId' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
+                readonly temperature: { readonly column: 'temperature' };
                 readonly tenantId: { readonly column: 'tenantId' };
               };
             };
@@ -12602,6 +12908,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly leadTemperatureSettings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
               readonly legalName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -12739,6 +13049,7 @@ type ContractBase = Omit<
                 readonly gstRate: { readonly column: 'gstRate' };
                 readonly gstState: { readonly column: 'gstState' };
                 readonly gstin: { readonly column: 'gstin' };
+                readonly leadTemperatureSettings: { readonly column: 'leadTemperatureSettings' };
                 readonly legalName: { readonly column: 'legalName' };
                 readonly logoKey: { readonly column: 'logoKey' };
                 readonly messageTemplates: { readonly column: 'messageTemplates' };
@@ -13095,6 +13406,14 @@ type ContractBase = Omit<
               { readonly name: 'closed'; readonly value: 'closed' },
             ];
           };
+          readonly EnquiryTemperature: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'hot'; readonly value: 'hot' },
+              { readonly name: 'warm'; readonly value: 'warm' },
+              { readonly name: 'cold'; readonly value: 'cold' },
+            ];
+          };
           readonly GoogleConnectionStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -13285,6 +13604,11 @@ type ContractBase = Omit<
             { readonly name: 'joined'; readonly value: 'joined' },
             { readonly name: 'notInterested'; readonly value: 'notInterested' },
             { readonly name: 'closed'; readonly value: 'closed' },
+          ];
+          readonly EnquiryTemperature: readonly [
+            { readonly name: 'hot'; readonly value: 'hot' },
+            { readonly name: 'warm'; readonly value: 'warm' },
+            { readonly name: 'cold'; readonly value: 'cold' },
           ];
           readonly GoogleConnectionStatus: readonly [
             { readonly name: 'connected'; readonly value: 'connected' },
@@ -13498,6 +13822,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'enquiries';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'enquiry_temp_history';
+            readonly field: 'changedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'enquiry_temp_history';
             readonly field: 'id';
             readonly namespace: 'public';
           };

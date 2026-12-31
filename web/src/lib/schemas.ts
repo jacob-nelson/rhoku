@@ -5,6 +5,7 @@ import { isoDate } from "@/lib/dates";
 import {
   CONSULTANCY_STATUSES,
   ENQUIRY_STATUSES,
+  ENQUIRY_TEMPERATURES,
   MOCK_RANKS,
   PAYMENT_MODES,
   PLACEMENT_STATUSES,
@@ -185,12 +186,34 @@ export const enquirySchema = z.object({
   nextAction: z.string().trim().max(160, "Keep the next action within 160 characters"),
 });
 
-export const followUpSchema = enquirySchema.pick({
-  groupAdded: true,
-  remarks: true,
-  followUpDate: true,
-  nextActionDate: true,
-  nextAction: true,
+export const followUpSchema = enquirySchema
+  .pick({
+    groupAdded: true,
+    remarks: true,
+    followUpDate: true,
+    nextActionDate: true,
+    nextAction: true,
+  })
+  .extend({
+    temperature: z.enum(ENQUIRY_TEMPERATURES, "Choose how warm this lead is"),
+    temperatureNote: z.string().trim().max(500, "Keep the temperature note within 500 characters"),
+  });
+
+const leadTemperatureLevelSchema = z.object({
+  description: z.string().trim().min(1, "Add a short description counsellors can follow"),
+  followUpDays: z.number().int().positive("Use at least one day"),
+});
+
+export const leadTemperatureSettingsSchema = z.object({
+  hot: leadTemperatureLevelSchema,
+  warm: leadTemperatureLevelSchema,
+  cold: leadTemperatureLevelSchema,
+  hotInactivityDays: z.number().int().positive("Use at least one day"),
+  whatsappTemplates: z.object({
+    hot: z.string().trim().min(1, "Add a hot lead template"),
+    warm: z.string().trim().min(1, "Add a warm lead template"),
+    cold: z.string().trim().min(1, "Add a cold lead template"),
+  }),
 });
 
 export const joinSchema = z
@@ -495,6 +518,7 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 export type FollowUpInput = z.infer<typeof followUpSchema>;
+export type LeadTemperatureSettingsInput = z.infer<typeof leadTemperatureSettingsSchema>;
 export type JoinInput = z.infer<typeof joinSchema>;
 export type LedgerInput = z.infer<ReturnType<typeof ledgerSchema>>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

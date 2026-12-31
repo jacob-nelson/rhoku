@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { EnquiryTemperaturePill } from "@/components/enquiry-temperature-pill";
 import { PageHeader } from "@/components/page-header";
 import { PeriodFilter } from "@/components/period-filter";
 import { StatusBadge } from "@/components/status-badge";
@@ -10,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { inPeriod, isoDate, periodBounds, type Period } from "@/lib/dates";
 import { formatDate, formatInr } from "@/lib/format";
 import { accessLevel } from "@/lib/permissions";
+import { enquiryFollowUpDue } from "@/lib/lead-temperature";
 import { balanceAmount, isOpenEnquiry, paymentRows } from "@/lib/records";
 import { averageRating, formatRating, replyStatus, visibleReviews } from "@/lib/reviews";
 import { useAcademy } from "@/lib/store";
@@ -36,9 +38,19 @@ export function DashboardScreen() {
     0,
   );
   const openEnquiries = data.enquiries.filter((item) => isOpenEnquiry(item.status));
-  const due = data.enquiries
-    .filter((item) => isOpenEnquiry(item.status) && item.followUpDate && item.followUpDate <= today)
-    .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+  const followUpDueOn = (item: (typeof data.enquiries)[number]) => {
+    const dueOn = enquiryFollowUpDue(item);
+    return dueOn && dueOn <= today;
+  };
+  const hotDueToday = openEnquiries.filter((item) => item.temperature === "Hot" && followUpDueOn(item));
+  const due = openEnquiries
+    .filter(followUpDueOn)
+    .sort((a, b) => {
+      const hotA = a.temperature === "Hot" ? 0 : 1;
+      const hotB = b.temperature === "Hot" ? 0 : 1;
+      if (hotA !== hotB) return hotA - hotB;
+      return enquiryFollowUpDue(a).localeCompare(enquiryFollowUpDue(b));
+    });
   const reviewsLevel = data.user ? accessLevel(data.user.role, "reviews", data.permissions) : "none";
   const linkedReviews =
     reviewsLevel === "none" ? [] : visibleReviews(data.googleReviews, data.googleLocations);
@@ -101,6 +113,17 @@ export function DashboardScreen() {
         ))}
       </div>
       <div className={cn("grid gap-3", reviewsLevel === "none" ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
+        <Link href="/enquiries" className="block">
+          <Card className="h-full transition hover:ring-foreground/20">
+            <CardHeader>
+              <CardDescription>Hot follow-ups due</CardDescription>
+              <CardTitle className="font-heading text-2xl tabular-nums">{hotDueToday.length}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Open hot leads not followed up today or earlier
+            </CardContent>
+          </Card>
+        </Link>
         <Card>
           <CardHeader>
             <CardDescription>Open enquiries</CardDescription>
@@ -157,10 +180,13 @@ export function DashboardScreen() {
                   <span>
                     <span className="block text-sm font-medium">{enquiry.studentName}</span>
                     <span className="text-xs text-muted-foreground">
-                      {enquiry.course} · {formatDate(enquiry.followUpDate)}
+                      {enquiry.course} · {formatDate(enquiryFollowUpDue(enquiry))}
                     </span>
                   </span>
-                  <StatusBadge value={enquiry.status} />
+                  <span className="flex items-center gap-2">
+                    {enquiry.temperature ? <EnquiryTemperaturePill value={enquiry.temperature} /> : null}
+                    <StatusBadge value={enquiry.status} />
+                  </span>
                 </Link>
               ))
             )}

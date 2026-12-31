@@ -26,6 +26,11 @@ import type {
   StaffKind,
   StaffUser,
 } from "@/lib/types";
+import {
+  parseLeadTemperatureSettings,
+  shouldSuggestCooling,
+  temperatureFromApi,
+} from "@/lib/lead-temperature";
 import { ROLES } from "@/lib/types";
 
 type Row = Record<string, unknown>;
@@ -163,9 +168,15 @@ export function mapWorkspace(payload: Row): AcademyData {
       .map((row) => str(staffById.get(str(row.staffId))?.code)),
   }));
 
+  const leadTemperatureSettings = parseLeadTemperatureSettings(settings.leadTemperatureSettings);
+  const enquiryCodeByUuid = new Map(enquiries.map((item) => [str(item.id), str(item.code)]));
+
   const mappedEnquiries: Enquiry[] = enquiries.map((enquiry) => {
     const student = studentById.get(str(enquiry.studentId)) ?? {};
     const course = courseById.get(str(enquiry.courseId));
+    const temperature = temperatureFromApi(str(enquiry.temperature) || null);
+    const lastActivityAt = str(enquiry.lastActivityAt);
+    const temperatureUpdatedAt = str(enquiry.temperatureUpdatedAt);
     return {
       id: str(enquiry.code),
       enquiryDate: str(enquiry.enquiryDate),
@@ -193,8 +204,19 @@ export function mapWorkspace(payload: Row): AcademyData {
       status: STATUS_TO_UI[str(enquiry.status)] ?? "New",
       remarks: str(enquiry.remarks),
       followUpDate: str(enquiry.followUpDate),
+      nextFollowUpAt: str(enquiry.nextFollowUpAt),
       nextActionDate: str(enquiry.nextActionDate),
       nextAction: str(enquiry.nextAction),
+      temperature,
+      temperatureNote: str(enquiry.temperatureNote),
+      temperatureUpdatedAt,
+      lastActivityAt,
+      suggestCooling: shouldSuggestCooling({
+        temperature,
+        lastActivityAt,
+        temperatureUpdatedAt,
+        settings: leadTemperatureSettings,
+      }),
     };
   });
 
@@ -366,6 +388,19 @@ export function mapWorkspace(payload: Row): AcademyData {
     })),
     audit: rows(payload.audit).map(mapAudit),
     enquiryLogs: rows(payload.enquiryLogs).map(mapAudit),
+    enquiryTemperatureHistory: rows(payload.enquiryTemperatureHistory).flatMap((row) => {
+      const temperature = temperatureFromApi(str(row.temperature));
+      if (!temperature) return [];
+      return {
+        id: str(row.id),
+        enquiryId: enquiryCodeByUuid.get(str(row.enquiryId)) ?? str(row.enquiryId),
+        temperature,
+        note: str(row.note),
+        changedAt: str(row.changedAt),
+        actorName: str(row.actorName),
+      };
+    }),
+    leadTemperatureSettings,
     googleConnection: mapGoogle(payload.googleConnection as Row | null, settings),
     googleLocations: rows(payload.googleLocations).map(
       (location): GoogleLocation => ({

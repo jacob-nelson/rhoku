@@ -18,8 +18,34 @@ export const enquiryWriteSchema = z.object({
   followUpDate: isoDate.optional(),
   nextActionDate: isoDate.optional(),
   nextAction: z.string().optional(),
+  temperature: z.enum(['hot', 'warm', 'cold']).optional(),
+  temperatureNote: z.string().optional(),
 });
 export type EnquiryWriteDto = z.infer<typeof enquiryWriteSchema>;
+
+const leadLevelSchema = z.object({
+  description: z.string().trim().min(1),
+  followUpDays: z.number().int().positive(),
+});
+
+export const enquiryTemperatureSchema = z.object({
+  temperature: z.enum(['hot', 'warm', 'cold']),
+  note: z.string().trim().max(500).optional(),
+});
+export type EnquiryTemperatureDto = z.infer<typeof enquiryTemperatureSchema>;
+
+export const leadTemperatureSettingsSchema = z.object({
+  hot: leadLevelSchema,
+  warm: leadLevelSchema,
+  cold: leadLevelSchema,
+  hotInactivityDays: z.number().int().positive(),
+  whatsappTemplates: z.object({
+    hot: z.string().trim().min(1),
+    warm: z.string().trim().min(1),
+    cold: z.string().trim().min(1),
+  }),
+});
+export type LeadTemperatureSettingsDto = z.infer<typeof leadTemperatureSettingsSchema>;
 
 export const admissionWriteSchema = z.object({
   enquiryId: z.string().min(1),

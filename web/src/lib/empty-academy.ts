@@ -1,3 +1,4 @@
+import { DEFAULT_LEAD_TEMPERATURE_SETTINGS } from "@/lib/lead-temperature";
 import { copyPermissions, DEFAULT_EXPORT_ROLES } from "@/lib/permissions";
 import type { AcademyData } from "@/lib/types";
 
@@ -16,6 +17,8 @@ export function emptyAcademy(): AcademyData {
     tests: [],
     audit: [],
     enquiryLogs: [],
+    enquiryTemperatureHistory: [],
+    leadTemperatureSettings: DEFAULT_LEAD_TEMPERATURE_SETTINGS,
     googleConnection: {
       status: "disconnected",
       accountEmail: "",

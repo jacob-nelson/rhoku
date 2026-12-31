@@ -11,8 +11,10 @@ import {
   batchWriteSchema,
   consultancyWriteSchema,
   courseWriteSchema,
+  enquiryTemperatureSchema,
   enquiryWriteSchema,
   expenseWriteSchema,
+  leadTemperatureSettingsSchema,
   organizationWriteSchema,
   paymentWriteSchema,
   placementWriteSchema,
@@ -24,8 +26,10 @@ import {
   type BatchWriteDto,
   type ConsultancyWriteDto,
   type CourseWriteDto,
+  type EnquiryTemperatureDto,
   type EnquiryWriteDto,
   type ExpenseWriteDto,
+  type LeadTemperatureSettingsDto,
   type OrganizationWriteDto,
   type PaymentWriteDto,
   type PlacementWriteDto,
@@ -70,6 +74,25 @@ export class AcademyController {
     @Body({ schema: enquiryWriteSchema.partial() }) body: Partial<EnquiryWriteDto>,
   ) {
     return this.academy.updateEnquiry(user, id, body);
+  }
+
+  @RequireAccess('enquiries', 'write')
+  @Patch('enquiries/:id/temperature')
+  setEnquiryTemperature(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body({ schema: enquiryTemperatureSchema }) body: EnquiryTemperatureDto,
+  ) {
+    return this.academy.setEnquiryTemperature(user, id, body);
+  }
+
+  @RequireAccess('enquiries', 'write')
+  @Patch('settings/lead-temperature')
+  updateLeadTemperatureSettings(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: leadTemperatureSettingsSchema }) body: LeadTemperatureSettingsDto,
+  ) {
+    return this.academy.updateLeadTemperatureSettings(user, body);
   }
 
   @RequireAccess('admissions', 'write')

@@ -8,6 +8,12 @@ const STATUS_LABEL: Record<string, string> = {
   closed: 'Closed',
 };
 
+const TEMPERATURE_LABEL: Record<string, string> = {
+  hot: 'Hot',
+  warm: 'Warm',
+  cold: 'Cold',
+};
+
 const SOURCE_LABEL: Record<string, string> = {
   walkIn: 'Walk-in',
   phone: 'Walk-in',
@@ -29,9 +35,12 @@ export type EnquirySnapshot = {
   status: string;
   remarks: string;
   followUpDate: string;
+  nextFollowUpAt: string;
   nextActionDate: string;
   nextAction: string;
   groupAdded: boolean;
+  temperature: string;
+  temperatureNote: string;
 };
 
 export function enquiryStatusLabel(value: string) {
@@ -49,9 +58,12 @@ export function enquirySnapshot(input: {
   status?: string | null;
   remarks?: string | null;
   followUpDate?: unknown;
+  nextFollowUpAt?: unknown;
   nextActionDate?: unknown;
   nextAction?: string | null;
   groupAdded?: boolean | null;
+  temperature?: string | null;
+  temperatureNote?: string | null;
 }): EnquirySnapshot {
   return {
     enquiryCode: input.code,
@@ -64,9 +76,12 @@ export function enquirySnapshot(input: {
     status: input.status ?? '',
     remarks: input.remarks ?? '',
     followUpDate: isoDay(input.followUpDate),
+    nextFollowUpAt: isoDay(input.nextFollowUpAt),
     nextActionDate: isoDay(input.nextActionDate),
     nextAction: input.nextAction ?? '',
     groupAdded: Boolean(input.groupAdded),
+    temperature: input.temperature ?? '',
+    temperatureNote: input.temperatureNote ?? '',
   };
 }
 
@@ -101,6 +116,20 @@ export function enquiryChanges(before: EnquirySnapshot, after: EnquirySnapshot) 
       action: 'follow-up',
       field: 'followUpDate',
       detail: dateChange('Follow-up date', before.followUpDate, after.followUpDate),
+    });
+  }
+  if (before.nextFollowUpAt !== after.nextFollowUpAt) {
+    changes.push({
+      action: 'next-follow-up',
+      field: 'nextFollowUpAt',
+      detail: dateChange('Next follow-up', before.nextFollowUpAt, after.nextFollowUpAt),
+    });
+  }
+  if (before.temperature !== after.temperature) {
+    changes.push({
+      action: 'temperature',
+      field: 'temperature',
+      detail: `Temperature changed from ${label(TEMPERATURE_LABEL, before.temperature)} to ${label(TEMPERATURE_LABEL, after.temperature)}`,
     });
   }
   if (before.remarks !== after.remarks) {
